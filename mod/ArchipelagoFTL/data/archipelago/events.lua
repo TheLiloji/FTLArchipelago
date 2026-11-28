@@ -437,13 +437,14 @@ end)
 local SHOP_EVENTS = { "AP_STORE_EVENT" }
 for _, name in ipairs(SHOPS) do SHOP_EVENTS[#SHOP_EVENTS + 1] = name end
 for _, name in ipairs(SHOP_EVENTS) do
+    local storeSlots = tonumber(name:match("_(%d+)$"))
     script.on_game_event(name, false, function()
         local ok, err = pcall(setDecor)
         if not ok then
             eventLog("shop decor not applied: " .. tostring(err))
         end
-        if _G.apShopGiftsAtApShop then
-            apTry(TAG, apShopGiftsAtApShop, true)
+        if storeSlots and _G.apShopGiftsHintSeen then
+            apTry(TAG, apShopGiftsHintSeen, storeSlots)
         end
     end)
 end

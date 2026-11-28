@@ -5351,30 +5351,65 @@ test("event: the pirates' package hints at a trap, so the player can leave it", 
     check(box.text:find(apT("event.hijack.hint.filler"), 1, true) == nil, "and only that")
 end)
 
-local function hintSeed(shopHints)
+local function hintSeed(shopHints, slotCount)
     apContractResetForTesting()
     apForgetChecksForTesting()
-    applySeed({ loc = { ["shop:1"] = "Archipelago Shop 1", ["shop:2"] = "Archipelago Shop 2" },
-                options = { shop_hints = shopHints } })
+    local locations = {}
+    local gifts = {}
+    for index = 1, slotCount or 6 do
+        local key = "shop:" .. index
+        locations[key] = "Archipelago Shop " .. index
+        gifts[index] = { location = key, slot = "Nina", item = "Package " .. index,
+                         sphere = 1, kind = "progression", cost = 40 }
+    end
+    applySeed({ loc = locations, options = { shop_hints = shopHints } })
     sim.startRun(true)
-    _G.apShopSlotCount = 2
-    apShopGiftsConfigure({
-        { location = "shop:1", slot = "Axel", item = "Ice Trap", sphere = 1, kind = "trap", cost = 25 },
-        { location = "shop:2", slot = "Nina", item = "Hookshot", sphere = 1, kind = "progression", cost = 40 },
-    })
+    _G.apShopSlotCount = #gifts
+    apShopGiftsConfigure(gifts)
 end
 
-test("shop hints: the packages seen at an Archipelago beacon become hints, once each", function()
+test("shop hints: replacements are first hinted at the next store", function()
     hintSeed(1)
     local hinted = {}
     local restore = stub("apNetHintLocation", function(name) hinted[#hinted + 1] = name; return true end)
     sim.jumpArrive()
     equals(#hinted, 0, "nothing before the player reaches an Archipelago beacon")
     sim.gameEvent("AP_STORE_EVENT_3")
-    check(#hinted >= 1 and hinted[1] == "Archipelago Shop 1", "the package on display is hinted: " .. tostring(hinted[1]))
-    local count = #hinted
-    apApplyShopGifts()
-    equals(#hinted, count, "a package already hinted is not hinted again")
+    equals(#hinted, 3, "only the first store's packages are hinted")
+    for index = 1, 3 do
+        equals(hinted[index], "Archipelago Shop " .. index, "the displayed package is hinted")
+        sim.buy("AP_GIFT_" .. index)
+        sim.tick(60)
+        equals(#hinted, 3, "buying a package does not hint its replacement")
+    end
+    sim.jumpArrive()
+    equals(#hinted, 3, "arriving before the next store event does not hint packages")
+    sim.gameEvent("AP_STORE_EVENT_3")
+    equals(#hinted, 6, "the next store hints the replacements")
+    for index = 4, 6 do
+        equals(hinted[index], "Archipelago Shop " .. index, "the newly displayed package is hinted")
+    end
+    sim.gameEvent("AP_STORE_EVENT_3")
+    equals(#hinted, 6, "a package already hinted is only hinted once")
+    restore()
+end)
+
+test("shop hints: buying one package in a six-slot store hints only one new package next time", function()
+    hintSeed(1, 31)
+    local hinted = {}
+    local restore = stub("apNetHintLocation", function(name) hinted[#hinted + 1] = name; return true end)
+    sim.jumpArrive()
+    sim.gameEvent("AP_STORE_EVENT_6")
+    equals(#hinted, 6, "the six-slot store hints its initial packages")
+
+    sim.buy("AP_GIFT_2")
+    sim.tick(60)
+    equals(#hinted, 6, "the replacement is not hinted during the purchase")
+
+    sim.jumpArrive()
+    sim.gameEvent("AP_STORE_EVENT_6")
+    equals(#hinted, 7, "the five previously seen packages are not hinted again")
+    equals(hinted[7], "Archipelago Shop 7", "only the replacement is hinted")
     restore()
 end)
 
