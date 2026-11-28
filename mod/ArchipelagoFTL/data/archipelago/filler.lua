@@ -953,7 +953,7 @@ _G.apSupportedKinds = {
     weapon = true, drone = true, augment = true, shop = true, archive = true, crew = true, bundle = true,
     layout = true, progressive_ship = true, pass = true,
     -- Not delivered as such: the seed says its first Progressive items unlock their system (inventory.lua).
-    cap_unlock = true,
+    cap_unlock = true, ship_progression = true,
 }
 
 _G.apSupportedResources = {}

@@ -139,7 +139,7 @@ All off by default, and all in the `solo_game` preset.
 - **Crew.** The first time a Human, Engi, Zoltan, Mantis, Rock, Slug or Lanius joins your crew, from an
   event, a store or a rescue. The crew you start a run with does not count. Seven checks, on by default
   (Crew Checks).
-- **Victories.** Destroying the Flagship with a given layout. One check per layout, always enabled.
+- **Victories.** Destroying the Flagship gives one check per layout, or one per cruiser in the opt-in Ship Victories mode.
   The victory also sends that layout's sector checks still due (Victory Collects the Layout, `sectors` by
   default; `everything` also sends its ship's achievements, system checks and fight checks).
 - **Ship achievements.** The three achievements of each ship. FTL awards them to the ship and not to the
@@ -162,6 +162,37 @@ All off by default, and all in the `solo_game` preset.
 - **Reactor.** With **Reactor Checks** (off by default), reaching reactor power 10, 15, 20 and 25 sends a check.
   The logic expects them around sectors 2, 4, 6 and 7.
 - **Fights.** With **Combat Checks per Ship**, winning fights sends checks (see above).
+
+### Ship Victories
+
+Add these settings under `'FTL: Faster Than Light'` in your player YAML for a seed that asks for one win
+with each of the ten cruisers. Use a mod build that supports Ship Victories.
+
+```yaml
+goal: ship_victory_count
+victories_required: 10
+victory_difficulty: normal
+ship_layouts: all_layouts
+layout_count: 28
+layout_unlocks: progressive
+sector_locks: false
+sector_skip: false
+shop_per_ship: 'off'
+```
+
+The first key for a cruiser gives Type A with progressive unlocks. Further copies give the other layouts,
+which share that cruiser's sector and Flagship locations. Ancestry still requires Rock C when that layout
+and ship achievements are enabled. Archipelago uses that requirement when placing items. The shop can
+grow if sharing checks leaves too few locations for the configured item pool. Shop ownership may be
+shared or per cruiser.
+
+For a smoke test, use two unlocked layouts of one cruiser. Reach the same enabled sector on both and
+look for one location in the dashboard. Win with both on the required difficulty and verify that the goal
+advances once. Reconnect to the same slot and verify that the shared check and goal credit still appear.
+With `victory_collects_layout: everything`, also verify that winning on Rock A leaves Ancestry open.
+
+To return to layout progression, generate a new seed with `goal: victory_count` and restore any other
+settings you changed. Keep the APWorld and mod used to create the Ship Victories seed if you want to resume it.
 
 ## Archives
 

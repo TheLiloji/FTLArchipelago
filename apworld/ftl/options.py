@@ -32,14 +32,17 @@ def _option_key(display: str) -> str:
 class Goal(Choice):
     """What finishes your game.
 
-    victory_count: beat the Flagship with Victories Required different ships.
+    victory_count: beat the Flagship with Victories Required different layouts.
     victory_selection: beat the Flagship with each ship listed in Victory Layouts.
+    ship_victory_count: beat the Flagship with Victories Required different cruisers.
+    Sector and Flagship checks are shared by all layouts of each cruiser.
     """
 
     display_name = "Goal"
     visibility = EXPERT
     option_victory_count = 0
     option_victory_selection = 1
+    option_ship_victory_count = 2
     alias_ship_win_count = option_victory_count
     alias_ship_win_selection = option_victory_selection
     default = option_victory_count
@@ -47,7 +50,7 @@ class Goal(Choice):
 
 class VictoriesRequired(Range):
     """How many times you must beat the Flagship to finish, each time with a different ship layout
-    (Kestrel A and Kestrel B count as two).
+    (Kestrel A and Kestrel B count as two). With ship_victory_count, they count as one cruiser.
 
     This is what decides how long your game is. 5 is a good length when you play with friends, 1 or 2 for a
     first game. Ignored when Goal is victory_selection.

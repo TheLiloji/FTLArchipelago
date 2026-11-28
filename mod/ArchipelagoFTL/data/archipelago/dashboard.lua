@@ -906,6 +906,16 @@ local function placeOf(key, name, category)
                  label = owner and shipLabel(owner, layout) or apT("dash.checks.any_ship"),
                  box = sector or slot, text = tostring(sector or slot), sector = sector }
     end
+    local cruiser, sharedSector = key:match("^cruiser:([%u_]+):sector:(%d+)$")
+    if cruiser then
+        return { row = cruiser, ship = cruiser, label = shipLabel(cruiser),
+                 box = tonumber(sharedSector), text = sharedSector }
+    end
+    cruiser = key:match("^cruiser:([%u_]+):victory$")
+    if cruiser then
+        return { row = cruiser, ship = cruiser, label = shipLabel(cruiser), box = 1,
+                 text = apT("dash.cat.victory"), named = true }
+    end
     local layout, sector = key:match("^([%u_%d]+):sector:(%d+)$")
     if layout then
         return { row = layout, ship = layout, layout = true, label = shipLabel(layout, true),

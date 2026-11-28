@@ -146,6 +146,15 @@ class FTLWorld(World):
                  self.player_name)
             self.options.goal.value = options.Goal.option_victory_count
         reachable = len(locations.allowed_layouts(self.options))
+        if self.options.goal == options.Goal.option_ship_victory_count:
+            cruisers = sum(layout.variant == 0 for layout in locations.allowed_layouts(self.options))
+            if self.options.victories_required.value > cruisers:
+                raise OptionError(f"FTL: ship_victory_count requires {self.options.victories_required.value} "
+                                  f"cruisers, but the layout settings allow {cruisers}.")
+            if self.options.sector_locks or self.options.sector_skip:
+                raise OptionError("FTL: ship_victory_count requires sector_locks and sector_skip to be off.")
+            if self.options.shop_per_ship == self.options.shop_per_ship.option_per_layout:
+                raise OptionError("FTL: ship_victory_count requires shop_per_ship to be off or per_class.")
         if (self.options.goal == options.Goal.option_victory_count
                 and 0 < reachable < self.options.victories_required.value):
             warn("FTL (%s): victories_required (%d) is higher than the %d layouts ship_layouts and "
@@ -215,6 +224,8 @@ class FTLWorld(World):
         menu = regions[locations.MENU_REGION]
         for layout in self.selected_layouts:
             menu.connect(regions[locations.region_name(layout)], locations.entrance_name(layout))
+            if self.options.goal == options.Goal.option_ship_victory_count:
+                regions[locations.region_name(layout)].connect(regions[locations.cruiser_region(layout.ship)])
 
         menu.add_event(
             self.goal_location_name,
@@ -304,6 +315,9 @@ class FTLWorld(World):
         if self.system_unlocks:
             kinds.add(data.KIND_CAP_UNLOCK)
             required_kinds.add(data.KIND_CAP_UNLOCK)
+        if self.options.goal == options.Goal.option_ship_victory_count:
+            kinds.add(data.KIND_SHIP_PROGRESSION)
+            required_kinds.add(data.KIND_SHIP_PROGRESSION)
 
         slot_data: dict[str, Any] = {
             "contract": data.CONTRACT_VERSION,
@@ -508,6 +522,9 @@ class FTLWorld(World):
         }
         if chosen is not None:
             goal["layouts"] = list(chosen)
+        if self.options.goal == options.Goal.option_ship_victory_count:
+            goal["by_ship"] = True
+            goal["achievement_layouts"] = dict(data.ACHIEVEMENT_LAYOUT)
         return goal
 
     def _player_item_names(self) -> Iterator[str]:

@@ -12,6 +12,7 @@ from worlds.generic.Rules import add_rule, set_rule
 from . import data, options as options_module
 from .locations import (
     MENU_REGION,
+    cruiser_region,
     ship_systems,
     shop_owners,
     entrance_name,
@@ -407,6 +408,9 @@ def _reachable_regions(world: "FTLWorld", start_items: set[str]) -> set[str]:
         for layout in selected_layouts(world.options)
         if _met_at_start(start_items, layout_requirements(world, layout))
     )
+    if world.options.goal == options_module.Goal.option_ship_victory_count:
+        reachable.update(cruiser_region(layout.ship) for layout in selected_layouts(world.options)
+                         if region_name(layout) in reachable)
     return reachable
 
 
@@ -644,6 +648,10 @@ def systems_a_location_needs(location: data.Location) -> tuple[str, ...]:
 
 def _layouts_able_to_try(options, location: data.Location) -> tuple[data.Layout, ...]:
     layouts = selected_layouts(options)
+    if options.goal == options_module.Goal.option_ship_victory_count:
+        required = data.ACHIEVEMENT_LAYOUT.get(location.achievement or "")
+        if required is not None:
+            return tuple(layout for layout in layouts if layout.blueprint == required)
     if location.ship is not None and location.layout is None:
         return tuple(layout for layout in layouts if layout.ship == location.ship)
     if location.layout is not None:
@@ -875,26 +883,29 @@ def _goal_rule(world: "FTLWorld") -> Callable[[CollectionState], bool]:
         )
 
     archives = options_module.archives_required(world.options)
+    by_ship = options.goal == options_module.Goal.option_ship_victory_count
 
     def can_win(state: CollectionState) -> bool:
         if archives and not state.has(data.ARCHIVE_ITEM_NAME, player, archives):
             return False
         if blueprints and not state.has_group(group, player, blueprints):
             return False
-        reached = 0
+        reached = set()
         for layout, names, wanted in zip(goal_candidates, requirement_sets, flagship_ready):
             if _has_requirements(state, names, player) and (wanted is None
                                                  or meets_power(options, state, player, layout, wanted)):
-                reached += 1
-                if reached >= needed:
+                reached.add(layout.ship if by_ship else layout.blueprint)
+                if len(reached) >= needed:
                     return True
-        return reached >= needed
+        return False
 
     return can_win
 
 
 def validate_goal(world: "FTLWorld") -> None:
-    available = {layout.blueprint for layout in selected_layouts(world.options)}
+    layouts = selected_layouts(world.options)
+    by_ship = world.options.goal == options_module.Goal.option_ship_victory_count
+    available = {layout.ship if by_ship else layout.blueprint for layout in layouts}
     chosen = goal_layouts(world.options)
 
     if chosen is None:
@@ -902,7 +913,7 @@ def validate_goal(world: "FTLWorld") -> None:
         if wanted > len(available):
             raise OptionError(
                 f"FTL ({world.player_name}): the goal asks for {wanted} victories but this seed "
-                f"only contains {len(available)} layouts. Lower victories_required, or widen "
+                f"only contains {len(available)} {'cruisers' if by_ship else 'layouts'}. Lower victories_required, or widen "
                 "ship_layouts."
             )
         return

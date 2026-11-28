@@ -221,6 +221,7 @@
     "hud.goal.one": "Ziel: das Flaggschiff besiegen",
     "hud.goal.progress": "Flaggschiff besiegt: {done} von {total}",
     "hud.goal.rule": "Für jeden Sieg ein anderes Layout",
+    "hud.goal.rule.cruisers": "Ein Sieg pro Kreuzer mit einem beliebigen Layout",
     "hud.goal.rule.layouts": "Je ein Sieg mit diesen Schiffen: {ships}",
     "hud.goal.won": "Schon gewonnen mit: {ships}",
     "hud.hint.mine": "{item}: {location} ({finder})",

@@ -186,8 +186,9 @@ class TestEverythingEnabled(FTLTestBase):
         always_free = len(locations.ON_EVERY_SHIP)
         # Per-run and per-sector fight checks exclude each other: this seed counts per run.
         per_sector = len(data.LOCATION_NAME_GROUPS[data.GROUP_SECTOR_FIGHTS])
+        shared = len(data.SHIPS) * (data.SECTOR_COUNT + 1)
         self.assertEqual(len(self.addressed_locations()),
-                         len(data.LOCATIONS) - unused_shop_slots - per_ship - always_free - per_sector)
+                         len(data.LOCATIONS) - unused_shop_slots - per_ship - always_free - per_sector - shared)
 
     def test_pool_size_still_matches(self) -> None:
         self.assertEqual(len(self.multiworld.itempool), len(self.addressed_locations()))

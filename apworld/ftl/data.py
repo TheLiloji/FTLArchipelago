@@ -23,6 +23,8 @@ KIND_SHIP = "ship"
 KIND_CAP = "cap"
 # Not an item kind: a seed where the first Progressive item unlocks its system asks the mod to know it.
 KIND_CAP_UNLOCK = "cap_unlock"
+# Required by seeds with cruiser-wide checks and goal credit.
+KIND_SHIP_PROGRESSION = "ship_progression"
 KIND_START = "start"
 KIND_FILLER = "filler"
 KIND_TRAP = "trap"
@@ -46,6 +48,7 @@ KINDS_IMPLEMENTED = (
     KIND_PROGRESSIVE_SHIP,
     KIND_PASS,
     KIND_CAP_UNLOCK,
+    KIND_SHIP_PROGRESSION,
 )
 
 REACTOR_TARGET = "reactor"
@@ -99,6 +102,8 @@ LOCATION_OFFSET_FIGHT = 90_000
 LOCATION_OFFSET_SECTOR_FIGHT = 100_000
 LOCATION_OFFSET_EVENT = 105_000
 LOCATION_OFFSET_REACTOR = 106_000
+LOCATION_OFFSET_CRUISER_SECTOR = 107_000
+LOCATION_OFFSET_CRUISER_VICTORY = 108_000
 
 # Combat checks: the first fights a ship wins in a run, at most this many per ship.
 MAX_FIGHTS_PER_SHIP = 10
@@ -1025,6 +1030,24 @@ def _build_locations() -> tuple[Location, ...]:
             layout=layout.blueprint,
         ))
 
+    for ship in SHIPS:
+        for sector in range(1, SECTOR_COUNT + 1):
+            locations.append(Location(
+                name=f"{ship.display}: Reach sector {sector}",
+                code=LOCATION_ID_BASE + LOCATION_OFFSET_CRUISER_SECTOR + ship.slot * 10 + sector - 1,
+                check_id=f"cruiser:{ship.blueprint}:sector:{sector}",
+                group=GROUP_SECTORS,
+                ship=ship.blueprint,
+                sector=sector,
+            ))
+        locations.append(Location(
+            name=f"{ship.display}: Defeat the Flagship",
+            code=LOCATION_ID_BASE + LOCATION_OFFSET_CRUISER_VICTORY + ship.slot,
+            check_id=f"cruiser:{ship.blueprint}:victory",
+            group=GROUP_VICTORIES,
+            ship=ship.blueprint,
+        ))
+
     for slot, ship_blueprint, achievement, label in SHIP_ACHIEVEMENTS_RAW:
         ship = SHIPS_BY_BLUEPRINT[ship_blueprint]
         locations.append(Location(
@@ -1319,7 +1342,7 @@ def _check_vanilla_totals() -> None:
         "ship achievements": (len(SHIP_ACHIEVEMENTS_RAW), 30),
         "general achievements": (len(GENERAL_ACHIEVEMENTS_RAW), 21),
         "sellable items": (len(SHOP_ITEMS), 74),
-        "locations": (len(LOCATIONS), 28 * SECTOR_COUNT + 28 + 30 + 21 + MAX_SHOP_SLOTS
+        "locations": (len(LOCATIONS), (28 + 10) * (SECTOR_COUNT + 1) + 30 + 21 + MAX_SHOP_SLOTS
                       + sum(system.max_level for system in SYSTEMS) + len(CREW_RACES)
                       + 10 * 16 + 10 * MAX_FIGHTS_PER_SHIP + 10 * SECTOR_COUNT * MAX_FIGHTS_PER_SECTOR
                       + MAX_EVENT_CHECKS + len(REACTOR_THRESHOLDS)),

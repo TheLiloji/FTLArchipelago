@@ -3,7 +3,7 @@ from __future__ import annotations
 from BaseClasses import Location
 
 from . import data
-from .options import apply_sector_floor, excluded_layouts
+from .options import Goal, apply_sector_floor, excluded_layouts
 
 
 class FTLLocation(Location):
@@ -32,6 +32,10 @@ def region_name(layout: data.Layout) -> str:
 
 def entrance_name(layout: data.Layout) -> str:
     return f"Fly the {layout.display}"
+
+
+def cruiser_region(ship: str) -> str:
+    return data.SHIPS_BY_BLUEPRINT[ship].display
 
 
 # Systems every FTL layout starts with (Engines, Piloting...): their Install check would always be free.
@@ -78,6 +82,11 @@ def draw_layouts(options, rng, forced: tuple[str, ...], wanted: int) -> frozense
         return None
     picked = set(forced)
     picked.update(data.LAYOUTS_BY_BLUEPRINT[blueprint].ship for blueprint in forced)
+    if options.goal == Goal.option_ship_victory_count:
+        bases = [layout.blueprint for layout in allowed if layout.variant == 0 and layout.blueprint not in picked]
+        required = options.victories_required.value
+        represented = sum(layout.variant == 0 and layout.blueprint in picked for layout in allowed)
+        picked.update(rng.sample(bases, max(0, required - represented)))
     while len(picked) < wanted:
         eligible = [
             layout.blueprint for layout in allowed
@@ -110,14 +119,15 @@ def selected_locations(options) -> tuple[data.Location, ...]:
     sectors = set(selected_sectors(options))
     tiers = set(_ACHIEVEMENT_TIERS_BY_LEVEL[options.general_achievements.value])
     cross_run = bool(options.cross_run_achievements)
+    ship_mode = options.goal == Goal.option_ship_victory_count
 
     kept: list[data.Location] = []
     for location in data.LOCATIONS:
-        if location.group == data.GROUP_SECTORS:
-            if location.layout in layouts and location.sector in sectors:
-                kept.append(location)
-        elif location.group == data.GROUP_VICTORIES:
-            if location.layout in layouts:
+        if location.group in (data.GROUP_SECTORS, data.GROUP_VICTORIES):
+            if location.sector is not None and location.sector not in sectors:
+                continue
+            if (location.layout is None and ship_mode and location.ship in ships
+                    or location.layout is not None and not ship_mode and location.layout in layouts):
                 kept.append(location)
         elif location.group == data.GROUP_SHOP_SLOTS:
             if location.shop_slot is not None and location.shop_slot <= options.shop_checks.value:
@@ -212,6 +222,8 @@ def region_of(location: data.Location, options=None) -> str:
     if location.layout is not None:
         return region_name(data.LAYOUTS_BY_BLUEPRINT[location.layout])
     if location.ship is not None:
+        if options is not None and options.goal == Goal.option_ship_victory_count:
+            return cruiser_region(location.ship)
         return region_name(data.LAYOUTS_BY_BLUEPRINT[location.ship])
     return MENU_REGION
 
@@ -220,6 +232,9 @@ def location_plan(options) -> dict[str, dict[str, int]]:
     plan: dict[str, dict[str, int]] = {MENU_REGION: {}}
     for layout in selected_layouts(options):
         plan[region_name(layout)] = {}
+    if options.goal == Goal.option_ship_victory_count:
+        for ship in sorted(selected_ships(options)):
+            plan[cruiser_region(ship)] = {}
     for location in selected_locations(options):
         plan[region_of(location, options)][location.name] = location.code
     return plan
