@@ -537,6 +537,16 @@ destroys your ship and never kills your last crew member.
 What sends your death. `ship_destroyed`: only a lost run, best in a big multiworld. `crew_death`: any crew
 member lost. `both`: either. Crew die often, so `both` sends a lot.
 
+`crew-link` sends crew deaths only to the player represented by that crew member.
+`crew-link-both` also sends a global DeathLink when the run ends in a crew wipe or ship destruction.
+The same loss produces one run-loss broadcast in that mode. Both choices require an Archipelago 0.6.8
+server and the matching experimental FTL mod and Hyperspace library. Friends keep their usual DeathLink settings.
+
+Crew with a leading `*` represent the named slot. Starting crew and recruits can take an available name.
+Continuing or cloning preserves the link. Manual renaming is disabled during these runs.
+Unlinked crew keep their original names, and their deaths do not send crew DeathLinks.
+A slot becomes available to future recruits after its crew member is permanently gone.
+
 #### Death Link Cloned Crew
 
 `death_link_cloned_crew` · `true` / `false` · default `false`\

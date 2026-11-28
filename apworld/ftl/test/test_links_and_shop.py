@@ -110,6 +110,19 @@ class TestLinks(FTLTestBase):
         self.assertIsInstance(links["death"]["effect"], str)
 
 
+class TestTargetedCrewLinks(FTLTestBase):
+    options = {"death_link": True, "death_link_trigger": "crew-link-both"}
+
+    def test_targeted_triggers_accept_hyphenated_yaml_names(self) -> None:
+        from ..options import DeathLinkTrigger
+
+        self.assertEqual(DeathLinkTrigger.from_any("crew-link").current_key, "crew_link")
+        self.assertEqual(self.world.fill_slot_data()["links"]["death"]["trigger"], "crew_link_both")
+
+    def test_target_roster_excludes_the_own_slot(self) -> None:
+        self.assertEqual(self.world.fill_slot_data()["crew_link_players"], [])
+
+
 class TestLinksCountingClonedCrew(FTLTestBase):
     options = {"death_link": True, "death_link_cloned_crew": True}
 

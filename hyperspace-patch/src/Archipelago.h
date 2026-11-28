@@ -67,6 +67,9 @@ public:
     bool HintLocation(const std::string& locationName);
     bool SendGoal();
     bool SendDeath(const std::string& cause);
+    bool SendDeathTo(int slot, const std::string& cause);
+    bool SupportsTargetedDeath() const;
+    void SetCrewRenameLocked(bool locked);
     bool SendTrap(const std::string& trapName);
     bool SendTrapTo(int slot, const std::string& trapName);
     // TrapLink never says who is on it: FTL clients tell each other, through a bounce only FTL games receive.

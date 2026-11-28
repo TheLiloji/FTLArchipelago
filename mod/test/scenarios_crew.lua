@@ -555,3 +555,95 @@ test("New Crew Member with the crew full: the player is told once and the dashbo
     sim.tick(2)
     equals(apOwedCrewCount(), 0, "and it boards once there is room")
 end)
+
+local function targetedCrewRun(trigger)
+    local sent = { targets = {}, global = 0, locked = false }
+    local restoreSeed = stub("apSeedFingerprint", function() return 42 end)
+    local restoreLock = stub("apNetCrewRenameLock", function(locked) sent.locked = locked return true end)
+    local restoreTarget = stub("apNetSendDeathTo", function(slot)
+        sent.targets[#sent.targets + 1] = slot
+        return not sent.fail
+    end)
+    local restoreGlobal = stub("apNetSendDeath", function() sent.global = sent.global + 1 return true end)
+    sent.restore = function()
+        apDeathLinkConfigure({ enabled = false, trigger = "both" })
+        apCrewNamesConfigure("vanilla", {})
+        sim.tick(30)
+        restoreGlobal()
+        restoreTarget()
+        restoreLock()
+        restoreSeed()
+    end
+    apDeathLinkConfigure({ enabled = true, trigger = trigger, cloned = false, graceSeconds = 0 })
+    apCrewNamesConfigure("vanilla", {}, { { slot = 2, name = "Nina" } })
+    sim.startRun(true)
+    sim.tick(60)
+    return sent
+end
+
+test("targeted DeathLink: names starting crew, preserves the link on continue, and reuses a lost slot", function()
+    local sent = targetedCrewRun("crew_link")
+    local captain = sim.player.vCrewList[0]
+    equals(captain:GetName(), "*Nina", "the starting crew represents a player")
+    check(sent.locked, "the in-run rename control is locked")
+    local alternate = joins("Hara")
+    equals(alternate:GetName(), "Hara", "crew beyond the roster keeps its vanilla name")
+    alternate.bDead = true
+    sim.tick(60)
+    equals(#sent.targets, 0, "a vanilla crew death has no target")
+    sim.startRun(false)
+    sim.tick(60)
+    equals(apCrewLinkSlot(captain), 2, "the same slot is restored on Continue")
+    captain.bDead = true
+    sim.tick(60)
+    equals(sent.targets[1], 2, "the death goes to the represented slot")
+    equals(sent.global, 0, "the linked death does not broadcast")
+    equals(joins("Kazu"):GetName(), "*Nina", "a new recruit can represent the same friend")
+    sent.restore()
+end)
+
+test("targeted DeathLink: a failed send is never broadcast", function()
+    local sent = targetedCrewRun("crew_link")
+    sent.fail = true
+    sim.player.vCrewList[0].bDead = true
+    sim.tick(60)
+    equals(#sent.targets, 1, "one targeted attempt")
+    equals(sent.global, 0, "no broadcast fallback")
+    sent.restore()
+end)
+
+test("targeted DeathLink both: a crew wipe broadcasts once", function()
+    local sent = targetedCrewRun("crew_link_both")
+    for i = 0, sim.player.vCrewList:size() - 1 do sim.player.vCrewList[i].bDead = true end
+    sim.tick(60)
+    equals(sent.global, 1, "wiping the crew is a run loss")
+    equals(#sent.targets, 0, "the wipe did not also trigger a targeted death")
+    sent.restore()
+end)
+
+test("targeted DeathLink: a clone retains the slot while recovering", function()
+    local sent = targetedCrewRun("crew_link")
+    sim.player._systemsHeld = { [13] = true }
+    local captain = sim.player.vCrewList[0]
+    captain.bDead = true
+    sim.cloneQueue = { captain }
+    sim.tick(60)
+    equals(#sent.targets, 0, "a recoverable clone does not trigger a send")
+    equals(joins("Hara"):GetName(), "Hara", "the clone still reserves the player slot")
+    captain.bDead = false
+    sim.cloneQueue = {}
+    sim.tick(60)
+    equals(apCrewLinkSlot(captain), 2, "revival retains the association")
+    equals(#sent.targets, 0, "the successful revival is silent")
+    sent.restore()
+end)
+
+test("targeted DeathLink both: hull destruction takes priority over crew casualties", function()
+    local sent = targetedCrewRun("crew_link_both")
+    sim.player.vCrewList[0].bDead = true
+    sim.player.bDestroyed = true
+    sim.tick(60)
+    equals(sent.global, 1, "hull destruction sends one run-loss DeathLink")
+    equals(#sent.targets, 0, "the same loss does not send a targeted DeathLink")
+    sent.restore()
+end)

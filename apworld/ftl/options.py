@@ -963,6 +963,9 @@ class DeathLinkTrigger(Choice):
     ship_destroyed: only losing the run. Best in a big multiworld or for a first game.
     crew_death: losing any crew member.
     both: either one. Crew members die often, so this sends a lot of deaths.
+    crew-link: crew deaths target the player represented by the crew member.
+    crew-link-both: targeted crew deaths and a global DeathLink on run loss.
+    The two targeted triggers require an Archipelago 0.6.8 server.
     """
 
     display_name = "Death Link Trigger"
@@ -970,6 +973,10 @@ class DeathLinkTrigger(Choice):
     option_crew_death = 1
     option_both = 2
     default = option_both
+    option_crew_link = 3
+    option_crew_link_both = 4
+    locals()["alias_crew-link"] = option_crew_link
+    locals()["alias_crew-link-both"] = option_crew_link_both
     alias_run_lost = option_ship_destroyed
     alias_hull_destroyed_only = option_ship_destroyed
     alias_any_crew_death = option_both

@@ -26,6 +26,9 @@
 %rename("%s") ArchipelagoFTL::Client::HintLocation;
 %rename("%s") ArchipelagoFTL::Client::SendGoal;
 %rename("%s") ArchipelagoFTL::Client::SendDeath;
+%rename("%s") ArchipelagoFTL::Client::SendDeathTo;
+%rename("%s") ArchipelagoFTL::Client::SupportsTargetedDeath;
+%rename("%s") ArchipelagoFTL::Client::SetCrewRenameLocked;
 %rename("%s") ArchipelagoFTL::Client::SendTrap;
 %rename("%s") ArchipelagoFTL::Client::SendTrapTo;
 %rename("%s") ArchipelagoFTL::Client::AnnounceTrapLink;

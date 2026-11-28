@@ -169,7 +169,7 @@ function apApplySlotData(slotData, slotName, solo)
     state.goal = slotData.goal
     state.startShip = slotData.start_ship
     if _G.apApplyEventBeacons then apApplyEventBeacons(slotData.event_beacons) end
-    if _G.apCrewNamesConfigure then apCrewNamesConfigure(slotData.crew_names, slotData.players) end
+    if _G.apCrewNamesConfigure then apCrewNamesConfigure(slotData.crew_names, slotData.players, slotData.crew_link_players) end
     state.layouts = nil
     if type(slotData.layouts) == "table" then
         state.layouts = {}
@@ -215,7 +215,7 @@ function apApplySlotData(slotData, slotName, solo)
     local links = solo and {} or (slotData.links or {})
     local off = { enabled = false }
     if _G.apDeathLinkConfigure then
-        local death = { cloned = false }
+        local death = { cloned = false, trigger = "both" }
         for key, value in pairs(links.death or off) do
             death[key] = value
         end

@@ -247,6 +247,25 @@ function apNetSendDeath(cause)
     return whenConnected(function(ap) return ap:SendDeath(tostring(cause or "died")) end)
 end
 
+function apNetSendDeathTo(slot, cause)
+    return whenConnected(function(ap)
+        return ap.SendDeathTo ~= nil and ap:SendDeathTo(slot, tostring(cause or "died"))
+    end)
+end
+
+function apNetCrewRenameLock(locked)
+    local ap = client()
+    if ap == nil or ap.SetCrewRenameLocked == nil then return false end
+    ap:SetCrewRenameLocked(locked)
+    return true
+end
+
+function apNetTargetedDeathSupported()
+    return whenConnected(function(ap)
+        return ap.SupportsTargetedDeath ~= nil and ap:SupportsTargetedDeath()
+    end)
+end
+
 function apNetSendTrap(trapName)
     return whenConnected(function(ap) return ap:SendTrap(tostring(trapName or "Trap")) end)
 end

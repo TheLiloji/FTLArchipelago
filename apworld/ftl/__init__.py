@@ -317,6 +317,10 @@ class FTLWorld(World):
             "event_beacons": self.options.event_beacons.current_key,
             "crew_names": self.options.crew_names.current_key,
             "players": self._other_player_names(),
+            **({"crew_link_players": [
+                {"slot": player, "name": self.multiworld.get_player_name(player)}
+                for player in self.multiworld.player_ids if player != self.player
+            ]} if self.options.death_link_trigger.current_key in ("crew_link", "crew_link_both") else {}),
             "goal": self._goal_for_the_mod(),
             "loc": self._check_key_table(),
             "items": descriptors,

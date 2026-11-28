@@ -1066,6 +1066,30 @@ bool Client::SendDeath(const std::string& cause)
     return _impl->ap->Bounce(data, {}, {}, {{"DeathLink"}});
 }
 
+bool Client::SupportsTargetedDeath() const
+{
+    if (!_impl->ap || !_impl->connected) return false;
+    const auto version = _impl->ap->get_server_version();
+    return version.ma == 0 && version.mi == 6 && version.build == 8;
+}
+
+bool Client::SendDeathTo(int slot, const std::string& cause)
+{
+    if (!SupportsTargetedDeath() || slot <= 0) return false;
+    auto& ap = *_impl->ap;
+    const int ownSlot = ap.get_player_number();
+    if (slot == ownSlot || playerAlias(ap, slot).empty()) return false;
+
+    const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    nlohmann::json data = {
+        {"time", static_cast<double>(now) / 1000.0},
+        {"source", ap.get_player_alias(ownSlot)},
+        {"cause", cause},
+    };
+    return ap.Bounce(data, {}, {slot}, {"DeathLink"}, "and");
+}
+
 bool Client::SendTrap(const std::string& trapName)
 {
     if (!_impl->ap) return false;

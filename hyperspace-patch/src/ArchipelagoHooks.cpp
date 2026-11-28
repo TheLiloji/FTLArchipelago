@@ -18,6 +18,7 @@ namespace ArchipelagoFTL
 namespace
 {
 bool shipLock = false;
+bool crewRenameLocked = false;
 std::string allowedShip;
 std::set<std::string> shopLocks;
 std::string shopLockTip;
@@ -45,6 +46,11 @@ void ShipUnlockDenied(const std::string& blueprint)
     e.kind = "unlock_denied";
     e.name = blueprint;
     Instance().Push(std::move(e));
+}
+
+void Client::SetCrewRenameLocked(bool locked)
+{
+    crewRenameLocked = locked;
 }
 
 void Client::SetShipLock(bool on)
@@ -462,4 +468,18 @@ HOOK_METHOD(ShipBuilder, SwitchShip, (int shipType, int shipVariant) -> void)
         typeA.bRenderOff = true;
         typeA.bRenderSelected = false;
     }
+}
+
+// Lower priority detours wrap the pinned Hyperspace manifest implementation.
+HOOK_METHOD_PRIORITY(CrewEquipBox, MouseClick, 9998, () -> void)
+{
+    if (ArchipelagoFTL::crewRenameLocked) {
+        if (bQuickRenaming) {
+            bQuickRenaming = false;
+            nameInput.Stop();
+        }
+        // The manifest still handles dismissal and reordering.
+        if (renameButton.Hovering()) return;
+    }
+    super();
 }

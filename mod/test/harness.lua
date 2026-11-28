@@ -453,6 +453,8 @@ local function resetWorld()
             return sim.net.connected == true
         end,
         SetShipLock = function(_, on) sim.net.shipLock = on == true end,
+        SetCrewRenameLocked = function(_, on) sim.net.crewRenameLocked = on == true end,
+        SupportsTargetedDeath = function() return sim.net.targetedDeathSupported == true end,
         UnlockShip = function(_, name, silent)
             sim.net.calls[#sim.net.calls + 1] = { "UnlockShip", name = name, silent = silent }
             sim.net.allowedShip = name
@@ -494,6 +496,10 @@ local function resetWorld()
         SendDeath = function(_, cause)
             sim.net.calls[#sim.net.calls + 1] = { "SendDeath", cause = cause }
             return true
+        end,
+        SendDeathTo = function(_, slot, cause)
+            sim.net.calls[#sim.net.calls + 1] = { "SendDeathTo", slot = slot, cause = cause }
+            return sim.net.targetedDeathSupported == true
         end,
         SendTrapTo = function(_, slot, name)
             sim.net.calls[#sim.net.calls + 1] = { "SendTrapTo", slot = slot, name = name }
