@@ -260,9 +260,9 @@ local function itemClass(descriptor)
     return GUESSED_CLASS[descriptor.k] or "u"
 end
 
-local function announceLostItem(itemName)
+local function announceLostItem(itemName, key)
     if _G.apNotifyStatus then
-        _G.apNotifyStatus(apT("item.unknown", { name = tostring(itemName) }))
+        _G.apNotifyStatus(apT(key or "item.unknown", { name = tostring(itemName) }))
     end
 end
 
@@ -355,7 +355,8 @@ function apReceiveItem(itemName, sender, isReplay, index)
     if descriptor == nil then
         state.unknownItems = state.unknownItems + 1
         contractLog("item received without descriptor: " .. tostring(itemName))
-        announceLostItem(itemName)
+        -- The seed lists every item it holds: one it does not name was given from outside it (!getitem).
+        announceLostItem(itemName, "item.not_in_seed")
         return false
     end
 
