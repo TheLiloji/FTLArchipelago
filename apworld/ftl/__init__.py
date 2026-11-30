@@ -161,13 +161,29 @@ class FTLWorld(World):
             warn("FTL (%s): system_install does nothing without system_blueprints.", self.player_name)
 
     def _resolve_start_ship(self) -> data.Ship:
-        if locations.multiverse(self.options):
-            return data.SHIPS_BY_BLUEPRINT[data.MV_ALWAYS_UNLOCKED_LAYOUTS[0]]
-        by_slot = {ship.slot: ship for ship in data.SHIPS}
+        by_slot = {ship.slot: ship for ship in data.ALL_SHIPS}
         slot = self.options.start_ship.value
         if slot not in by_slot:  # pragma: no cover
             raise OptionError(f"FTL: start_ship={slot} does not name any known ship.")
-        return by_slot[slot]
+        chosen = by_slot[slot]
+        if locations.multiverse(self.options):
+            # Multiverse ships only: the MV Kestrel stays unlocked beside the chosen one, as the Kestrel does
+            # in the base game. A base game ship (the default Kestrel among them) keeps the MV Kestrel.
+            mv_kestrel = data.SHIPS_BY_BLUEPRINT[data.MV_ALWAYS_UNLOCKED_LAYOUTS[0]]
+            if chosen.multiverse:
+                return chosen
+            if slot != self.options.start_ship.default:
+                logging.getLogger("FTL").warning(
+                    "FTL (%s): start_ship %s is not a Multiverse ship, the run starts on the %s.",
+                    self.player_name, chosen.display, mv_kestrel.display)
+            return mv_kestrel
+        if chosen.multiverse:
+            fallback = by_slot[self.options.start_ship.default]
+            logging.getLogger("FTL").warning(
+                "FTL (%s): start_ship %s is a Multiverse ship and multiverse is off, the run starts on the %s.",
+                self.player_name, chosen.display, fallback.display)
+            return fallback
+        return chosen
 
     def _draw_layouts(self) -> None:
         forced = [self.start_ship.blueprint, *locations.always_unlocked(self.options)]

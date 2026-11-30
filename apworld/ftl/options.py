@@ -184,11 +184,12 @@ StartShip = type(
         "__doc__": (
             "The ship you start with. The Kestrel Cruiser is always unlocked too.\n\n"
             "    You get the Type A layout; Type B and C are found like the other ships'.\n"
-            "    Base game only: with Multiverse you always start with the MV Kestrel."
+            "    With Multiverse, pick a Multiverse ship: the MV Kestrel stays unlocked beside it. A base game\n"
+            "    ship there starts you on the MV Kestrel."
         ),
         "display_name": "Starting Ship",
         "default": _START_SHIP_DEFAULT.slot,
-        **{f"option_{_option_key(ship.display)}": ship.slot for ship in data.SHIPS},
+        **{f"option_{_option_key(ship.display)}": ship.slot for ship in data.ALL_SHIPS},
         **{f"alias_{_option_key(ship.display.split()[0])}": ship.slot for ship in data.SHIPS},
     },
 )
