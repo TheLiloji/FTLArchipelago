@@ -295,3 +295,30 @@ class TestMultiverseIgnoresKestrelKey(FTLTestBase):
 
     def test_the_mod_is_not_told_the_kestrel_is_locked(self) -> None:
         self.assertFalse(self.world.fill_slot_data()["kestrel_locked"])
+
+
+class TestMultiverseStartShip(FTLTestBase):
+    options = {"multiverse": True, "start_ship": "duskbringer_cruiser"}
+
+    def test_a_multiverse_ship_can_be_the_start(self) -> None:
+        self.assertEqual(self.world.start_ship.blueprint, "PLAYER_SHIP_DUSKBRINGER")
+        self.assertEqual(self.world.fill_slot_data()["start_ship"], "PLAYER_SHIP_DUSKBRINGER")
+        blueprints = {layout.blueprint for layout in self.world.selected_layouts}
+        self.assertIn("PLAYER_SHIP_DUSKBRINGER", blueprints, "its Type A is in the seed")
+        self.assertIn("PLAYER_SHIP_MVKESTREL", blueprints, "and the MV Kestrel stays")
+        start = self.world.precollected_item_names
+        self.assertIn(data.SHIP_KEY_NAMES["PLAYER_SHIP_DUSKBRINGER"], start)
+        self.assertIn(data.SHIP_KEY_NAMES["PLAYER_SHIP_MVKESTREL"], start)
+
+    def test_the_mod_knows_every_key_in_the_seed(self) -> None:
+        descriptors = self.world.fill_slot_data()["items"]
+        for name in set(self.world.precollected_item_names) | {item.name for item in self.world.enabled_items}:
+            if name.endswith(" Key"):
+                self.assertIn(name, descriptors, name)
+
+
+class TestMultiverseBaseStartShip(FTLTestBase):
+    options = {"multiverse": True, "start_ship": "mantis_cruiser"}
+
+    def test_a_base_game_ship_keeps_the_mv_kestrel(self) -> None:
+        self.assertEqual(self.world.start_ship.blueprint, "PLAYER_SHIP_MVKESTREL")
