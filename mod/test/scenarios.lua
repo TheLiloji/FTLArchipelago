@@ -6098,7 +6098,8 @@ test("an item this mod doesn't know how to deliver says so, instead of counting 
 
     sim.clearLog()
     check(not apReceiveItem("An Item That Does Not Exist", "Nina"), "same thing with no descriptor")
-    check(shownKey("item.unknown", { name = "An Item That Does Not Exist" }), "and they read that too")
+    check(shownKey("item.not_in_seed", { name = "An Item That Does Not Exist" }),
+        "with no descriptor the seed does not hold it (given with !getitem): the player is told so")
 end)
 
 test("the anomaly counter is shown back at the menu", function()

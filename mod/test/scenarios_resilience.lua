@@ -1050,7 +1050,8 @@ test("network: a refused seed says why and nothing else, no unknown items, no si
     sim.netEvent("item", { name = "Kestrel Cruiser Key", sender = "Nina", index = 0 })
     sim.tick(600)
     _G.apApplySlotData = apply
-    check(not shownKey("item.unknown", { name = "Kestrel Cruiser Key" }), "the refused seed's items are not called unknown")
+    check(not shownKey("item.unknown", { name = "Kestrel Cruiser Key" })
+        and not shownKey("item.not_in_seed", { name = "Kestrel Cruiser Key" }), "the refused seed's items are not called unknown")
     check(not shownKey("net.error.unreachable"), "the server answered, it is not said to be silent")
     apNetResetForTesting()
     apContractResetForTesting()

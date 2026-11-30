@@ -253,6 +253,7 @@
     "item.received.many": "{n} items recibidos. Presiona TAB para ver los cambios.",
     "item.received.server": "Recibido: {item}, del servidor",
     "item.unknown": "{name}: item desconocido para el mod.",
+    "item.not_in_seed": "{name} no forma parte de esta seed: no hay nada que recibir. Los objetos dados con !getitem deben estar en tu seed.",
     "item.waiting_cargo": "{name} está en espera: los espacios de equipamiento y la bodega están llenos.",
     "item.waiting_cargo.many": "{n} items esperan espacio en tu bodega.",
     "item.waiting_jump": "{n} armas o drones esperan hasta el próximo salto.",
