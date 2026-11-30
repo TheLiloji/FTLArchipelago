@@ -251,6 +251,7 @@
     "item.received.many": "{n} oggetti ricevuti. TAB mostra cosa è cambiato.",
     "item.received.server": "Ricevuto: {item}, dal server",
     "item.unknown": "{name}: oggetto sconosciuto al mod.",
+    "item.not_in_seed": "{name} non fa parte di questo seed: niente da ricevere. Gli oggetti dati con !getitem devono essere nel tuo seed.",
     "item.waiting_cargo": "{name} aspetta spazio: i vostri slot e la vostra stiva sono pieni.",
     "item.waiting_cargo.many": "{n} oggetti aspettano spazio nella vostra stiva.",
     "item.waiting_jump": "{n} arma/i o drone/i aspettano il prossimo salto.",
