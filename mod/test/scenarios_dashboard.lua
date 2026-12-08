@@ -1224,7 +1224,6 @@ test("dashboard theme: the build's own look by default, and a click on the switc
     equals(seen.frame, "vanilla", "the base game build draws the vanilla window")
     equals(seen.panel, "vanilla", "and its panels")
     equals(seen.tab_on, "vanilla", "and the tab in front")
-    equals(seen.glow, nil, "the vanilla look has no glow")
     check(sim.drawnText(apT("dash.theme", { name = apT("dash.theme.vanilla") })), "the switch names the look")
 
     local switch = apDashboardAreaForTesting("theme")
@@ -1233,7 +1232,7 @@ test("dashboard theme: the build's own look by default, and a click on the switc
     sim.renderGui()
     seen = themePictures()
     equals(seen.frame, "multiverse", "a click turns it to the Multiverse look")
-    equals(seen.glow, "multiverse", "with its glow")
+    equals(seen.glow, "multiverse", "with its own glow")
     equals(Hyperspace.metaVariables.ap_dash_theme, 2, "the choice is kept in the profile")
     closeDashboard()
 

@@ -56,13 +56,19 @@ local inside, mouse, hovered = ui.inside, ui.mouse, ui.hovered
 -- The dashboard's two looks. Each has its own pictures (img/archipelago/dash/<theme>/) and colours.
 local THEMES = { "vanilla", "multiverse" }
 local THEME_NAME = { vanilla = "dash.theme.vanilla", multiverse = "dash.theme.multiverse" }
+-- Text on the light tabs, the light block and the button is dark; the panels are dark with light text.
 local THEME_COLORS = {
-    vanilla = {},
+    vanilla = {
+        border = { 0.47, 0.78, 0.75, 1.0 }, accent = { 0.18, 0.35, 0.36, 1.0 }, title = { 0.93, 0.95, 0.93, 1.0 },
+        hover = { 0.31, 0.27, 0.27, 1.0 }, faint = { 0.13, 0.11, 0.11, 1.0 }, card = { 0.22, 0.18, 0.18, 1.0 },
+        panel_edge = { 0.93, 0.95, 0.93, 1.0 },
+        label = { 0.93, 0.95, 0.93, 1.0 }, tab_text = { 0.08, 0.08, 0.08, 1.0 }, close_ink = { 0.08, 0.08, 0.08, 1.0 },
+    },
     multiverse = {
         border = { 0.35, 0.67, 1.0, 1.0 }, accent = { 0.20, 0.43, 0.78, 1.0 }, title = { 0.78, 0.87, 1.0, 1.0 },
-        hover = { 0.12, 0.20, 0.38, 1.0 }, faint = { 0.13, 0.20, 0.34, 1.0 }, card = { 0.04, 0.06, 0.13, 0.96 },
-        window = { 0.05, 0.09, 0.17, 0.97 }, panel_edge = { 0.24, 0.47, 0.86, 1.0 },
-        label = { 0.87, 0.90, 1.0, 1.0 }, tab_text = { 0.59, 0.71, 0.92, 1.0 }, close_ink = { 0.05, 0.09, 0.17, 1.0 },
+        hover = { 0.12, 0.20, 0.38, 1.0 }, faint = { 0.04, 0.07, 0.15, 1.0 }, card = { 0.06, 0.12, 0.23, 1.0 },
+        window = { 0.05, 0.09, 0.17, 0.97 }, panel_edge = { 0.59, 0.75, 1.0, 1.0 },
+        label = { 0.87, 0.90, 1.0, 1.0 }, tab_text = { 0.05, 0.09, 0.17, 1.0 }, close_ink = { 0.05, 0.09, 0.17, 1.0 },
     },
 }
 
@@ -87,18 +93,17 @@ local function themeImage(name)
     return ui.image("archipelago/dash/" .. themeName() .. "/" .. name .. ".png")
 end
 
--- Panels show the theme's texture at its own size, lined up with the window, so the pattern never stretches.
+-- Panels are the theme's panel picture stretched to the box, its corners kept as drawn.
+local PANEL_CAP = 8
 local function card(x, y, w, h, tone)
     local texture = themeImage("panel")
-    local u1, v1 = (x - WINDOW.x) / WINDOW.w, (y - WINDOW.y) / WINDOW.h
-    local u2, v2 = (x + w - WINDOW.x) / WINDOW.w, (y + h - WINDOW.y) / WINDOW.h
-    if texture and u1 >= 0 and v1 >= 0 and u2 <= 1 and v2 <= 1 then
-        ui.blit(texture, x, y, w, h, 1, u1, u2, v1, v2)
-        if tone and tone ~= "card" then rect(x, y, w, h, tone, 0.6) end
+    if texture then
+        ui.blitNine(texture, x, y, w, h, PANEL_CAP)
+        if tone and tone ~= "card" then rect(x + 3, y + 3, w - 6, h - 6, tone, 0.8) end
     else
         rect(x, y, w, h, tone or "card")
+        outline(x, y, w, h, "panel_edge", 1)
     end
-    outline(x, y, w, h, "panel_edge", 1)
 end
 
 local function label(x, y, w, key, params)
@@ -1639,7 +1644,7 @@ local function drawTab(index, tab, font, selected)
     else
         rect(tab.x + 8, TAB_TOP + 4, tab.w - 16, BODY_TOP - TAB_TOP, selected and "window" or (over and "hover" or "card"))
     end
-    textCenter(font, tab.x + tab.w / 2, TAB_TOP + 16, tab.w - 34, selected and "label" or "tab_text", tabTitle(index))
+    textCenter(font, tab.x + tab.w / 2, TAB_TOP + 16, tab.w - 34, "tab_text", tabTitle(index))
 end
 
 local function drawWindow()
@@ -1670,7 +1675,7 @@ local function drawWindow()
         Graphics.CSurface.GL_BlitPixelImage(texture, BLOCK_X + 30, TAB_TOP + 9, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
     -- The big title fonts draw well below the y they are given: these offsets put the words in the middle.
-    text(24, BLOCK_X + 72, TAB_TOP - 1, WINDOW.x + WINDOW.w - BLOCK_X - 80, "label", apT("hud.title"))
+    text(24, BLOCK_X + 72, TAB_TOP - 1, WINDOW.x + WINDOW.w - BLOCK_X - 80, "tab_text", apT("hud.title"))
 
     DRAW_PAGE[PAGES[state.page]](CONTENT.x, CONTENT.y, CONTENT.w, CONTENT.h)
 

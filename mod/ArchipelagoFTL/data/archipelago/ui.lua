@@ -218,6 +218,22 @@ function ui.blitStretched(texture, x, y, w, h, cap, alpha)
     ui.blit(texture, x + w - cap, y, cap, h, alpha, 1 - u, 1)
 end
 
+-- A picture stretched to any box that keeps its cap pixels on each edge as drawn (a panel with cut corners).
+function ui.blitNine(texture, x, y, w, h, cap, alpha)
+    local tw, th = texture.width or 1, texture.height or 1
+    local cx, cy = math.min(cap, math.floor(w / 2)), math.min(cap, math.floor(h / 2))
+    local us, vs = { 0, cap / tw, 1 - cap / tw, 1 }, { 0, cap / th, 1 - cap / th, 1 }
+    local xs, ws = { x, x + cx, x + w - cx }, { cx, w - cx * 2, cx }
+    local ys, hs = { y, y + cy, y + h - cy }, { cy, h - cy * 2, cy }
+    for row = 1, 3 do
+        for col = 1, 3 do
+            if ws[col] > 0 and hs[row] > 0 then
+                ui.blit(texture, xs[col], ys[row], ws[col], hs[row], alpha, us[col], us[col + 1], vs[row], vs[row + 1])
+            end
+        end
+    end
+end
+
 -- A race as the ship shows it: the first frame of its sprite sheet, facing down. Works for Multiverse races too.
 local CREW_FRAME = 35
 function ui.raceSprite(race, x, y, size, alpha)
