@@ -566,9 +566,7 @@ local function resetWorld()
             end,
             GetImageId = function(_, name)
                 -- Like the game: a file it lacks gives one shared warning picture, not nil.
-                -- The vanilla dashboard has no glow picture (mod/tools/gen_dash_theme.py draws none).
-                if (sim.missingImages or {})[name] or name == "archipelago/no_such_image.png"
-                    or name == "archipelago/dash/vanilla/glow.png" then
+                if (sim.missingImages or {})[name] or name == "archipelago/no_such_image.png" then
                     sim.missingPicture = sim.missingPicture or { name = "missing", width = 25, height = 22 }
                     return sim.missingPicture
                 end
