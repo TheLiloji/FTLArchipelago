@@ -1,11 +1,16 @@
 local TAG = "[AP-dash] "
 
 
+-- The window's body runs from y 100 to 644; its tabs stick out above it and the CLOSE button below it.
+-- WINDOW is what a click must hit for the window to stay open. The pictures come from mod/tools/gen_dash_theme.py.
 local WINDOW = { x = 140, y = 56, w = 1000, h = 608 }
-local HEADER_H = 46
-local TAB_Y, TAB_H = 52, 30
-local CONTENT_Y = 96
-local FOOTER_H = 30
+local BODY_TOP = 100
+local TAB_TOP, TAB_PIC_H, TAB_CAP, TAB_OVERLAP = 58, 50, 20, 8
+local TABS_X, TABS_RIGHT = 152, 834
+local BLOCK_X = 836
+local CONTENT = { x = 160, y = 114, w = 960, h = 476 }
+local FOOTER_Y = 600
+local CLOSE = { x = 984, y = 608, w = 154, h = 56 }
 local PAD = 20
 local GAP = 12
 
@@ -48,12 +53,56 @@ local color, rect, outline, width = ui.color, ui.rect, ui.outline, ui.width
 local text, textRight, textCenter, bar = ui.text, ui.textRight, ui.textCenter, ui.bar
 local inside, mouse, hovered = ui.inside, ui.mouse, ui.hovered
 
+-- The dashboard's two looks. Each has its own pictures (img/archipelago/dash/<theme>/) and colours.
+local THEMES = { "vanilla", "multiverse" }
+local THEME_NAME = { vanilla = "dash.theme.vanilla", multiverse = "dash.theme.multiverse" }
+local THEME_COLORS = {
+    vanilla = {},
+    multiverse = {
+        border = { 0.35, 0.67, 1.0, 1.0 }, accent = { 0.20, 0.43, 0.78, 1.0 }, title = { 0.78, 0.87, 1.0, 1.0 },
+        hover = { 0.12, 0.20, 0.38, 1.0 }, faint = { 0.13, 0.20, 0.34, 1.0 }, card = { 0.04, 0.06, 0.13, 0.96 },
+        window = { 0.05, 0.09, 0.17, 0.97 }, panel_edge = { 0.24, 0.47, 0.86, 1.0 },
+        label = { 0.87, 0.90, 1.0, 1.0 }, tab_text = { 0.59, 0.71, 0.92, 1.0 }, close_ink = { 0.05, 0.09, 0.17, 1.0 },
+    },
+}
+
+-- Kept in the profile: 0 = the build's own look (Multiverse for the Multiverse build), 1 and 2 = THEMES.
+local function themeName()
+    local ok, chosen = pcall(function() return Hyperspace.metaVariables.ap_dash_theme end)
+    chosen = ok and tonumber(chosen) or 0
+    if THEMES[chosen] then return THEMES[chosen] end
+    return _G.apGameName == "FTL Multiverse" and "multiverse" or "vanilla"
+end
+
+local function nextTheme()
+    local index = 1
+    for i, name in ipairs(THEMES) do
+        if name == themeName() then index = i end
+    end
+    pcall(function() Hyperspace.metaVariables.ap_dash_theme = index % #THEMES + 1 end)
+end
+
+-- A piece of the current theme, or nil when its file is missing (the window is then drawn flat).
+local function themeImage(name)
+    return ui.image("archipelago/dash/" .. themeName() .. "/" .. name .. ".png")
+end
+
+-- Panels show the theme's texture at its own size, lined up with the window, so the pattern never stretches.
 local function card(x, y, w, h, tone)
-    rect(x, y, w, h, tone or "card")
+    local texture = themeImage("panel")
+    local u1, v1 = (x - WINDOW.x) / WINDOW.w, (y - WINDOW.y) / WINDOW.h
+    local u2, v2 = (x + w - WINDOW.x) / WINDOW.w, (y + h - WINDOW.y) / WINDOW.h
+    if texture and u1 >= 0 and v1 >= 0 and u2 <= 1 and v2 <= 1 then
+        ui.blit(texture, x, y, w, h, 1, u1, u2, v1, v2)
+        if tone and tone ~= "card" then rect(x, y, w, h, tone, 0.6) end
+    else
+        rect(x, y, w, h, tone or "card")
+    end
+    outline(x, y, w, h, "panel_edge", 1)
 end
 
 local function label(x, y, w, key, params)
-    text(9, x, y, w, "dim", apT(key, params))
+    text(9, x, y, w, "label", apT(key, params))
 end
 
 local function inside(area, x, y)
@@ -1555,58 +1604,106 @@ local function logo()
     return logoTexture or nil
 end
 
+-- The tabs share the room left of the ARCHIPELAGO block, each as wide as its name.
+local function tabTitle(index)
+    local page = PAGES[index]
+    local title = apT(PAGE_TITLE[page], { n = index })
+    local unread = page == "chat" and index ~= state.page and _G.apChatUnread and apChatUnread() or 0
+    return unread > 0 and (title .. " (" .. unread .. ")") or title
+end
+
+local function tabLayout()
+    local font, widths, total = 12, {}, 0
+    for index in ipairs(PAGES) do
+        widths[index] = width(font, tabTitle(index)) + 44
+        total = total + widths[index] - TAB_OVERLAP
+    end
+    local room = TABS_RIGHT - TABS_X - TAB_OVERLAP
+    local scale = math.min(1, room / total)
+    local tabs, x = {}, TABS_X
+    for index in ipairs(PAGES) do
+        local w = math.floor((widths[index] - TAB_OVERLAP) * scale) + TAB_OVERLAP
+        tabs[index] = { x = x, w = w }
+        x = x + w - TAB_OVERLAP
+    end
+    return tabs, font
+end
+
+local function drawTab(index, tab, font, selected)
+    local area = { x = tab.x + TAB_OVERLAP / 2, y = TAB_TOP + 4, w = tab.w - TAB_OVERLAP, h = BODY_TOP - TAB_TOP }
+    state.areas["tab:" .. index] = area
+    local over = not selected and hovered(area)
+    local texture = themeImage(selected and "tab_on" or (over and "tab_hover" or "tab_off"))
+    if texture then
+        ui.blitStretched(texture, tab.x, TAB_TOP, tab.w, TAB_PIC_H, TAB_CAP)
+    else
+        rect(tab.x + 8, TAB_TOP + 4, tab.w - 16, BODY_TOP - TAB_TOP, selected and "window" or (over and "hover" or "card"))
+    end
+    textCenter(font, tab.x + tab.w / 2, TAB_TOP + 16, tab.w - 34, selected and "label" or "tab_text", tabTitle(index))
+end
+
 local function drawWindow()
     state.areas = {}
     loadJournal()
-    local x, y, w, h = WINDOW.x, WINDOW.y, WINDOW.w, WINDOW.h
     ui.hideGameTooltip()
     rect(0, 0, 1280, 720, "shade")
-    rect(x, y, w, h, "window")
-    outline(x, y, w, h, "border", 2)
+
+    -- Back to front: the glow, the tabs behind the window, the window, the tab in front, then the content.
+    local glow = themeImage("glow")
+    if glow then ui.blit(glow, 0, 0, 1280, 720) end
+    local tabs, tabFont = tabLayout()
+    for index, tab in ipairs(tabs) do
+        if index ~= state.page then drawTab(index, tab, tabFont, false) end
+    end
+    local frame = themeImage("frame")
+    if frame then
+        ui.blit(frame, 0, 0, 1280, 720)
+    else
+        rect(WINDOW.x, BODY_TOP, WINDOW.w, CLOSE.y + 36 - BODY_TOP, "window")
+        outline(WINDOW.x, BODY_TOP, WINDOW.w, CLOSE.y + 36 - BODY_TOP, "border", 2)
+        rect(BLOCK_X, TAB_TOP + 4, WINDOW.x + WINDOW.w - BLOCK_X, BODY_TOP - TAB_TOP, "window")
+    end
+    drawTab(state.page, tabs[state.page], tabFont, true)
 
     local texture = logo()
     if texture then
-        Graphics.CSurface.GL_BlitPixelImage(texture, x + 16, y + 8, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
+        Graphics.CSurface.GL_BlitPixelImage(texture, BLOCK_X + 30, TAB_TOP + 9, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
-    text(24, x + 56, y + 8, 360, "title", apT("hud.title"))
-    -- A close button in the corner, for players who do not know TAB or Escape.
-    local close = { x = x + w - 16 - 24, y = y + 11, w = 24, h = 24 }
-    state.areas.close = close
-    rect(close.x, close.y, close.w, close.h, hovered(close) and "hover" or "faint")
-    outline(close.x, close.y, close.w, close.h, "border", 1)
-    textCenter(10, close.x + close.w / 2, close.y + 6, close.w, "title", "X")
+    -- The big title fonts draw well below the y they are given: these offsets put the words in the middle.
+    text(24, BLOCK_X + 72, TAB_TOP - 1, WINDOW.x + WINDOW.w - BLOCK_X - 80, "label", apT("hud.title"))
 
+    DRAW_PAGE[PAGES[state.page]](CONTENT.x, CONTENT.y, CONTENT.w, CONTENT.h)
+
+    -- Footer: where the player stands, the keys, the theme switch, and a CLOSE button for those who know no key.
     local status, tone = statusLine()
-    local statusW = math.min(width(10, status) + 24, 420)
-    local statusX = close.x - 8 - statusW
-    rect(statusX, y + 12, statusW, 22, "faint")
-    rect(statusX, y + 12, 3, 22, tone)
-    text(10, statusX + 12, y + 16, statusW - 18, "text", status)
+    local statusW = math.min(width(10, status) + 24, 300)
+    card(CONTENT.x, FOOTER_Y, statusW, 26)
+    rect(CONTENT.x + 3, FOOTER_Y + 3, 3, 20, tone)
+    text(10, CONTENT.x + 14, FOOTER_Y + 7, statusW - 20, "text", status)
 
-    local tabGap = 6
-    local tabW = math.floor((w - 32 - tabGap * (#PAGES - 1)) / #PAGES)
-    for index, page in ipairs(PAGES) do
-        local area = { x = x + 16 + (index - 1) * (tabW + tabGap), y = y + TAB_Y, w = tabW, h = TAB_H }
-        state.areas["tab:" .. index] = area
-        local selected = index == state.page
-        rect(area.x, area.y, area.w, area.h, selected and "hover" or (hovered(area) and "card" or "window"))
-        rect(area.x, area.y + area.h - 2, area.w, 2, selected and "border" or "faint")
-        local title = apT(PAGE_TITLE[page], { n = index })
-        local unread = page == "chat" and _G.apChatUnread and apChatUnread() or 0
-        if unread > 0 and not selected then
-            title = title .. " (" .. unread .. ")"
-        end
-        textCenter(10, area.x + area.w / 2, area.y + 8, area.w - 16, selected and "title" or "dim", title)
-    end
+    local caption = apT("dash.theme", { name = apT(THEME_NAME[themeName()]) })
+    local themeW = width(9, caption) + 20
+    local switch = { x = CLOSE.x - 14 - themeW, y = FOOTER_Y + 2, w = themeW, h = 22 }
+    state.areas.theme = switch
+    rect(switch.x, switch.y, switch.w, switch.h, hovered(switch) and "hover" or "faint")
+    outline(switch.x, switch.y, switch.w, switch.h, "panel_edge", 1)
+    textCenter(9, switch.x + switch.w / 2, switch.y + 6, switch.w - 8, "text", caption)
 
-    local cx, cy = x + PAD, y + CONTENT_Y
-    local cw, ch = w - PAD * 2, h - CONTENT_Y - FOOTER_H - 6
-    DRAW_PAGE[PAGES[state.page]](cx, cy, cw, ch)
-
-    rect(x + 16, y + h - FOOTER_H, w - 32, 1, "faint")
     local footer = PAGES[state.page] == "chat" and "dash.footer.chat"
         or (inRun() and "dash.footer" or "dash.footer.hangar")
-    text(9, x + 16, y + h - FOOTER_H + 9, w - 32, "dim", apT(footer))
+    local footerX = CONTENT.x + statusW + 14
+    text(9, footerX, FOOTER_Y + 9, switch.x - 12 - footerX, "label", apT(footer))
+
+    state.areas.close = CLOSE
+    local closePic = themeImage(hovered(CLOSE) and "close_hover" or "close")
+    if closePic then
+        ui.blit(closePic, CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h)
+    else
+        rect(CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h, hovered(CLOSE) and "title" or "border")
+    end
+    local word = apT("dash.close")
+    local font = ui.fittingFont({ 24, 18, 13 }, CLOSE.w - 24, word)
+    textCenter(font, CLOSE.x + CLOSE.w / 2, CLOSE.y + math.floor((CLOSE.h - font) / 2) + (font == 24 and -13 or 0), CLOSE.w - 24, "close_ink", word)
 end
 
 
@@ -1697,7 +1794,9 @@ end
 
 local function drawOrClose()
     syncTextCapture()
+    ui.override = THEME_COLORS[themeName()]
     local ok, err = pcall(drawWindow)
+    ui.override = nil
     if not ok then
         setOpen(false)
         dashLog("render interrupted, dashboard closed: " .. tostring(err))
@@ -1842,6 +1941,8 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
             local kind, index = name:match("^(%a+):(%d+)$")
             if name == "close" then
                 setOpen(false)
+            elseif name == "theme" then
+                nextTheme()
             elseif name == "deathlink" then
                 apDeathLinkToggle()
             elseif kind == "tab" then

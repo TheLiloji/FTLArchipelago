@@ -487,6 +487,10 @@
     "item.wait_first_jump": "{n} objet(s) attendent votre premier saut.",
     "button.dashboard": "Tableau de bord Archipelago (TAB)",
     "dash.ships.passes": "Sector Pass",
-    "dash.ships.type.passes": "Type {letter} : {n}/2"
+    "dash.ships.type.passes": "Type {letter} : {n}/2",
+    "dash.close": "FERMER",
+    "dash.theme": "Thème : {name}",
+    "dash.theme.vanilla": "Vanilla",
+    "dash.theme.multiverse": "Multiverse"
   }
 }

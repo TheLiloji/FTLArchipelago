@@ -1,0 +1,21 @@
+# Dashboard skins
+
+The dashboard (TAB) has two looks, `vanilla` (dark purple) and `multiverse` (light blue with a glow). The
+Multiverse build opens on `multiverse`, the base build on `vanilla`; the switch in the dashboard footer
+changes it and the choice is kept in the FTL profile.
+
+Each look is a folder of PNG files in `ArchipelagoFTL/img/archipelago/dash/<theme>/`.
+`mod/tools/gen_dash_theme.py` draws them, but any file can be replaced by hand as long as it keeps its size.
+A missing file is not an error: that piece is then drawn flat.
+
+Positions are in screen pixels (FTL always draws on 1280x720).
+
+| file | size | how the mod draws it |
+|---|---|---|
+| `glow.png` | 1280x720 | at 0,0, first (behind everything). Multiverse only. |
+| `frame.png` | 1280x720 | at 0,0, over the tabs not selected. The window body is x 140-1140, y 100-644; the ARCHIPELAGO block x 836-1140, y 58-106 (the logo and the word are drawn on it by the mod). |
+| `tab_off.png`, `tab_hover.png`, `tab_on.png` | 64x50 | one per tab, top at y 58, stretched to the tab's width: the 20 px on each side keep their slant, the middle is stretched. `tab_on` is the selected tab, drawn over the frame: its bottom covers the window's top edge. |
+| `panel.png` | 1000x608 | the texture of every panel, never stretched: a panel at x,y shows the part of this picture at x-140, y-56. |
+| `close.png`, `close_hover.png` | 154x56 | the CLOSE button at 984,608 (the word is drawn by the mod). |
+
+The colours of texts, bars and outlines are in `THEME_COLORS` at the top of `data/archipelago/dashboard.lua`.
