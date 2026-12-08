@@ -1144,7 +1144,8 @@ test("chat: the server's lines are listed newest first, and the tab counts the u
     equals(apChatLines()[1].text, "Axel: gg", "newest first")
     equals(apChatLines()[2].text, "Hint: Burst Laser II is at", "a message of several lines reads top down")
     openDashboard("overview")
-    check(sim.drawnText(apT("dash.tab.chat", { n = "" }):gsub("^%s+", "") .. " (3)"), "the Chat tab shows 3 unread lines")
+    check(sim.drawnText(apUi.upper(apT("dash.tab.chat", { n = "" }):gsub("^%s+", "")) .. " (3)"),
+        "the Chat tab shows 3 unread lines")
     apDashboardPage("chat")
     sim.renderGui()
     check(sim.drawnText("Axel: gg"), "the Chat page lists the line")
@@ -1266,4 +1267,10 @@ test("dashboard theme: its colours stay in the dashboard", function()
     check(apUi.override == nil, "the theme's colours are dropped once the window is drawn")
     equals(string.format("%.2f", apUi.color("border").b), string.format("%.2f", blue.b), "the other screens keep theirs")
     Hyperspace.metaVariables.ap_dash_theme = 0
+end)
+
+test("dashboard: tabs and buttons write capitals the way FTL does, accented letters too", function()
+    equals(apUi.upper("Übersicht"), "ÜBERSICHT", "German")
+    equals(apUi.upper("Systèmes"), "SYSTÈMES", "French")
+    equals(apUi.upper("Diário"), "DIÁRIO", "Portuguese")
 end)

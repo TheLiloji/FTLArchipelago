@@ -43,6 +43,19 @@ function ui.width(font, value)
 end
 
 
+-- FTL's outlined title fonts, the ones of JUMP, HULL or the store tabs: 62 for buttons, 63 bigger.
+ui.FONT_BUTTON, ui.FONT_BUTTON_BIG = 62, 63
+
+-- Capitals as FTL writes its buttons, accented letters included (string.upper only knows ASCII).
+local UPPER = {
+    ["à"] = "À", ["â"] = "Â", ["ä"] = "Ä", ["á"] = "Á", ["ã"] = "Ã", ["ç"] = "Ç", ["é"] = "É", ["è"] = "È",
+    ["ê"] = "Ê", ["ë"] = "Ë", ["í"] = "Í", ["î"] = "Î", ["ï"] = "Ï", ["ñ"] = "Ñ", ["ó"] = "Ó", ["ô"] = "Ô",
+    ["ö"] = "Ö", ["õ"] = "Õ", ["ú"] = "Ú", ["ù"] = "Ù", ["û"] = "Û", ["ü"] = "Ü",
+}
+function ui.upper(value)
+    return (tostring(value):upper():gsub("[\195][\128-\191]", UPPER))
+end
+
 -- The big title fonts do not shrink on their own: pick the largest one the text fits in.
 function ui.fittingFont(sizes, maxWidth, value)
     for _, size in ipairs(sizes) do

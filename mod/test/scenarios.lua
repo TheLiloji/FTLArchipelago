@@ -677,7 +677,7 @@ test("language: the dashboard follows the language", function()
     apToggleHud()
     sim.renderGui()
 
-    check(sim.drawnText("Vaisseaux"), "headers are translated")
+    check(sim.drawnText("VAISSEAUX"), "headers are translated")
     check(sim.drawnText("TAB ou Échap"), "so is the footer line")
     check(not sim.drawnText("TAB or Esc"), "no leftover English")
 
