@@ -217,8 +217,12 @@ test("dashboard: each system card shows FTL's icon, green once usable, grey whil
     closeDashboard()
 end)
 
+-- The colour a tone has in the dashboard's current theme (the Multiverse build opens on its own).
 local function sameColorTone(drawn, tone)
     local c = (_G.apUi or {}).COLOR and apUi.COLOR[tone]
+    if (_G.apGameName == "FTL Multiverse" or Hyperspace.metaVariables.ap_dash_theme == 2) and tone == "window" then
+        c = { 0.05, 0.09, 0.17 }
+    end
     return drawn ~= nil and c ~= nil and drawn.r == c[1] and drawn.g == c[2] and drawn.b == c[3]
 end
 
