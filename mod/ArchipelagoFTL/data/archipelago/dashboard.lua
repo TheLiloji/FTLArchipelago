@@ -1681,14 +1681,17 @@ local function drawWindow()
     end
     drawTab(state.page, tabs[state.page], tabFont, true)
 
-    local texture = logo()
-    if texture then
-        Graphics.CSurface.GL_BlitPixelImage(texture, BLOCK_X + 24, TAB_TOP + 9, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
+    -- The logo sits on the theme's dark disc (logo.png, 40x40); without it, the plain logo.
+    local badge = themeImage("logo")
+    if badge then
+        ui.blit(badge, BLOCK_X + 18, TAB_TOP + 5, 40, 40)
+    elseif logo() then
+        Graphics.CSurface.GL_BlitPixelImage(logo(), BLOCK_X + 24, TAB_TOP + 9, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
-    local titleW = WINDOW.x + WINDOW.w - BLOCK_X - 66
+    local titleW = WINDOW.x + WINDOW.w - BLOCK_X - 70
     local titleFont = ui.fittingFont({ ui.FONT_BUTTON_BIG, ui.FONT_BUTTON, 24 }, titleW, apT("hud.title"))
     local titleY = ({ [ui.FONT_BUTTON_BIG] = 11, [ui.FONT_BUTTON] = 15 })[titleFont] or -1
-    text(titleFont, BLOCK_X + 62, TAB_TOP + titleY, titleW, "tab_text", apT("hud.title"))
+    text(titleFont, BLOCK_X + 66, TAB_TOP + titleY, titleW, "tab_text", apT("hud.title"))
 
     DRAW_PAGE[PAGES[state.page]](CONTENT.x, CONTENT.y, CONTENT.w, CONTENT.h)
 

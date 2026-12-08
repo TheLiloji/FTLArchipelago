@@ -25,12 +25,12 @@ THEMES = {
     "vanilla": dict(edge=(235, 245, 229), inner=[(30, 67, 71), (26, 55, 58), (18, 36, 38)], body=(18, 18, 18),
                     hexc=(26, 26, 26), glow=(123, 241, 255), glow_alpha=90,
                     tab_on=(240, 248, 235), tab_off=(196, 212, 194), tab_hover=(222, 236, 218), tab_line=(70, 150, 158),
-                    panel=(55, 46, 47), panel_edge=(238, 241, 236),
+                    panel=(55, 46, 47), panel_edge=(238, 241, 236), badge=(22, 26, 27),
                     button=(255, 230, 94), button_hover=(255, 243, 170), button_edge=(20, 20, 20)),
     "multiverse": dict(edge=(205, 220, 255), inner=[(40, 90, 170), (30, 66, 130), (20, 44, 90)], body=(10, 16, 32),
                        hexc=(20, 34, 62), glow=(40, 140, 255), glow_alpha=200,
                        tab_on=(214, 228, 255), tab_off=(150, 176, 226), tab_hover=(184, 204, 245), tab_line=(50, 105, 200),
-                       panel=(16, 30, 58), panel_edge=(150, 190, 255),
+                       panel=(16, 30, 58), panel_edge=(150, 190, 255), badge=(10, 16, 32),
                        button=(205, 220, 255), button_hover=(235, 242, 255), button_edge=(14, 24, 44)),
 }
 
@@ -129,6 +129,20 @@ def button(T, fill):
     return im
 
 
+def badge(T):
+    """The Archipelago logo on a dark disc, as FTL draws its system icons: the logo's soft colours fade on the
+    light block. Shrunk here with a smooth filter, the game would only pick one pixel in eight."""
+    size = 40
+    big = Image.new("RGBA", (size * 4, size * 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    d.ellipse([0, 0, size * 4 - 1, size * 4 - 1], fill=T["tab_line"])
+    d.ellipse([8, 8, size * 4 - 9, size * 4 - 9], fill=T["badge"])
+    im = big.resize((size, size), Image.LANCZOS)
+    logo = Image.open(ROOT / "ArchipelagoFTL/img/ap_logo.png").convert("RGBA").resize((30, 30), Image.LANCZOS)
+    im.alpha_composite(logo, (5, 5))
+    return im
+
+
 def main():
     for name, T in THEMES.items():
         out = OUT / name
@@ -143,6 +157,7 @@ def main():
         button(T, T["button"]).save(out / "close.png")
         button(T, T["button_hover"]).save(out / "close_hover.png")
         panel(T).save(out / "panel.png")
+        badge(T).save(out / "logo.png")
         print(out)
 
 
