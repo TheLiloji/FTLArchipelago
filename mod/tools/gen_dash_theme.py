@@ -24,12 +24,12 @@ PANEL_SIZE, PANEL_CAP = 32, 8
 THEMES = {
     "vanilla": dict(edge=(235, 245, 229), inner=[(30, 67, 71), (26, 55, 58), (18, 36, 38)], body=(18, 18, 18),
                     hexc=(26, 26, 26), glow=(123, 241, 255), glow_alpha=90,
-                    tab_on=(235, 245, 229), tab_off=(168, 182, 164), tab_hover=(205, 220, 200), tab_line=(94, 176, 182),
+                    tab_on=(240, 248, 235), tab_off=(196, 212, 194), tab_hover=(222, 236, 218), tab_line=(70, 150, 158),
                     panel=(55, 46, 47), panel_edge=(238, 241, 236),
                     button=(255, 230, 94), button_hover=(255, 243, 170), button_edge=(20, 20, 20)),
     "multiverse": dict(edge=(205, 220, 255), inner=[(40, 90, 170), (30, 66, 130), (20, 44, 90)], body=(10, 16, 32),
                        hexc=(20, 34, 62), glow=(40, 140, 255), glow_alpha=200,
-                       tab_on=(205, 220, 255), tab_off=(110, 140, 200), tab_hover=(160, 185, 235), tab_line=(60, 120, 220),
+                       tab_on=(214, 228, 255), tab_off=(150, 176, 226), tab_hover=(184, 204, 245), tab_line=(50, 105, 200),
                        panel=(16, 30, 58), panel_edge=(150, 190, 255),
                        button=(205, 220, 255), button_hover=(235, 242, 255), button_edge=(14, 24, 44)),
 }
@@ -97,15 +97,17 @@ def frame(T):
 
 
 def tab(T, fill, active):
-    """One tab, stretched by the mod: TAB_CAP pixels on each side keep their slant, the middle is stretched."""
+    """One tab, stretched by the mod: TAB_CAP pixels on each side keep their slant, the middle is stretched.
+    A teal line runs round its top and its slanted sides, as on FTL's store tabs."""
     im = Image.new("RGBA", (TAB_W, TAB_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     base = TOP + 6 - TAB_TOP
-    d.polygon(tabpoly(0, TAB_W, 2, base, 1), fill=T["tab_line"])
-    d.polygon(tabpoly(0, TAB_W, 2, base), fill=fill)
+    d.polygon([(0, base), (15, 0), (TAB_W - 16, 0), (TAB_W - 1, base)], fill=T["tab_line"])
+    d.polygon([(3, base), (17, 2), (TAB_W - 18, 2), (TAB_W - 4, base)], fill=fill)
     if active:
         # The selected tab opens into the window: it covers the window's top edge under it.
-        d.rectangle([2, TOP - 4 - TAB_TOP, TAB_W - 3, TAB_H - 1], fill=fill)
+        d.rectangle([3, base - 2, TAB_W - 4, TAB_H - 1], fill=fill)
+        d.line([18, 3, TAB_W - 19, 3], fill=(255, 255, 255), width=1)
     return im
 
 
