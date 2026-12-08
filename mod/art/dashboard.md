@@ -18,6 +18,6 @@ Positions are in screen pixels (FTL always draws on 1280x720).
 | `tab_off.png`, `tab_hover.png`, `tab_on.png` | 64x50 | one per tab, top at y 58, stretched to the tab's width: the 20 px on each side keep their slant, the middle is stretched. `tab_on` is the selected tab, drawn over the frame: it has the colour of the window's edge and stops on it (y 101), so the two join. |
 | `panel.png` | 32x32 | every panel (goal, checks, cards, list rows...), stretched to its box: the 8 px on each edge keep the outline and the cut corners, the middle is stretched. |
 | `logo.png` | 40x40 | the Archipelago logo on its dark disc, at 932,63 in the ARCHIPELAGO block. |
-| `close.png`, `close_hover.png` | 154x56 | the CLOSE button at 984,608 (the word is drawn by the mod). |
+| `close.png`, `close_hover.png` | 154x56 | the CLOSE button at 984,608, drawn like FTL's JUMP button (dark outline, light border, dark line, fill); the word is drawn by the mod. |
 
 The colours of texts, bars and outlines are in `THEME_COLORS` at the top of `data/archipelago/dashboard.lua`.

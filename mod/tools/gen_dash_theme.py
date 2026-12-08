@@ -26,18 +26,21 @@ THEMES = {
                     hexc=(26, 26, 26), glow=(123, 241, 255), glow_alpha=90,
                     tab_on=(240, 248, 235), tab_off=(196, 212, 194), tab_hover=(222, 236, 218), tab_line=(70, 150, 158),
                     panel=(55, 46, 47), panel_edge=(238, 241, 236), badge=(22, 26, 27),
-                    button=(255, 230, 94), button_hover=(255, 243, 170), button_edge=(20, 20, 20)),
+                    button=(235, 245, 0), button_hover=(246, 252, 120), button_outline=(35, 69, 72),
+                    button_border=(235, 245, 229), button_line=(47, 71, 85)),
     "multiverse": dict(edge=(205, 220, 255), inner=[(40, 90, 170), (30, 66, 130), (20, 44, 90)], body=(10, 16, 32),
                        hexc=(20, 34, 62), glow=(40, 140, 255), glow_alpha=200,
                        tab_on=(214, 228, 255), tab_off=(150, 176, 226), tab_hover=(184, 204, 245), tab_line=(50, 105, 200),
                        panel=(16, 30, 58), panel_edge=(150, 190, 255), badge=(10, 16, 32),
-                       button=(205, 220, 255), button_hover=(235, 242, 255), button_edge=(14, 24, 44)),
+                       button=(120, 170, 255), button_hover=(160, 196, 255), button_outline=(14, 30, 64),
+                       button_border=(225, 235, 255), button_line=(28, 48, 92)),
     "archipelago": dict(edge=(206, 198, 245), inner=[(66, 58, 112), (50, 44, 86), (34, 30, 58)], body=(20, 20, 29),
                         hexc=(32, 30, 48), glow=(150, 140, 219), glow_alpha=120,
                         tab_on=(206, 198, 245), tab_off=(140, 130, 205), tab_hover=(176, 168, 232),
                         tab_line=(86, 76, 156),
                         panel=(31, 28, 46), panel_edge=(150, 140, 219), badge=(20, 18, 32),
-                        button=(150, 140, 219), button_hover=(186, 178, 240), button_edge=(20, 18, 32)),
+                        button=(150, 140, 219), button_hover=(186, 178, 240), button_outline=(40, 34, 72),
+                        button_border=(220, 214, 250), button_line=(46, 40, 80)),
 }
 
 
@@ -131,11 +134,21 @@ def panel(T):
     return im
 
 
+def framed(x0, y0, x1, y1, dx, dy, c):
+    """bevel() with a different inset on the sides (dx) and on the top and bottom (dy)."""
+    return bevel(x0 + dx, y0 + dy, x1 - dx, y1 - dy, c)
+
+
 def button(T, fill):
+    """The CLOSE button, drawn like FTL's JUMP button: a thin dark outline, a light border (4 px on top and at
+    the bottom, 3 on the sides), a dark line of 2 px, then the fill. All corners are cut."""
     im = Image.new("RGBA", (CLOSE_W, CLOSE_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.polygon(bevel(0, 0, CLOSE_W - 1, CLOSE_H - 1, 6), fill=T["button_edge"])
-    d.polygon(bevel(3, 3, CLOSE_W - 4, CLOSE_H - 4, 4), fill=fill)
+    w, h = CLOSE_W - 1, CLOSE_H - 1
+    d.polygon(framed(0, 0, w, h, 0, 0, 7), fill=T["button_outline"])
+    d.polygon(framed(0, 0, w, h, 1, 1, 6), fill=T["button_border"])
+    d.polygon(framed(0, 0, w, h, 4, 5, 4), fill=T["button_line"])
+    d.polygon(framed(0, 0, w, h, 6, 7, 3), fill=fill)
     return im
 
 
