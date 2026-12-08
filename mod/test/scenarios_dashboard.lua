@@ -1144,7 +1144,7 @@ test("chat: the server's lines are listed newest first, and the tab counts the u
     equals(apChatLines()[1].text, "Axel: gg", "newest first")
     equals(apChatLines()[2].text, "Hint: Burst Laser II is at", "a message of several lines reads top down")
     openDashboard("overview")
-    check(sim.drawnText(apT("dash.tab.chat", { n = 6 }) .. " (3)"), "the Chat tab shows 3 unread lines")
+    check(sim.drawnText(apT("dash.tab.chat", { n = "" }):gsub("^%s+", "") .. " (3)"), "the Chat tab shows 3 unread lines")
     apDashboardPage("chat")
     sim.renderGui()
     check(sim.drawnText("Axel: gg"), "the Chat page lists the line")

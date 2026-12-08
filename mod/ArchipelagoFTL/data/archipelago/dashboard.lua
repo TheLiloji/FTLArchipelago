@@ -5,7 +5,7 @@ local TAG = "[AP-dash] "
 -- WINDOW is what a click must hit for the window to stay open. The pictures come from mod/tools/gen_dash_theme.py.
 local WINDOW = { x = 140, y = 56, w = 1000, h = 608 }
 local BODY_TOP = 100
-local TAB_TOP, TAB_PIC_H, TAB_CAP, TAB_OVERLAP = 58, 50, 20, 8
+local TAB_TOP, TAB_PIC_H, TAB_CAP, TAB_GAP = 58, 50, 20, 2
 local TABS_X, TABS_RIGHT = 152, 834
 local BLOCK_X = 836
 local CONTENT = { x = 160, y = 114, w = 960, h = 476 }
@@ -1610,32 +1610,27 @@ local function logo()
 end
 
 -- The tabs share the room left of the ARCHIPELAGO block, each as wide as its name.
+-- The tab names leave out their page number: the footer says which keys turn the pages.
 local function tabTitle(index)
     local page = PAGES[index]
-    local title = apT(PAGE_TITLE[page], { n = index })
+    local title = apT(PAGE_TITLE[page], { n = "" }):gsub("^%s+", "")
     local unread = page == "chat" and index ~= state.page and _G.apChatUnread and apChatUnread() or 0
     return unread > 0 and (title .. " (" .. unread .. ")") or title
 end
 
+-- The tabs share the room left of the ARCHIPELAGO block in equal parts, side by side.
 local function tabLayout()
-    local font, widths, total = 12, {}, 0
-    for index in ipairs(PAGES) do
-        widths[index] = width(font, tabTitle(index)) + 44
-        total = total + widths[index] - TAB_OVERLAP
+    local count = #PAGES
+    local w = math.floor((TABS_RIGHT - TABS_X - TAB_GAP * (count - 1)) / count)
+    local tabs = {}
+    for index = 1, count do
+        tabs[index] = { x = TABS_X + (index - 1) * (w + TAB_GAP), w = w }
     end
-    local room = TABS_RIGHT - TABS_X - TAB_OVERLAP
-    local scale = math.min(1, room / total)
-    local tabs, x = {}, TABS_X
-    for index in ipairs(PAGES) do
-        local w = math.floor((widths[index] - TAB_OVERLAP) * scale) + TAB_OVERLAP
-        tabs[index] = { x = x, w = w }
-        x = x + w - TAB_OVERLAP
-    end
-    return tabs, font
+    return tabs, 12
 end
 
 local function drawTab(index, tab, font, selected)
-    local area = { x = tab.x + TAB_OVERLAP / 2, y = TAB_TOP + 4, w = tab.w - TAB_OVERLAP, h = BODY_TOP - TAB_TOP }
+    local area = { x = tab.x + 8, y = TAB_TOP + 2, w = tab.w - 16, h = BODY_TOP - TAB_TOP }
     state.areas["tab:" .. index] = area
     local over = not selected and hovered(area)
     local texture = themeImage(selected and "tab_on" or (over and "tab_hover" or "tab_off"))
@@ -1644,14 +1639,17 @@ local function drawTab(index, tab, font, selected)
     else
         rect(tab.x + 8, TAB_TOP + 4, tab.w - 16, BODY_TOP - TAB_TOP, selected and "window" or (over and "hover" or "card"))
     end
-    textCenter(font, tab.x + tab.w / 2, TAB_TOP + 16, tab.w - 34, "tab_text", tabTitle(index))
+    local title = tabTitle(index)
+    local font = width(font, title) <= tab.w - 36 and font or 10
+    textCenter(font, tab.x + tab.w / 2, TAB_TOP + (font == 12 and 17 or 19), tab.w - 30, "tab_text", title)
 end
 
 local function drawWindow()
     state.areas = {}
     loadJournal()
     ui.hideGameTooltip()
-    rect(0, 0, 1280, 720, "shade")
+    -- Darker than other windows: the game's own top bar must not show between the tabs.
+    rect(0, 0, 1280, 720, "shade", 0.86)
 
     -- Back to front: the glow, the tabs behind the window, the window, the tab in front, then the content.
     local glow = themeImage("glow")
