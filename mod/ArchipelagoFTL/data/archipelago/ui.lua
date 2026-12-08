@@ -15,10 +15,18 @@ ui.COLOR = {
     warn = { 0.88, 0.74, 0.42, 1.0 },
     bad = { 0.88, 0.45, 0.42, 1.0 },
     useful = { 0.52, 0.68, 0.96, 1.0 },
+    -- The dashboard's skin: outline of its panels, labels above a value, text on its CLOSE button.
+    panel_edge = { 0.36, 0.32, 0.62, 1.0 },
+    label = { 0.78, 0.74, 0.96, 1.0 },
+    tab_text = { 0.55, 0.51, 0.78, 1.0 },
+    close_ink = { 0.11, 0.09, 0.18, 1.0 },
 }
 
+-- A theme's colours, used instead of the ones above while a themed window draws (nil: none).
+ui.override = nil
+
 function ui.color(name, alpha)
-    local c = ui.COLOR[name] or ui.COLOR.text
+    local c = (ui.override and ui.override[name]) or ui.COLOR[name] or ui.COLOR.text
     return Graphics.GL_Color(c[1], c[2], c[3], alpha or c[4])
 end
 
@@ -198,6 +206,16 @@ end
 function ui.blit(texture, x, y, w, h, alpha, u1, u2, v1, v2)
     Graphics.CSurface.GL_BlitImagePartial(texture, x, y, w, h, u1 or 0, u2 or 1, v1 or 0, v2 or 1,
         alpha or 1, Graphics.GL_Color(1, 1, 1, 1), false)
+end
+
+-- A picture stretched to any width that keeps its cap pixels on each side as drawn (a slanted tab, a button).
+function ui.blitStretched(texture, x, y, w, h, cap, alpha)
+    local tw = texture.width or 1
+    cap = math.min(cap, math.floor(w / 2))
+    local u = cap / tw
+    ui.blit(texture, x, y, cap, h, alpha, 0, u)
+    ui.blit(texture, x + cap, y, w - cap * 2, h, alpha, u, 1 - u)
+    ui.blit(texture, x + w - cap, y, cap, h, alpha, 1 - u, 1)
 end
 
 -- A race as the ship shows it: the first frame of its sprite sheet, facing down. Works for Multiverse races too.

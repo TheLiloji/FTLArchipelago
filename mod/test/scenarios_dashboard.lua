@@ -1,4 +1,6 @@
 local DASH = { x = 140, y = 56, w = 1000, h = 608 }
+-- Where the pages draw, under the tabs.
+local CONTENT_Y = 114
 local DASH_PAGES = { "overview", "ships", "systems", "checks", "journal" }
 
 local function dashboardSeed()
@@ -68,13 +70,13 @@ test("dashboard: TAB opens it in a run, pauses the game, and TAB closes it", fun
     equals(gui.bPaused, false, "and the game resumes as it was")
 end)
 
-test("dashboard: the X in the corner closes it", function()
+test("dashboard: the CLOSE button closes it", function()
     sim.startRun(true)
     applySeed({ goal = { kind = "victories", count = 1 } })
     Hyperspace.App.gui.bPaused = false
     openDashboard(1)
     local close = apDashboardAreaForTesting("close")
-    check(close ~= nil and sim.drawnText("X"), "the close button is drawn")
+    check(close ~= nil and sim.drawnText(apT("dash.close")), "the close button is drawn")
     for _, area in pairs({ apDashboardAreaForTesting("tab:1") }) do
         check(area.y >= close.y + close.h or area.x + area.w <= close.x, "it covers no tab")
     end
@@ -110,8 +112,8 @@ test("dashboard: arrows, digits and clicks on tabs change page; Esc and a click 
     sim.renderGui()
     check(sim.drawnText(apT("dash.cat.shop")), "4 opens the checks page")
 
-    local tabW = math.floor((DASH.w - 32 - 6 * 5) / 6)
-    sim.click(DASH.x + 16 + (tabW + 6) * 2 + 10, DASH.y + 60)
+    local tab = apDashboardAreaForTesting("tab:3")
+    sim.click(tab.x + 10, tab.y + 10)
     sim.renderGui()
     check(sim.drawnText(apT("dash.system.locked")), "a click on the third tab opens the systems page")
 
@@ -215,8 +217,12 @@ test("dashboard: each system card shows FTL's icon, green once usable, grey whil
     closeDashboard()
 end)
 
+-- The colour a tone has in the dashboard's current theme (the Multiverse build opens on its own).
 local function sameColorTone(drawn, tone)
     local c = (_G.apUi or {}).COLOR and apUi.COLOR[tone]
+    if (_G.apGameName == "FTL Multiverse" or Hyperspace.metaVariables.ap_dash_theme == 2) and tone == "window" then
+        c = { 0.05, 0.09, 0.17 }
+    end
     return drawn ~= nil and c ~= nil and drawn.r == c[1] and drawn.g == c[2] and drawn.b == c[3]
 end
 
@@ -254,7 +260,7 @@ test("dashboard: the checks page draws a box per check, and pointing at one name
     check(sim.drawnText("Archipelago Shop 02"), "pointing at a box names its check")
 
     local rowH = 46
-    sim.click(DASH.x + 20 + 40, DASH.y + 96 + (rowH + 6) + 10)
+    sim.click(DASH.x + 20 + 40, CONTENT_Y + (rowH + 6) + 10)
     sim.renderGui()
     check(sim.drawnText(apSystemLabel("shields")), "the systems category has a row per system")
     check(boxDraw("1") ~= nil and boxDraw("2") ~= nil, "with a box per level, the install first")
@@ -471,7 +477,7 @@ test("dashboard: the ship flown comes first, with what is left for it and in thi
     end
     check(kestrelY ~= nil and engiY ~= nil and kestrelY < engiY, "the ship flown is the first row")
 
-    sim.click(DASH.x + 20 + 40, DASH.y + 96 + 46 + 6 + 10)
+    sim.click(DASH.x + 20 + 40, CONTENT_Y + 46 + 6 + 10)
     sim.renderGui()
     check(sim.drawnText(apT("dash.checks.ship", { ship = kestrel .. " A" })), "sectors are counted per layout")
     check(sim.drawnText(apT("dash.checks.remaining", { n = 2 })), "the layout A has two sectors left")
@@ -1301,4 +1307,70 @@ test("dashboard: under Multiverse the race keeps its line, the Sector Pass count
     restore()
     _G.apInventory.passes = nil
     applySeed({})
+end)
+
+local function themePictures()
+    local seen = {}
+    for _, image in ipairs(sim.images) do
+        local theme, piece = tostring(image.texture.name):match("^archipelago/dash/(%a+)/([%w_]+)%.png$")
+        if theme then
+            seen[piece] = theme
+        end
+    end
+    return seen
+end
+
+test("dashboard theme: the build's own look by default, and a click on the switch changes it for good", function()
+    local game = _G.apGameName
+    _G.apGameName = nil
+    sim.startRun(true)
+    dashboardSeed()
+    openDashboard("overview")
+    local seen = themePictures()
+    equals(seen.frame, "vanilla", "the base game build draws the vanilla window")
+    equals(seen.panel, "vanilla", "and its panels")
+    equals(seen.tab_on, "vanilla", "and the tab in front")
+    equals(seen.glow, nil, "the vanilla look has no glow")
+    check(sim.drawnText(apT("dash.theme", { name = apT("dash.theme.vanilla") })), "the switch names the look")
+
+    local switch = apDashboardAreaForTesting("theme")
+    sim.click(switch.x + 4, switch.y + 4)
+    check(apDashboardOpen(), "the switch does not close the window")
+    sim.renderGui()
+    seen = themePictures()
+    equals(seen.frame, "multiverse", "a click turns it to the Multiverse look")
+    equals(seen.glow, "multiverse", "with its glow")
+    equals(Hyperspace.metaVariables.ap_dash_theme, 2, "the choice is kept in the profile")
+    closeDashboard()
+
+    _G.apGameName = "FTL Multiverse"
+    Hyperspace.metaVariables.ap_dash_theme = 0
+    openDashboard("overview")
+    equals(themePictures().frame, "multiverse", "the Multiverse build opens on its own look")
+    Hyperspace.metaVariables.ap_dash_theme = 1
+    sim.renderGui()
+    equals(themePictures().frame, "vanilla", "unless the player chose the other one")
+    closeDashboard()
+    _G.apGameName = game
+    Hyperspace.metaVariables.ap_dash_theme = 0
+end)
+
+test("dashboard theme: its colours stay in the dashboard", function()
+    sim.startRun(true)
+    dashboardSeed()
+    local setColor = Graphics.CSurface.GL_SetColor
+    local used = {}
+    Graphics.CSurface.GL_SetColor = function(color)
+        used[string.format("%.2f %.2f %.2f", color.r, color.g, color.b)] = true
+        return setColor(color)
+    end
+    local blue = apUi.color("border")
+    Hyperspace.metaVariables.ap_dash_theme = 2
+    openDashboard("overview")
+    Graphics.CSurface.GL_SetColor = setColor
+    closeDashboard()
+    check(used["0.78 0.87 1.00"], "the Multiverse look writes its titles in light blue")
+    check(apUi.override == nil, "the theme's colours are dropped once the window is drawn")
+    equals(string.format("%.2f", apUi.color("border").b), string.format("%.2f", blue.b), "the other screens keep theirs")
+    Hyperspace.metaVariables.ap_dash_theme = 0
 end)
