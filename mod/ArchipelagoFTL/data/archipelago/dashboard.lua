@@ -53,9 +53,11 @@ local color, rect, outline, width = ui.color, ui.rect, ui.outline, ui.width
 local text, textRight, textCenter, bar = ui.text, ui.textRight, ui.textCenter, ui.bar
 local inside, mouse, hovered = ui.inside, ui.mouse, ui.hovered
 
--- The dashboard's two looks. Each has its own pictures (img/archipelago/dash/<theme>/) and colours.
-local THEMES = { "vanilla", "multiverse" }
-local THEME_NAME = { vanilla = "dash.theme.vanilla", multiverse = "dash.theme.multiverse" }
+-- The dashboard's looks. Each has its own pictures (img/archipelago/dash/<theme>/) and colours.
+local THEMES = { "vanilla", "multiverse", "archipelago" }
+local THEME_NAME = {
+    vanilla = "dash.theme.vanilla", multiverse = "dash.theme.multiverse", archipelago = "dash.theme.archipelago",
+}
 -- Text on the light tabs, the light block and the button is dark; the panels are dark with light text.
 local THEME_COLORS = {
     vanilla = {
@@ -70,9 +72,14 @@ local THEME_COLORS = {
         window = { 0.05, 0.09, 0.17, 0.97 }, panel_edge = { 0.59, 0.75, 1.0, 1.0 },
         label = { 0.87, 0.90, 1.0, 1.0 }, tab_text = { 0.05, 0.09, 0.17, 1.0 }, close_ink = { 0.05, 0.09, 0.17, 1.0 },
     },
+    -- The mod's own purple, the one of its other screens.
+    archipelago = {
+        card = { 0.12, 0.11, 0.18, 1.0 }, faint = { 0.07, 0.07, 0.11, 1.0 }, panel_edge = { 0.59, 0.55, 0.86, 1.0 },
+        tab_text = { 0.11, 0.09, 0.18, 1.0 }, close_ink = { 0.11, 0.09, 0.18, 1.0 },
+    },
 }
 
--- Kept in the profile: 0 = the build's own look (Multiverse for the Multiverse build), 1 and 2 = THEMES.
+-- Kept in the profile: 0 = the build's own look (Multiverse for the Multiverse build), 1 to 3 = THEMES.
 local function themeName()
     local ok, chosen = pcall(function() return Hyperspace.metaVariables.ap_dash_theme end)
     chosen = ok and tonumber(chosen) or 0

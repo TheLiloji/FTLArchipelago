@@ -32,6 +32,12 @@ THEMES = {
                        tab_on=(214, 228, 255), tab_off=(150, 176, 226), tab_hover=(184, 204, 245), tab_line=(50, 105, 200),
                        panel=(16, 30, 58), panel_edge=(150, 190, 255), badge=(10, 16, 32),
                        button=(205, 220, 255), button_hover=(235, 242, 255), button_edge=(14, 24, 44)),
+    "archipelago": dict(edge=(150, 140, 219), inner=[(66, 58, 112), (50, 44, 86), (34, 30, 58)], body=(20, 20, 29),
+                        hexc=(32, 30, 48), glow=(150, 140, 219), glow_alpha=120,
+                        tab_on=(206, 198, 245), tab_off=(140, 130, 205), tab_hover=(176, 168, 232),
+                        tab_line=(86, 76, 156),
+                        panel=(31, 28, 46), panel_edge=(150, 140, 219), badge=(20, 18, 32),
+                        button=(150, 140, 219), button_hover=(186, 178, 240), button_edge=(20, 18, 32)),
 }
 
 

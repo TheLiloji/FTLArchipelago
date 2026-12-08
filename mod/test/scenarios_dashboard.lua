@@ -1237,6 +1237,15 @@ test("dashboard theme: the build's own look by default, and a click on the switc
     equals(seen.glow, "multiverse", "with its own glow")
     equals(seen.logo, "multiverse", "and its own logo disc")
     equals(Hyperspace.metaVariables.ap_dash_theme, 2, "the choice is kept in the profile")
+    sim.click(switch.x + 4, switch.y + 4)
+    sim.renderGui()
+    seen = themePictures()
+    equals(seen.frame, "archipelago", "a second click turns it to the Archipelago purple")
+    equals(seen.logo, "archipelago", "with its own logo disc")
+    check(sim.drawnText(apT("dash.theme", { name = apT("dash.theme.archipelago") })), "the switch names it")
+    sim.click(switch.x + 4, switch.y + 4)
+    sim.renderGui()
+    equals(themePictures().frame, "vanilla", "and a third one goes back to the first look")
     closeDashboard()
 
     _G.apGameName = "FTL Multiverse"

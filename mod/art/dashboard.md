@@ -1,7 +1,7 @@
 # Dashboard skins
 
 The dashboard (TAB) has two looks after Trapper444's mock-up, made like FTL's own store and upgrade windows:
-`vanilla` (light tabs, black body, dark panels, yellow button) and `multiverse` (the same in blue). The
+`vanilla` (light tabs, black body, dark panels, yellow button), `multiverse` (the same in blue) and `archipelago` (the same in the mod's own purple). The
 Multiverse build opens on `multiverse`, the base build on `vanilla`; the switch in the dashboard footer
 changes it and the choice is kept in the FTL profile.
 

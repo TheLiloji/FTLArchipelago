@@ -492,6 +492,7 @@
     "dash.close": "CERRAR",
     "dash.theme": "Tema: {name}",
     "dash.theme.vanilla": "Vanilla",
-    "dash.theme.multiverse": "Multiverse"
+    "dash.theme.multiverse": "Multiverse",
+    "dash.theme.archipelago": "Archipelago"
   }
 }
