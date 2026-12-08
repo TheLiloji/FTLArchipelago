@@ -32,7 +32,7 @@ THEMES = {
                        tab_on=(214, 228, 255), tab_off=(150, 176, 226), tab_hover=(184, 204, 245), tab_line=(50, 105, 200),
                        panel=(16, 30, 58), panel_edge=(150, 190, 255), badge=(10, 16, 32),
                        button=(205, 220, 255), button_hover=(235, 242, 255), button_edge=(14, 24, 44)),
-    "archipelago": dict(edge=(150, 140, 219), inner=[(66, 58, 112), (50, 44, 86), (34, 30, 58)], body=(20, 20, 29),
+    "archipelago": dict(edge=(206, 198, 245), inner=[(66, 58, 112), (50, 44, 86), (34, 30, 58)], body=(20, 20, 29),
                         hexc=(32, 30, 48), glow=(150, 140, 219), glow_alpha=120,
                         tab_on=(206, 198, 245), tab_off=(140, 130, 205), tab_hover=(176, 168, 232),
                         tab_line=(86, 76, 156),
@@ -86,10 +86,11 @@ def frame(T):
     """The window body (with its hex pattern) and the ARCHIPELAGO block. Tabs, logo and texts come from the mod."""
     im = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.polygon([(BLOCK_X - 1, TOP + 6), (BLOCK_X + 15, TAB_TOP + 1), (X1 + 2, TAB_TOP + 1), (X1 + 2, TOP + 6)],
-              fill=T["tab_line"])
-    d.polygon([(BLOCK_X, TOP + 6), (BLOCK_X + 16, TAB_TOP + 2), (X1 + 1, TAB_TOP + 2), (X1 + 1, TOP + 6)],
-              fill=T["tab_on"])
+    # Its top right corner is cut like the window's corners.
+    d.polygon([(BLOCK_X - 1, TOP + 6), (BLOCK_X + 15, TAB_TOP + 1), (X1 + 2 - 8, TAB_TOP + 1), (X1 + 2, TAB_TOP + 9),
+               (X1 + 2, TOP + 6)], fill=T["tab_line"])
+    d.polygon([(BLOCK_X, TOP + 6), (BLOCK_X + 16, TAB_TOP + 2), (X1 + 1 - 8, TAB_TOP + 2), (X1 + 1, TAB_TOP + 10),
+               (X1 + 1, TOP + 6)], fill=T["edge"])
     d.polygon(bevel(X0 - 2, TOP - 2, X1 + 2, BOT + 2, 8), fill=T["edge"])
     for i, c in enumerate(T["inner"]):
         d.polygon(bevel(X0 + 1 + i, TOP + 1 + i, X1 - 1 - i, BOT - 1 - i, 7), fill=c)
@@ -108,12 +109,15 @@ def tab(T, fill, active):
     im = Image.new("RGBA", (TAB_W, TAB_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     base = TOP + 6 - TAB_TOP
+    if active:
+        # The selected tab is part of the window's light edge: same colour, drawn down to that edge and
+        # joined to it, so the window seems to rise into it.
+        edge = TOP - 2 - TAB_TOP
+        d.polygon([(0, edge + 2), (15, 0), (TAB_W - 16, 0), (TAB_W - 1, edge + 2)], fill=T["tab_line"])
+        d.polygon([(3, edge + 3), (17, 2), (TAB_W - 18, 2), (TAB_W - 4, edge + 3)], fill=T["edge"])
+        return im
     d.polygon([(0, base), (15, 0), (TAB_W - 16, 0), (TAB_W - 1, base)], fill=T["tab_line"])
     d.polygon([(3, base), (17, 2), (TAB_W - 18, 2), (TAB_W - 4, base)], fill=fill)
-    if active:
-        # The selected tab opens into the window: it covers the window's top edge under it.
-        d.rectangle([3, base - 2, TAB_W - 4, TAB_H - 1], fill=fill)
-        d.line([18, 3, TAB_W - 19, 3], fill=(255, 255, 255), width=1)
     return im
 
 
