@@ -6,8 +6,8 @@ local TAG = "[AP-dash] "
 local WINDOW = { x = 140, y = 56, w = 1000, h = 608 }
 local BODY_TOP = 100
 local TAB_TOP, TAB_PIC_H, TAB_CAP, TAB_GAP = 58, 50, 20, 2
-local TABS_X, TABS_RIGHT = 152, 834
-local BLOCK_X = 836
+local TABS_X, TABS_RIGHT = 152, 912
+local BLOCK_X = 914
 local CONTENT = { x = 160, y = 114, w = 960, h = 476 }
 local FOOTER_Y = 600
 local CLOSE = { x = 984, y = 608, w = 154, h = 56 }
@@ -1618,7 +1618,6 @@ local function logo()
     return logoTexture or nil
 end
 
--- The tabs share the room left of the ARCHIPELAGO block, each as wide as its name.
 -- The tab names leave out their page number: the footer says which keys turn the pages.
 local function tabTitle(index)
     local page = PAGES[index]
@@ -1627,15 +1626,30 @@ local function tabTitle(index)
     return unread > 0 and (title .. " (" .. unread .. ")") or title
 end
 
--- The tabs share the room left of the ARCHIPELAGO block in equal parts, side by side.
+-- The tabs share the room left of the ARCHIPELAGO block: each gets its name's width (in FTL's button font when
+-- every name fits in it, a plain bold one otherwise) plus an equal part of what is left.
 local function tabLayout()
     local count = #PAGES
-    local w = math.floor((TABS_RIGHT - TABS_X - TAB_GAP * (count - 1)) / count)
-    local tabs = {}
-    for index = 1, count do
-        tabs[index] = { x = TABS_X + (index - 1) * (w + TAB_GAP), w = w }
+    local room = TABS_RIGHT - TABS_X - TAB_GAP * (count - 1)
+    local font
+    local needs, total
+    for _, candidate in ipairs({ ui.FONT_BUTTON, 12 }) do
+        font, needs, total = candidate, {}, 0
+        for index = 1, count do
+            needs[index] = width(font, ui.upper(tabTitle(index))) + 36
+            total = total + needs[index]
+        end
+        if total <= room then break end
     end
-    return tabs, 12
+    local extra = math.max(0, math.floor((room - total) / count))
+    local scale = math.min(1, room / total)
+    local tabs, x = {}, TABS_X
+    for index = 1, count do
+        local w = math.floor(needs[index] * scale) + extra
+        tabs[index] = { x = x, w = w }
+        x = x + w + TAB_GAP
+    end
+    return tabs, font
 end
 
 local function drawTab(index, tab, font, selected)
@@ -1648,9 +1662,8 @@ local function drawTab(index, tab, font, selected)
     else
         rect(tab.x + 8, TAB_TOP + 4, tab.w - 16, BODY_TOP - TAB_TOP, selected and "window" or (over and "hover" or "card"))
     end
-    local title = tabTitle(index)
-    local font = width(font, title) <= tab.w - 36 and font or 10
-    textCenter(font, tab.x + tab.w / 2, TAB_TOP + (font == 12 and 17 or 19), tab.w - 30, "tab_text", title)
+    textCenter(font, tab.x + tab.w / 2, TAB_TOP + (font == ui.FONT_BUTTON and 15 or 17), tab.w - 28, "tab_text",
+        ui.upper(tabTitle(index)))
 end
 
 local function drawWindow()
@@ -1679,10 +1692,12 @@ local function drawWindow()
 
     local texture = logo()
     if texture then
-        Graphics.CSurface.GL_BlitPixelImage(texture, BLOCK_X + 30, TAB_TOP + 9, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
+        Graphics.CSurface.GL_BlitPixelImage(texture, BLOCK_X + 24, TAB_TOP + 9, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
-    -- The big title fonts draw well below the y they are given: these offsets put the words in the middle.
-    text(24, BLOCK_X + 72, TAB_TOP - 1, WINDOW.x + WINDOW.w - BLOCK_X - 80, "tab_text", apT("hud.title"))
+    local titleW = WINDOW.x + WINDOW.w - BLOCK_X - 66
+    local titleFont = ui.fittingFont({ ui.FONT_BUTTON_BIG, ui.FONT_BUTTON, 24 }, titleW, apT("hud.title"))
+    local titleY = ({ [ui.FONT_BUTTON_BIG] = 11, [ui.FONT_BUTTON] = 15 })[titleFont] or -1
+    text(titleFont, BLOCK_X + 62, TAB_TOP + titleY, titleW, "tab_text", apT("hud.title"))
 
     DRAW_PAGE[PAGES[state.page]](CONTENT.x, CONTENT.y, CONTENT.w, CONTENT.h)
 
@@ -1713,9 +1728,13 @@ local function drawWindow()
     else
         rect(CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h, hovered(CLOSE) and "title" or "border")
     end
-    local word = apT("dash.close")
-    local font = ui.fittingFont({ 24, 18, 13 }, CLOSE.w - 24, word)
-    textCenter(font, CLOSE.x + CLOSE.w / 2, CLOSE.y + math.floor((CLOSE.h - font) / 2) + (font == 24 and -13 or 0), CLOSE.w - 24, "close_ink", word)
+    -- In FTL's button font, like JUMP; a word too long for it falls back to a plain bold font.
+    local word = ui.upper(apT("dash.close"))
+    if width(ui.FONT_BUTTON, word) <= CLOSE.w - 24 then
+        textCenter(ui.FONT_BUTTON, CLOSE.x + CLOSE.w / 2, CLOSE.y + 19, CLOSE.w - 24, "close_ink", word)
+    else
+        textCenter(13, CLOSE.x + CLOSE.w / 2, CLOSE.y + 21, CLOSE.w - 16, "close_ink", word)
+    end
 end
 
 

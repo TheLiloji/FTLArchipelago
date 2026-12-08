@@ -16,7 +16,7 @@ OUT = ROOT / "ArchipelagoFTL/img/archipelago/dash"
 
 # Where dashboard.lua draws the pieces (screen pixels, FTL's 1280x720).
 X0, X1, TOP, BOT = 140, 1140, 100, 644
-BLOCK_X = 836
+BLOCK_X = 914
 TAB_TOP, TAB_W, TAB_H, TAB_CAP = 58, 64, 50, 20
 CLOSE_X, CLOSE_Y, CLOSE_W, CLOSE_H = 984, 608, 154, 56
 PANEL_SIZE, PANEL_CAP = 32, 8
