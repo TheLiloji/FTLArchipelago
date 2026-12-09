@@ -429,7 +429,7 @@ class FTLWorld(World):
 
     def _crew_link_players(self) -> list[dict[str, Any]]:
         # For death_link_trigger crew_link: the players a crew member can be named after, those whose world has
-        # Death Link on first, since a targeted death only reaches a client with the DeathLink tag.
+        # Death Link on, since a targeted death only reaches a client with the DeathLink tag.
         players = []
         for player in self.multiworld.player_ids:
             if player == self.player:
@@ -437,8 +437,8 @@ class FTLWorld(World):
             death_link = self._has_death_link(player)
             players.append({"slot": player, "name": self.multiworld.get_player_name(player),
                             "death_link": death_link})
-        players.sort(key=lambda entry: not entry["death_link"])
-        return players
+        # A player without Death Link would lose nothing when their crew member dies: they are left out.
+        return [entry for entry in players if entry["death_link"]]
 
     def _has_death_link(self, player: int) -> bool:
         # Most worlds call the option death_link; a world without one counts as off.

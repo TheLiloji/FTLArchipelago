@@ -504,17 +504,13 @@ class TestCrewLink(FTLTestBase):
     def test_the_hyphenated_names_read(self) -> None:
         self.assertEqual(self.world.options.death_link_trigger.current_key, "crew_link_both")
 
-    def test_players_with_death_link_come_first_and_this_slot_is_left_out(self) -> None:
+    def test_only_players_with_death_link_and_never_this_slot(self) -> None:
         names = {1: "Tester", 2: "Nina", 3: "Berserker", 4: "Mika"}
         with mock.patch.object(type(self.multiworld), "player_ids", new=property(lambda _: (1, 2, 3, 4))), \
                 mock.patch.object(self.multiworld, "get_player_name", side_effect=names.get), \
                 mock.patch.object(type(self.world), "_has_death_link", lambda _, player: player == 3):
             crew = self.world._links_for_the_mod()["death"]["crew"]
-        self.assertEqual(crew, [
-            {"slot": 3, "name": "Berserker", "death_link": True},
-            {"slot": 2, "name": "Nina", "death_link": False},
-            {"slot": 4, "name": "Mika", "death_link": False},
-        ])
+        self.assertEqual(crew, [{"slot": 3, "name": "Berserker", "death_link": True}])
 
     def test_a_world_without_the_option_counts_as_off(self) -> None:
         self.assertFalse(self.world._has_death_link(99))

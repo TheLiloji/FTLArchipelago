@@ -38,8 +38,9 @@ function apCrewLinkConfigure(players)
     links = { order = {}, slotOf = {}, nameOf = {} }
     for _, entry in ipairs(type(players) == "table" and players or {}) do
         local slot, name = type(entry) == "table" and tonumber(entry.slot) or nil, type(entry) == "table" and entry.name
+        -- A player without Death Link would lose nothing: their crew member would be one to sacrifice for free.
         if slot and slot > 0 and slot % 1 == 0 and drawable(name) and links.slotOf[name] == nil
-            and links.nameOf[slot] == nil then
+            and links.nameOf[slot] == nil and entry.death_link ~= false then
             links.order[#links.order + 1] = name
             links.slotOf[name] = slot
             links.nameOf[slot] = name
@@ -224,6 +225,54 @@ function apCrewLinkAboard()
     return names
 end
 
+-- Someone stands for each player while the crew allows it: when the crew member of a player dies, a crew
+-- member who stands for no one takes their name at once (a recruit later, if nobody is free). Never two for the
+-- same player. The dead the Clone Bay will bring back still stand for theirs.
+local function standing(crew)
+    local slots = {}
+    for _, member in ipairs(crew) do
+        local slot = apCrewLinkSlot(member)
+        if slot then slots[slot] = true end
+    end
+    pcall(function()
+        if not Hyperspace.ships.player:HasSystem(13) then return end
+        local queue = Hyperspace.CrewFactory:GetCloneReadyList(true)
+        for i = 0, queue:size() - 1 do
+            local slot = apCrewLinkSlot(queue[i])
+            if slot then slots[slot] = true end
+        end
+    end)
+    return slots
+end
+
+local function relink(crew)
+    if #links.order == 0 then return end
+    local slots = standing(crew)
+    local free = {}
+    for _, member in ipairs(crew) do
+        -- Free: never given a player's name. One the player renamed away from it stays as they chose.
+        local key = linkKey(member)
+        if key ~= nil and (tonumber(Hyperspace.playerVariables[key]) or 0) == 0 then
+            free[#free + 1] = member
+        end
+    end
+    for _, name in ipairs(links.order) do
+        local slot = links.slotOf[name]
+        if not slots[slot] and #free > 0 then
+            local member = table.remove(free, 1)
+            local before = tostring(member:GetName())
+            if rename(member, name) then
+                Hyperspace.playerVariables[linkKey(member)] = slot
+                slots[slot] = true
+                namesLog(before .. " now stands for " .. name .. " (slot " .. tostring(slot) .. ")")
+                if _G.apNotifyStatus then
+                    apNotifyStatus(apT("crew.link.moved", { old = before, who = name }))
+                end
+            end
+        end
+    end
+end
+
 local function sample()
     if not runInProgress() or Hyperspace.ships.player == nil then
         known = nil
@@ -242,6 +291,7 @@ local function sample()
                 giveName(member, crew, pool)
             end
         end
+        relink(crew)
         noteLinks(crew)
         return
     end
@@ -252,6 +302,7 @@ local function sample()
             giveName(member, crew, pool)
         end
     end
+    relink(crew)
     noteLinks(crew)
 end
 

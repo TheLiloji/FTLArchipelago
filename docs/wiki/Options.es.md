@@ -547,8 +547,9 @@ tu nave y nunca mata a tu último tripulante.
 Lo que envía tu muerte. `ship_destroyed`: solo una run perdida, lo mejor en un multiworld grande. `crew_death`:
 cualquier tripulante perdido. `both`: cualquiera de los dos. La tripulación muere a menudo, así que `both` envía
 mucho.
-`crew_link`: tus tripulantes toman los nombres de los otros jugadores, primero los que tienen Death Link (una
-pequeña insignia de Archipelago en su casilla). Cuando uno de ellos muere, la muerte va solo a ese jugador. Un
+`crew_link`: tus tripulantes toman los nombres de los otros jugadores que tienen Death Link, uno cada uno
+(una casilla de color y una pequeña insignia de Archipelago). Cuando uno de ellos muere, la muerte va solo a ese
+jugador, y un tripulante libre toma su nombre al momento (el próximo recluta si no hay nadie libre). Un
 tripulante renombrado ya no representa a nadie, y no se envía ninguna otra muerte. `crew_link_both`: lo mismo, y
 una run perdida envía una sola muerte a todos. Los dos necesitan un servidor Archipelago 0.6.8 o más reciente.
 Idea de Nefrasky.

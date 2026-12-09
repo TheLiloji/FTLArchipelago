@@ -502,6 +502,7 @@
     "crew.link.badge": "Representa {who}: se este tripulante morrer, a morte vai para {who}.",
     "dash.run.crew_link": "Crew link: {names}",
     "dash.run.crew_link.none": "Crew link: nenhum tripulante representa ainda um jogador.",
-    "dash.run.crew_link.old": "Crew link desligado: o servidor é anterior ao Archipelago 0.6.8."
+    "dash.run.crew_link.old": "Crew link desligado: o servidor é anterior ao Archipelago 0.6.8.",
+    "crew.link.moved": "{old} agora é {who}: a sua morte vai para {who}."
   }
 }

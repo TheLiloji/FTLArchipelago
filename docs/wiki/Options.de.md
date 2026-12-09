@@ -552,8 +552,9 @@ zerstört nie dein Schiff und tötet nie dein letztes Crewmitglied.
 `death_link_trigger` · `ship_destroyed`, `crew_death`, `both`, `crew_link`, `crew_link_both` · Standard `both`\
 Was deinen Tod schickt. `ship_destroyed`: nur ein verlorener Run, am besten in einer großen Multiworld.
 `crew_death`: jedes verlorene Crewmitglied. `both`: beides. Crew stirbt oft, also schickt `both` viel.
-`crew_link`: deine Crew bekommt die Namen der anderen Spieler, die mit Death Link zuerst (ein kleines
-Archipelago-Abzeichen an ihrem Crewfeld). Stirbt eines davon, geht der Tod nur an diesen Spieler. Ein
+`crew_link`: deine Crew bekommt die Namen der anderen Spieler mit Death Link, je einen (ein farbiges Feld und
+ein kleines Archipelago-Abzeichen). Stirbt eines davon, geht der Tod nur an diesen Spieler, und ein freies
+Crewmitglied übernimmt den Namen sofort (sonst der nächste Rekrut). Ein
 umbenanntes Crewmitglied steht für niemanden, und kein anderer Tod wird geschickt. `crew_link_both`: dasselbe,
 und ein verlorener Run schickt einen Tod an alle. Beide brauchen einen Archipelago-Server ab 0.6.8. Idee von
 Nefrasky.

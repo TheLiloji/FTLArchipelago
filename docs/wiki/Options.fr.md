@@ -554,8 +554,9 @@ jamais ton vaisseau et ne tue jamais ton dernier membre d'équipage.
 Ce qui envoie ta mort. `ship_destroyed` : seulement une run perdue, le mieux dans un gros multiworld.
 `crew_death` : n'importe quel membre d'équipage perdu. `both` : l'un ou l'autre. L'équipage meurt souvent, donc
 `both` en envoie beaucoup.
-`crew_link` : tes équipiers prennent les noms des autres joueurs, ceux qui ont le Death Link d'abord (un petit
-badge Archipelago sur leur case d'équipage). Quand l'un d'eux meurt, la mort part chez ce joueur seulement. Un
+`crew_link` : tes équipiers prennent les noms des autres joueurs qui ont le Death Link, un chacun (une case
+colorée et un petit badge Archipelago). Quand l'un d'eux meurt, la mort part chez ce joueur seulement, et un
+équipier qui ne représente personne prend aussitôt son nom (la prochaine recrue si personne n'est libre). Un
 équipier renommé ne représente plus personne, et aucune autre mort n'est envoyée. `crew_link_both` : pareil, et
 une run perdue envoie une seule mort à tout le monde. Les deux demandent un serveur Archipelago 0.6.8 ou plus
 récent. Idée de Nefrasky.

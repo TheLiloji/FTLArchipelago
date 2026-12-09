@@ -502,6 +502,7 @@
     "crew.link.badge": "Stands for {who}: if this crew member dies, the death goes to {who}.",
     "dash.run.crew_link": "Crew link: {names}",
     "dash.run.crew_link.none": "Crew link: no crew member stands for a player yet.",
-    "dash.run.crew_link.old": "Crew link off: the server is older than Archipelago 0.6.8."
+    "dash.run.crew_link.old": "Crew link off: the server is older than Archipelago 0.6.8.",
+    "crew.link.moved": "{old} is now {who}: their death goes to {who}."
   }
 }
