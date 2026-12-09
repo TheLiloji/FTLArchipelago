@@ -20,6 +20,8 @@ ui.COLOR = {
     label = { 0.78, 0.74, 0.96, 1.0 },
     tab_text = { 0.55, 0.51, 0.78, 1.0 },
     close_ink = { 0.11, 0.09, 0.18, 1.0 },
+    -- The outline of the selected panel (a category in Checks).
+    select = { 1.0, 1.0, 1.0, 1.0 },
 }
 
 -- A theme's colours, used instead of the ones above while a themed window draws (nil: none).
@@ -216,9 +218,10 @@ function ui.image(path)
 end
 
 -- Draws part of a texture (u and v from 0 to 1) in a box.
-function ui.blit(texture, x, y, w, h, alpha, u1, u2, v1, v2)
+-- color, when given, tints it (a white picture takes that colour).
+function ui.blit(texture, x, y, w, h, alpha, u1, u2, v1, v2, color)
     Graphics.CSurface.GL_BlitImagePartial(texture, x, y, w, h, u1 or 0, u2 or 1, v1 or 0, v2 or 1,
-        alpha or 1, Graphics.GL_Color(1, 1, 1, 1), false)
+        alpha or 1, color or Graphics.GL_Color(1, 1, 1, 1), false)
 end
 
 -- A picture stretched to any width that keeps its cap pixels on each side as drawn (a slanted tab, a button).
@@ -232,7 +235,7 @@ function ui.blitStretched(texture, x, y, w, h, cap, alpha)
 end
 
 -- A picture stretched to any box that keeps its cap pixels on each edge as drawn (a panel with cut corners).
-function ui.blitNine(texture, x, y, w, h, cap, alpha)
+function ui.blitNine(texture, x, y, w, h, cap, alpha, color)
     local tw, th = texture.width or 1, texture.height or 1
     local cx, cy = math.min(cap, math.floor(w / 2)), math.min(cap, math.floor(h / 2))
     local us, vs = { 0, cap / tw, 1 - cap / tw, 1 }, { 0, cap / th, 1 - cap / th, 1 }
@@ -241,7 +244,8 @@ function ui.blitNine(texture, x, y, w, h, cap, alpha)
     for row = 1, 3 do
         for col = 1, 3 do
             if ws[col] > 0 and hs[row] > 0 then
-                ui.blit(texture, xs[col], ys[row], ws[col], hs[row], alpha, us[col], us[col + 1], vs[row], vs[row + 1])
+                ui.blit(texture, xs[col], ys[row], ws[col], hs[row], alpha, us[col], us[col + 1], vs[row], vs[row + 1],
+                    color)
             end
         end
     end

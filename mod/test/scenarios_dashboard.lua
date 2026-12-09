@@ -157,6 +157,14 @@ test("dashboard: the ships page shows the unlocked layouts and the checks left p
     check(sim.drawnText(apT("dash.ships.header", { done = 1, total = 28 })), "one layout out of twenty-eight")
     check(sim.drawnText(apT("dash.ships.remaining", { n = 2 })), "the Kestrel still has its two checks")
     check(sim.drawnText(apT("dash.ships.type", { letter = "C" })), "layouts are named by type")
+    local good, green = apUi.color("good"), 0
+    for _, image in ipairs(sim.images) do
+        local tint = image.color
+        if tostring(image.texture.name):match("/panel_ring%.png$") and tint and tint.r == good.r and tint.g == good.g then
+            green = green + 1
+        end
+    end
+    check(green > 0, "a ship with checks to play has its whole outline in green, not a stripe on its left")
     closeDashboard()
 end)
 

@@ -65,6 +65,7 @@ local THEME_COLORS = {
         hover = { 0.31, 0.27, 0.27, 1.0 }, faint = { 0.13, 0.11, 0.11, 1.0 }, card = { 0.22, 0.18, 0.18, 1.0 },
         panel_edge = { 0.93, 0.95, 0.93, 1.0 },
         label = { 0.93, 0.95, 0.93, 1.0 }, tab_text = { 0.08, 0.08, 0.08, 1.0 }, close_ink = { 0.15, 0.29, 0.30, 1.0 },
+        select = { 0.47, 0.78, 0.75, 1.0 },
     },
     multiverse = {
         border = { 0.35, 0.67, 1.0, 1.0 }, accent = { 0.20, 0.43, 0.78, 1.0 }, title = { 0.78, 0.87, 1.0, 1.0 },
@@ -102,14 +103,22 @@ end
 
 -- Panels are the theme's panel picture stretched to the box, its corners kept as drawn.
 local PANEL_CAP = 8
-local function card(x, y, w, h, tone)
+-- edge, when given, colours the panel's whole outline (a ship still to play, a system complete, the selected
+-- category): panel_ring.png is that outline in white, tinted by the mod.
+local function card(x, y, w, h, tone, edge)
     local texture = themeImage("panel")
     if texture then
         ui.blitNine(texture, x, y, w, h, PANEL_CAP)
         if tone and tone ~= "card" then rect(x + 3, y + 3, w - 6, h - 6, tone, 0.8) end
+        local ring = edge and themeImage("panel_ring")
+        if ring then
+            ui.blitNine(ring, x, y, w, h, PANEL_CAP, 1, color(edge))
+        elseif edge then
+            outline(x, y, w, h, edge, 2)
+        end
     else
         rect(x, y, w, h, tone or "card")
-        outline(x, y, w, h, "panel_edge", 1)
+        outline(x, y, w, h, edge or "panel_edge", edge and 2 or 1)
     end
 end
 
@@ -752,8 +761,7 @@ end
 local function drawShipCard(row, cx, cy, cardW, cardH)
     local any = row.playable
     local spent = row.remaining == 0
-    card(cx, cy, cardW, cardH)
-    rect(cx, cy, 3, cardH, any and not spent and "good" or "faint")
+    card(cx, cy, cardW, cardH, nil, any and not spent and "good" or nil)
     -- Each layout as the ship list shows it: in colour once unlocked, faded until then.
     local miniGap = 6
     local miniH = cardH - 30
@@ -894,10 +902,9 @@ local function drawSystems(x, y, w, h)
         local line = (index - 1) // columns
         local cx = x + col * (cardW + GAP)
         local cy = top + line * (cardH + GAP)
-        card(cx, cy, cardW, cardH)
         local known = row.total ~= nil and row.total > 0
         local full = known and row.received >= row.total
-        rect(cx, cy, 3, cardH, row.locked and "faint" or (full and "good" or "border"))
+        card(cx, cy, cardW, cardH, nil, (not row.locked) and (full and "good" or "border") or nil)
         local icon = systemIcon(row.id, not row.locked or row.aboard)
         local innerW = icon and cardW - 18 - ICON_SIZE or cardW - 26
         if icon then
@@ -1430,8 +1437,7 @@ local function drawChecks(x, y, w, h)
         local area = { x = x, y = y + (index - 1) * (rowH + 6), w = listW, h = rowH }
         state.areas["cat:" .. index] = area
         local selected = index == state.category
-        card(area.x, area.y, area.w, area.h, (selected or hovered(area)) and "hover" or "card")
-        if selected then rect(area.x, area.y, 3, area.h, "border") end
+        card(area.x, area.y, area.w, area.h, (selected or hovered(area)) and "hover" or "card", selected and "select" or nil)
         local complete = entry.done >= entry.total
         local count = apT("dash.fraction", { done = entry.done, total = entry.total })
         local countW = width(10, count)
@@ -1705,8 +1711,7 @@ local function drawWindow()
     -- Footer: where the player stands, the keys, the theme switch, and a CLOSE button for those who know no key.
     local status, tone = statusLine()
     local statusW = math.min(width(10, status) + 24, 300)
-    card(CONTENT.x, FOOTER_Y, statusW, 26)
-    rect(CONTENT.x + 3, FOOTER_Y + 3, 3, 20, tone)
+    card(CONTENT.x, FOOTER_Y, statusW, 26, nil, tone)
     text(10, CONTENT.x + 14, FOOTER_Y + 7, statusW - 20, "text", status)
 
     local caption = apT("dash.theme", { name = apT(THEME_NAME[themeName()]) })

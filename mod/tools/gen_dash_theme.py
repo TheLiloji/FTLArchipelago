@@ -134,6 +134,16 @@ def panel(T):
     return im
 
 
+def panel_ring():
+    """The panel's outline alone, in white: the mod tints it to colour a panel's whole edge."""
+    im = Image.new("RGBA", (PANEL_SIZE, PANEL_SIZE), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    s = PANEL_SIZE - 1
+    d.polygon(bevel(0, 0, s, s, 4), fill=(255, 255, 255, 255))
+    d.polygon(bevel(2, 2, s - 2, s - 2, 3), fill=(0, 0, 0, 0))
+    return im
+
+
 def framed(x0, y0, x1, y1, dx, dy, c):
     """bevel() with a different inset on the sides (dx) and on the top and bottom (dy)."""
     return bevel(x0 + dx, y0 + dy, x1 - dx, y1 - dy, c)
@@ -180,6 +190,7 @@ def main():
         button(T, T["button"]).save(out / "close.png")
         button(T, T["button_hover"]).save(out / "close_hover.png")
         panel(T).save(out / "panel.png")
+        panel_ring().save(out / "panel_ring.png")
         badge(T).save(out / "logo.png")
         print(out)
 
