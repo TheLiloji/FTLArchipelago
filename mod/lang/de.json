@@ -61,7 +61,7 @@
     "contract.refused": "Dieser Seed lässt sich nicht spielen: {reason}",
     "crew.progress.aboard": "{name}: ein Besatzungsmitglied schließt sich diesem Lauf an. Das nächste Exemplar bringt es ins Startmenü.",
     "crew.progress.expert": "{name}: der Experte ersetzt das normale Besatzungsmitglied im Startmenü.",
-    "crew.progress.later": "{name}: erstes Exemplar erhalten. Das nächste bringt es ins Startmenü.",
+    "crew.progress.later": "{name}: Exemplar {n} von {total} erhalten. Das letzte bringt es ins Startmenü.",
     "crew.progress.menu": "{name}: jetzt im Startmenü verfügbar.",
     "crew.received.aboard": "{name} tritt eurer Besatzung bei, und dem Archipelago-Menü zu Beginn jedes Laufs.",
     "crew.received.menu": "{name} wartet im Archipelago-Menü zu Beginn jedes Laufs auf euch.",
@@ -266,8 +266,8 @@
     "loadout.done": "Fertig",
     "loadout.empty.crew": "Kein Besatzungsmitglied erhalten.",
     "loadout.empty.system": "Kein System mehr zur Auswahl.",
-    "loadout.empty.drone": "Keine Drohne zweimal erhalten.",
-    "loadout.empty.weapon": "Keine Waffe zweimal erhalten.",
+    "loadout.empty.drone": "Keine Drohne {times} erhalten.",
+    "loadout.empty.weapon": "Keine Waffe {times} erhalten.",
     "loadout.hint": "Nehmt eine Waffe, eine Drohne und ein Besatzungsmitglied aus dem, was ihr erhalten habt. Einmal pro Lauf.",
     "loadout.hint.systems": "Nimm eine Waffe, eine Drohne und ein Crewmitglied aus dem, was du erhalten hast, einmal pro Run. Einige Systeme können kostenlos an Bord kommen: wähle die, die du willst, so viele freie Plätze es gibt.",
     "loadout.next": ">",
@@ -451,7 +451,7 @@
     "dash.need_run": "Starte einen Run, um das zu sehen.",
     "dash.run.crew_waiting": "Crew wartet auf einen freien Platz: {n}",
     "dash.ships.filter": "Nur freigeschaltete (U)",
-    "loadout.nothing_yet": "Startmenü: noch nichts zur Auswahl. Zweimal erhaltene Waffen und Drohnen, Crew und Systeme erscheinen hier.",
+    "loadout.nothing_yet": "Startmenü: noch nichts zur Auswahl. Hier erscheinen {times} erhaltene Waffen und Drohnen, Crew und Systeme.",
     "loadout.system.swap": "{name} (ersetzt {old})",
     "restart.wait": "Das kann bis zu einer Minute dauern.",
     "trap.o2_drain": "Alle Ventile haben sich auf einmal geöffnet. Die Luft ist weg, das Sauerstoffsystem füllt das Schiff wieder auf.",
@@ -500,6 +500,9 @@
     "dash.run.crew_link": "Crew Link: {names}",
     "dash.run.crew_link.none": "Crew Link: noch steht kein Crewmitglied für einen Spieler.",
     "dash.run.crew_link.old": "Crew Link aus: der Server ist älter als Archipelago 0.6.8.",
-    "crew.link.moved": "{old} ist jetzt {who}: sein Tod geht an {who}."
+    "crew.link.moved": "{old} ist jetzt {who}: sein Tod geht an {who}.",
+    "loadout.times.1": "einmal",
+    "loadout.times.2": "zweimal",
+    "loadout.times.3": "dreimal"
   }
 }

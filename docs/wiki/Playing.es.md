@@ -94,6 +94,7 @@ tripulantes llegan en hasta tres pasos. En cuanto has recibido una segunda copia
 principio de cada run nueva: elige **un arma, un dron y un tripulante** de todo lo que has reunido, y te acompañan
 en esa run.
 
+- Con **Run Start Menu Copies**, hacen falta 1 o 3 copias en vez de 2 (el experto de tripulación, una más).
 - Con **System Install** en `run_start`, el mismo menú también ofrece los sistemas cuyo plano has recibido:
   elige los que quieras, tantos como salas libres tenga tu nave.
 - Con **Sector Skip**, cada sector que te saltas da una elección más aquí.

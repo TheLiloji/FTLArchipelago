@@ -434,6 +434,13 @@ only changes what stores sell.
 Crew members as items, one per race, up to three copies. First copy: one joins your run. Second: the race enters
 the start-of-run menu. Third: that menu offers an expert with one skill mastered. Lanius and Crystal stop at two.
 
+#### Run Start Menu Copies
+
+`run_start_copies` · `1` to `3` · default `2`\
+How many copies of a weapon, a drone or a crew member you need before it shows up in the start-of-run menu. The
+pool holds that many copies of each weapon and drone, and the crew expert comes with one copy more. At `1`,
+everything goes to the menu on its first copy. At `3`, more items, so a bigger shop.
+
 ### Archipelago Shop *(closed)*
 
 The AP STORE beacons, one per sector, which sell the multiworld's items for scrap.
@@ -447,9 +454,10 @@ packages each beacon shows: 3, 6, 9 or 12.
 
 #### Archipelago Shop by Sector
 
-`shop_by_sector` · `true` / `false` · default `false`\
-Each package belongs to one sector, 1 to 7, and is only sold at that sector's AP STORE. Deeper packages cost
-more, and the logic expects you to reach that sector first.
+`shop_by_sector` · `true` / `false` · default `true`\
+Each package belongs to one sector, 1 to 7, and is only sold at that sector's AP STORE. Deeper packages cost more,
+and the logic expects you to reach that sector first. Off: every AP STORE sells from the whole shop, so all of it is
+in logic from the start.
 
 #### Archipelago Shop per Ship
 

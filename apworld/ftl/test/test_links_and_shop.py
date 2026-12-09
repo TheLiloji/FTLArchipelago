@@ -8,7 +8,7 @@ from unittest import mock
 
 from BaseClasses import ItemClassification
 
-from .. import data, items, pricing
+from .. import data, items, options, pricing
 from .bases import FTLTestBase
 
 
@@ -515,3 +515,55 @@ class TestCrewLink(FTLTestBase):
     def test_a_world_without_the_option_counts_as_off(self) -> None:
         self.assertFalse(self.world._has_death_link(99))
         self.assertIs(self.world._has_death_link(self.player), True)
+
+
+class TestShopBySectorByDefault(FTLTestBase):
+    options = {"shop_checks": 14, "sector_logic": "standard"}
+
+    def test_a_deep_package_waits_for_its_sector(self) -> None:
+        self.assertIn("sectors", self.world.fill_slot_data()["shop"])
+        state = self.multiworld.state.copy()
+        self.assertFalse(self.multiworld.get_location("Archipelago Shop 6", self.player).can_reach(state),
+                         "the shop is no longer all in sphere 1")
+
+
+def _pool_count(test: FTLTestBase, name: str) -> int:
+    return sum(1 for item in test.multiworld.itempool if item.player == test.player and item.name == name)
+
+
+class _RunStartCopies(FTLTestBase):
+    copies = 2
+    options = {"weapon_bundle_size": 1, "drone_bundle_size": 1, "shop_weapons": 10, "shop_drones": 4,
+               "crew_members": True}
+
+    def test_weapons_drones_and_crew_come_in_the_asked_copies(self) -> None:
+        weapon = next(item for item in self.world.enabled_items if item.group == data.GROUP_SHOP_WEAPONS)
+        drone = next(item for item in self.world.enabled_items if item.group == data.GROUP_SHOP_DRONES)
+        self.assertEqual(_pool_count(self, weapon.name), self.copies, weapon.name)
+        self.assertEqual(_pool_count(self, drone.name), self.copies, drone.name)
+        for item in self.world.enabled_items:
+            if item.group == data.GROUP_CREW_MEMBERS and item.tiers:
+                expected = self.copies + (1 if item.skill else 0)
+                # Extra crew members are spares: a full seed may leave some out, never asks for more.
+                self.assertEqual(options.item_copies(self.world.options, item), expected, item.name)
+                self.assertLessEqual(_pool_count(self, item.name), expected, item.name)
+
+    def test_the_mod_is_told(self) -> None:
+        self.assertEqual(self.world.fill_slot_data()["options"]["run_start_copies"], self.copies)
+
+
+class TestRunStartCopiesOne(_RunStartCopies):
+    copies = 1
+    options = {**_RunStartCopies.options, "run_start_copies": 1}
+
+
+class TestRunStartCopiesThree(_RunStartCopies):
+    copies = 3
+    options = {**_RunStartCopies.options, "run_start_copies": 3}
+
+
+class TestRunStartCopiesInBundles(FTLTestBase):
+    options = {"run_start_copies": 3, "shop_weapons": 9, "weapon_bundle_size": 3}
+
+    def test_each_bundle_comes_three_times(self) -> None:
+        self.assertEqual(_pool_count(self, "Weapon Bundle 1"), 3)

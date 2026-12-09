@@ -442,6 +442,13 @@ I membri dell'equipaggio come oggetti, uno per razza, fino a tre copie. Prima co
 Seconda: la razza entra nel menu di inizio run. Terza: quel menu offre un esperto con un'abilità al massimo.
 Lanius e Crystal si fermano a due.
 
+#### Run Start Menu Copies
+
+`run_start_copies` · da `1` a `3` · predefinito `2`\
+Quante copie di un'arma, un drone o un membro dell'equipaggio ti servono prima che compaia nel menu di inizio
+run. Gli oggetti contengono altrettante copie di ogni arma e drone, e l'esperto dell'equipaggio arriva con una
+copia in più. Con `1`, tutto va nel menu alla prima copia. Con `3`, più oggetti, quindi un negozio più grande.
+
 ### Archipelago Shop (il negozio Archipelago) *(chiuso)*
 
 I fari AP STORE, uno per settore, che vendono gli oggetti del multiworld in cambio di rottami.
@@ -455,9 +462,10 @@ mostra ogni faro: 3, 6, 9 o 12.
 
 #### Archipelago Shop by Sector
 
-`shop_by_sector` · `true` / `false` · predefinito `false`\
+`shop_by_sector` · `true` / `false` · predefinito `true`\
 Ogni pacco appartiene a un settore, da 1 a 7, ed è in vendita solo all'AP STORE di quel settore. I pacchi più
-profondi costano di più, e la logica si aspetta che tu raggiunga prima quel settore.
+profondi costano di più, e la logica si aspetta che tu raggiunga prima quel settore. Disattivato: ogni AP STORE
+vende da tutto il negozio, che è quindi tutto in logica fin dall'inizio.
 
 #### Archipelago Shop per Ship
 

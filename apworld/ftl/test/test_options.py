@@ -724,7 +724,9 @@ class TestStructurallyBlockedSeed(FTLTestBase):
 
 class TestTheGuardLeavesNormalSeedsAlone(FTLTestBase):
 
-    options = {"sector_logic": "strict", "sectorsanity_first_sector": 1}
+    # The shop sold everywhere: by sector, its deep packages wait for blueprints, and about one strict seed in
+    # three with otherwise default options is lowered to standard (with its warning).
+    options = {"sector_logic": "strict", "sectorsanity_first_sector": 1, "shop_by_sector": False}
 
     def test_strict_stays_strict(self) -> None:
         self.assertEqual(

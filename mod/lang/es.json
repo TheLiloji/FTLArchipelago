@@ -61,7 +61,7 @@
     "contract.refused": "No se puede jugar con esta seed: {reason}",
     "crew.progress.aboard": "{name}: un tripulante se une a esta partida. El siguiente ejemplar lo desbloqueará en el menú de inicio.",
     "crew.progress.expert": "{name}: el experto reemplaza al tripulante normal en el menú de inicio.",
-    "crew.progress.later": "{name}: recibiste el primer ejemplar. El siguiente lo desbloqueará en el menú de inicio.",
+    "crew.progress.later": "{name}: recibiste el ejemplar {n} de {total}. El último lo desbloqueará en el menú de inicio.",
     "crew.progress.menu": "{name}: ya está disponible en el menú de inicio.",
     "crew.received.aboard": "{name} se une a tu tripulación y estará disponible en el menú Archipelago al inicio de cada partida.",
     "crew.received.menu": "{name} te espera en el menú Archipelago al inicio de cada partida.",
@@ -266,8 +266,8 @@
     "loadout.done": "Terminar",
     "loadout.empty.crew": "Ningún tripulante recibido.",
     "loadout.empty.system": "No queda ningún sistema por elegir.",
-    "loadout.empty.drone": "Ningún dron recibido dos veces.",
-    "loadout.empty.weapon": "Ningún arma recibida dos veces.",
+    "loadout.empty.drone": "Ningún dron recibido {times}.",
+    "loadout.empty.weapon": "Ningún arma recibida {times}.",
     "loadout.hint": "Elige un arma, un dron y un tripulante entre los que recibiste. Una vez por partida.",
     "loadout.hint.systems": "Toma un arma, un dron y un tripulante de lo que has recibido, una vez por partida. Algunos sistemas pueden subir a bordo gratis: elige los que quieras, hasta llenar los huecos libres.",
     "loadout.next": ">",
@@ -451,7 +451,7 @@
     "dash.need_run": "Empieza una partida para ver esto.",
     "dash.run.crew_waiting": "Tripulantes esperando un sitio libre: {n}",
     "dash.ships.filter": "Solo desbloqueadas (U)",
-    "loadout.nothing_yet": "Menú de inicio: aún no hay nada que elegir. Aquí aparecerán las armas y drones recibidos dos veces, la tripulación y los sistemas.",
+    "loadout.nothing_yet": "Menú de inicio: aún no hay nada que elegir. Aquí aparecerán las armas y drones recibidos {times}, la tripulación y los sistemas.",
     "loadout.system.swap": "{name} (sustituye {old})",
     "restart.wait": "Esto puede tardar hasta un minuto.",
     "trap.o2_drain": "Todas las válvulas se abrieron a la vez. No queda aire, el sistema de oxígeno vuelve a llenar la nave.",
@@ -500,6 +500,9 @@
     "dash.run.crew_link": "Crew link: {names}",
     "dash.run.crew_link.none": "Crew link: ningún tripulante representa todavía a un jugador.",
     "dash.run.crew_link.old": "Crew link apagado: el servidor es anterior a Archipelago 0.6.8.",
-    "crew.link.moved": "{old} ahora es {who}: su muerte va para {who}."
+    "crew.link.moved": "{old} ahora es {who}: su muerte va para {who}.",
+    "loadout.times.1": "una vez",
+    "loadout.times.2": "dos veces",
+    "loadout.times.3": "tres veces"
   }
 }

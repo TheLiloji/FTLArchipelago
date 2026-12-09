@@ -121,9 +121,27 @@ local function crewLabel(entry)
     return race
 end
 
+-- run_start_copies: the copies a weapon, a drone or a crew member needs before the menu offers it; the expert
+-- comes with one more. 2 for seeds from before the option.
+function apRunStartCopies()
+    local value = tonumber(_G.apSeedOption and apSeedOption("run_start_copies"))
+    if value == nil then
+        return 2
+    end
+    return math.max(1, math.min(3, math.floor(value)))
+end
+
+-- "twice" in the texts of the menu, as many times as the seed asks.
+local TIMES_KEYS = { "loadout.times.1", "loadout.times.2", "loadout.times.3" }
+
+function apRunStartTimes()
+    return apT(TIMES_KEYS[apRunStartCopies()])
+end
+
 local function receivedCatalog()
     local catalog = { weapon = {}, drone = {}, crew = {}, system = {} }
     local inventory = _G.apInventory or {}
+    local copies = apRunStartCopies()
     for _, name in ipairs(_G.apSystemInstallChoices and apSystemInstallChoices() or {}) do
         local old = _G.apSystemSwapOf and apSystemSwapOf(name)
         local label = old and apT("loadout.system.swap", { name = apSystemLabel(name), old = apSystemLabel(old) })
@@ -131,7 +149,7 @@ local function receivedCatalog()
         catalog.system[#catalog.system + 1] = { system = name, label = label }
     end
     for name, count in pairs(inventory.shopAvailability or {}) do
-        if (tonumber(count) or 0) >= 2 then
+        if (tonumber(count) or 0) >= copies then
             local family = _G.apBlueprintFamily and _G.apBlueprintFamily(name)
             if family == "weapon" or family == "drone" then
                 local list = catalog[family]
@@ -142,8 +160,8 @@ local function receivedCatalog()
     end
     local seen = {}
     for race, state in pairs(inventory.crewProgress or {}) do
-        if (tonumber(state.n) or 0) >= 2 then
-            local entry = { race = race, skill = state.n >= 3 and state.skill or nil }
+        if (tonumber(state.n) or 0) >= copies then
+            local entry = { race = race, skill = state.n > copies and state.skill or nil }
             seen[tostring(race) .. "/" .. tostring(entry.skill)] = true
             catalog.crew[#catalog.crew + 1] = {
                 race = entry.race, skill = entry.skill, label = crewLabel(entry),
@@ -356,7 +374,7 @@ local function draw()
         ui.textRight(9, column.x + column.w - 12, column.y + 18, badgeW, chosen and "good" or "dim", badge)
 
         if #list == 0 then
-            ui.wrapped(10, column.x + 12, column.listY, column.w - 24, "dim", apT(EMPTY_KEYS[category]))
+            ui.wrapped(10, column.x + 12, column.listY, column.w - 24, "dim", apT(EMPTY_KEYS[category], { times = apRunStartTimes() }))
         else
             local total = math.ceil(#list / g.perPage)
             local page = math.min(pages[category] or 1, total)
@@ -457,7 +475,7 @@ local function sayNothingYet()
         return
     end
     toldNothingYet = true
-    if _G.apNotifyStatus then apNotifyStatus(apT("loadout.nothing_yet")) end
+    if _G.apNotifyStatus then apNotifyStatus(apT("loadout.nothing_yet", { times = apRunStartTimes() })) end
 end
 
 function apLoadoutResetToldForTesting()

@@ -447,6 +447,14 @@ Les membres d'équipage comme objets, un par race, jusqu'à trois copies. Premi�
 run. Deuxième : la race entre dans le menu de début de run. Troisième : ce menu propose un expert avec une
 compétence au maximum. Lanius et Crystal s'arrêtent à deux.
 
+#### Run Start Menu Copies
+
+`run_start_copies` · `1` à `3` · défaut `2`\
+Combien de copies d'une arme, d'un drone ou d'un membre d'équipage il te faut avant qu'il apparaisse dans le menu
+de début de run. Les objets contiennent autant de copies de chaque arme et drone, et l'expert d'équipage vient
+avec une copie de plus. À `1`, tout va au menu dès la première copie. À `3`, plus d'objets, donc une boutique
+plus grande.
+
 ### Archipelago Shop (la boutique Archipelago) *(fermé)*
 
 Les balises AP STORE, une par secteur, qui vendent les objets du multiworld contre de la ferraille.
@@ -460,9 +468,10 @@ grosse, plus chaque balise montre de colis : 3, 6, 9 ou 12.
 
 #### Archipelago Shop by Sector
 
-`shop_by_sector` · `true` / `false` · défaut `false`\
+`shop_by_sector` · `true` / `false` · défaut `true`\
 Chaque colis appartient à un secteur, de 1 à 7, et n'est vendu qu'à l'AP STORE de ce secteur. Les colis plus
-profonds coûtent plus cher, et la logique attend que tu atteignes ce secteur d'abord.
+profonds coûtent plus cher, et la logique attend que tu atteignes ce secteur d'abord. Désactivé : chaque AP STORE
+vend toute la boutique, qui est alors entièrement dans la logique dès le départ.
 
 #### Archipelago Shop per Ship
 

@@ -92,6 +92,7 @@ members come in up to three steps. Once you have received a second copy of somet
 start of each new run: pick **one weapon, one drone and one crew member** from everything you have collected,
 and they come along for that run.
 
+- With **Run Start Menu Copies**, it takes 1 or 3 copies instead of 2 (the crew expert, one more).
 - With **System Install** set to `run_start`, the same menu also offers the systems whose blueprint you
   received: pick the ones you want, as many as your ship has free rooms.
 - With **Sector Skip**, each sector you skip gives one more pick here.

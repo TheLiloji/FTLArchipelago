@@ -93,6 +93,7 @@ dell'equipaggio arrivano in fino a tre passi. Appena hai ricevuto una seconda co
 ogni nuova run si apre un menu: scegli **un'arma, un drone e un membro dell'equipaggio** da tutto ciò che hai
 raccolto, e vengono con te per quella run.
 
+- Con **Run Start Menu Copies**, servono 1 o 3 copie invece di 2 (l'esperto dell'equipaggio, una in più).
 - Con **System Install** su `run_start`, lo stesso menu offre anche i sistemi di cui hai ricevuto il progetto:
   scegli quelli che vuoi, quanti sono le stanze libere della tua nave.
 - Con **Sector Skip**, ogni settore saltato ti dà una scelta in più qui.
