@@ -176,7 +176,8 @@ test e riscontri.
 
 **Idee e aiuto.** **studkid**, per le discussioni di design (logica, nomi del negozio, salvataggi) e per l'aiuto
 ai giocatori con l'installazione. **TheLegendaryDuck** per l'idea della trappola batteria anti-nave, diventata una vera trappola del mod, e
-**Kholdstare** per le idee di sblocco per settore.
+**Kholdstare** per le idee di sblocco per settore e **Nefrasky** per il crew link (un Death Link mandato al
+giocatore di cui un membro dell'equipaggio porta il nome).
 
 E tutti sul Discord che giocano, si uniscono ai sync di prova, segnalano bug e votano le idee: questo mod non
 sarebbe quello che è senza di voi.

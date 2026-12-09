@@ -535,9 +535,13 @@ destroys your ship and never kills your last crew member.
 
 #### Death Link Trigger
 
-`death_link_trigger` · `ship_destroyed`, `crew_death`, `both` · default `both`\
+`death_link_trigger` · `ship_destroyed`, `crew_death`, `both`, `crew_link`, `crew_link_both` · default `both`\
 What sends your death. `ship_destroyed`: only a lost run, best in a big multiworld. `crew_death`: any crew
 member lost. `both`: either. Crew die often, so `both` sends a lot.
+`crew_link`: your crew members take the names of the other players, those with Death Link first (a small
+Archipelago badge on their crew box). When one of them dies, the death goes to that player only. A renamed crew
+member stands for no one, and no other death is sent. `crew_link_both`: the same, and a lost run sends one death
+to everyone instead. Both need an Archipelago server 0.6.8 or newer. Idea of Nefrasky.
 
 #### Death Link Cloned Crew
 

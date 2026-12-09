@@ -247,6 +247,35 @@ function apNetSendDeath(cause)
     return whenConnected(function(ap) return ap:SendDeath(tostring(cause or "died")) end)
 end
 
+-- The crew link: a death for one slot only. False with a library or a server too old for it (0.6.8 and up).
+function apNetSendDeathTo(slot, cause)
+    return whenConnected(function(ap)
+        if ap.SendDeathTo == nil then return false end
+        local ok, sent = pcall(function() return ap:SendDeathTo(slot, tostring(cause or "died")) end)
+        return ok and sent == true
+    end)
+end
+
+-- The crew boxes on the left of the screen, { { id, x, y, w, h }, ... }; empty with an older library.
+function apNetCrewBoxes()
+    local ap = client()
+    if ap == nil or ap.CrewBoxes == nil then return {} end
+    local ok, text = pcall(function() return ap:CrewBoxes() end)
+    local boxes = {}
+    for id, x, y, w, h in tostring(ok and text or ""):gmatch("(%-?%d+) (%-?%d+) (%-?%d+) (%-?%d+) (%-?%d+);") do
+        boxes[#boxes + 1] = { id = tonumber(id), x = tonumber(x), y = tonumber(y), w = tonumber(w), h = tonumber(h) }
+    end
+    return boxes
+end
+
+function apNetTargetedDeathSupported()
+    return whenConnected(function(ap)
+        if ap.TargetedDeathSupported == nil then return false end
+        local ok, supported = pcall(function() return ap:TargetedDeathSupported() end)
+        return ok and supported == true
+    end)
+end
+
 function apNetSendTrap(trapName)
     return whenConnected(function(ap) return ap:SendTrap(tostring(trapName or "Trap")) end)
 end

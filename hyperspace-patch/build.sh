@@ -64,6 +64,10 @@ for dep in apclientpp wswrap websocketpp; do
 done
 
 PATCH_FILE="$HERE/patches/apclientpp-cxx11.patch"
+# A checkout patched by an older version of the patch would match neither way: start from the pinned file.
+if git -C "$ROOT/vendor/apclientpp" rev-parse HEAD >/dev/null 2>&1; then
+    git -C "$ROOT/vendor/apclientpp" show HEAD:apclient.hpp > "$SRC_DIR/vendor-ap/apclientpp/apclient.hpp"
+fi
 if (cd "$SRC_DIR/vendor-ap/apclientpp" && patch -p1 --forward --dry-run < "$PATCH_FILE" >/dev/null 2>&1); then
     (cd "$SRC_DIR/vendor-ap/apclientpp" && patch -p1 --forward < "$PATCH_FILE" >/dev/null)
     echo "   apclientpp: C++11 patch applied"

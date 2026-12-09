@@ -177,7 +177,8 @@ muchas pruebas y comentarios.
 
 **Ideas y ayuda.** **studkid**, por las charlas de diseño (lógica, nombres de la tienda, partidas guardadas) y por
 ayudar a los jugadores con la instalación. **TheLegendaryDuck** por la idea de la trampa de batería antinave, que se convirtió en una trampa real del mod,
-y **Kholdstare** por las ideas de desbloqueo por sector.
+**Kholdstare** por las ideas de desbloqueo por sector, y **Nefrasky** por el crew link (un Death Link enviado
+al jugador cuyo nombre lleva un tripulante).
 
 Y a todos los del Discord que juegan, se unen a los syncs de prueba, reportan bugs y votan ideas: este mod no
 sería lo que es sin ustedes.

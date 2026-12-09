@@ -177,7 +177,8 @@ mit vielen Tests und Rückmeldungen.
 
 **Ideen und Hilfe.** **studkid**, für die Design-Gespräche (Logik, Namen im Laden, Spielstände) und die Hilfe bei
 der Installation. **TheLegendaryDuck** für die Idee der Anti-Schiff-Batterie-Falle, die eine echte Falle des Mods wurde, und
-**Kholdstare** für die Ideen zu Freischaltungen pro Sektor.
+**Kholdstare** für die Ideen zu Freischaltungen pro Sektor und **Nefrasky** für den Crew Link (ein Death Link
+an den Spieler, nach dem ein Crewmitglied benannt ist).
 
 Und alle auf dem Discord, die spielen, bei den Test-Syncs mitmachen, Bugs melden und über Ideen abstimmen: ohne
 euch wäre dieser Mod nicht, was er ist.

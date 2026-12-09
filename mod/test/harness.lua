@@ -524,6 +524,13 @@ local function resetWorld()
             sim.net.calls[#sim.net.calls + 1] = { "SendDeath", cause = cause }
             return true
         end,
+        SendDeathTo = function(_, slot, cause)
+            if sim.net.serverTooOld then return false end
+            sim.net.calls[#sim.net.calls + 1] = { "SendDeathTo", slot = slot, cause = cause }
+            return true
+        end,
+        TargetedDeathSupported = function() return not sim.net.serverTooOld end,
+        CrewBoxes = function() return sim.crewBoxes or "" end,
         SendTrapTo = function(_, slot, name)
             sim.net.calls[#sim.net.calls + 1] = { "SendTrapTo", slot = slot, name = name }
             return true

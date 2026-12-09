@@ -1063,16 +1063,24 @@ class DeathLinkTrigger(Choice):
     ship_destroyed: only losing the run. Best in a big multiworld or for a first game.
     crew_death: losing any crew member.
     both: either one. Crew members die often, so this sends a lot of deaths.
+    crew_link: your crew members take the names of the other players, those with Death Link first. When one of
+    them dies, the death goes to that player only. Renamed, they stop counting. Other crew deaths and a lost run
+    send nothing. Needs an Archipelago server 0.6.8 or newer.
+    crew_link_both: the same, and a lost run sends a death to everyone, once.
     """
 
     display_name = "Death Link Trigger"
     option_ship_destroyed = 0
     option_crew_death = 1
     option_both = 2
+    option_crew_link = 3
+    option_crew_link_both = 4
     default = option_both
     alias_run_lost = option_ship_destroyed
     alias_hull_destroyed_only = option_ship_destroyed
     alias_any_crew_death = option_both
+    locals()["alias_crew-link"] = option_crew_link
+    locals()["alias_crew-link-both"] = option_crew_link_both
 
 
 class DeathLinkClonedCrew(Toggle):

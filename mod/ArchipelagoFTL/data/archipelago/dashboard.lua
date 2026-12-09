@@ -591,6 +591,19 @@ local function runLines()
     if waiting > 0 then
         lines[#lines + 1] = { key = "dash.run.crew_waiting", params = { n = waiting }, tone = "warn" }
     end
+    if _G.apDeathLinkCrewLink and apDeathLinkCrewLink() and _G.apDeathLink.enabled then
+        if _G.apDeathLinkOldServer and apDeathLinkOldServer() then
+            lines[#lines + 1] = { key = "dash.run.crew_link.old", tone = "warn" }
+        else
+            local aboard = _G.apCrewLinkAboard and apCrewLinkAboard() or {}
+            if #aboard > 0 then
+                lines[#lines + 1] = { key = "dash.run.crew_link", params = { names = table.concat(aboard, ", ") },
+                                      tone = "text" }
+            else
+                lines[#lines + 1] = { key = "dash.run.crew_link.none", tone = "dim" }
+            end
+        end
+    end
     local status = hasSeed() and _G.apCombatStatus and apCombatStatus() or nil
     if status and status.total > 0 then
         local key = status.nextSends and "dash.run.fights.next" or "dash.run.fights"

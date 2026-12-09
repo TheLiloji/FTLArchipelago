@@ -10,7 +10,7 @@ end
 -- The people thanked in the README, in short ASCII forms (FTL's own names go up to 15 letters).
 local TEAM = { "Liloji", "Trapper", "Eto", "File Missing", "Yunus", "Tom", "Rhythm", "Otto", "Cigogne", "SynthKat",
                "Astron", "Three", "Mulac", "Richard", "Nowi", "Maple", "Jam", "Wyndrose", "Fletchy", "Mongolico",
-               "Simba", "Roobyroo", "Studkid", "Duck", "Kholdstare" }
+               "Simba", "Roobyroo", "Studkid", "Duck", "Kholdstare", "Nefrasky" }
 
 local config = { mode = "vanilla", players = {} }
 
@@ -30,13 +30,56 @@ function apCrewNamesConfigure(mode, players)
     namesLog(string.format("mode %s, %d player name(s)", config.mode, #config.players))
 end
 
+-- The crew link (death_link_trigger crew_link): the players a crew member can stand for, those with DeathLink
+-- first. Their names come before any other, even with crew_names vanilla.
+local links = { order = {}, slotOf = {}, nameOf = {} }
+
+function apCrewLinkConfigure(players)
+    links = { order = {}, slotOf = {}, nameOf = {} }
+    for _, entry in ipairs(type(players) == "table" and players or {}) do
+        local slot, name = type(entry) == "table" and tonumber(entry.slot) or nil, type(entry) == "table" and entry.name
+        if slot and slot > 0 and slot % 1 == 0 and drawable(name) and links.slotOf[name] == nil
+            and links.nameOf[slot] == nil then
+            links.order[#links.order + 1] = name
+            links.slotOf[name] = slot
+            links.nameOf[slot] = name
+        end
+    end
+    namesLog(string.format("crew link: %d player(s)", #links.order))
+end
+
+local function linkKey(member)
+    local ok, id = pcall(function() return member.extend.selfId end)
+    if ok and type(id) == "number" and id >= 0 then
+        return "ap_crewlink_" .. tostring(math.floor(id))
+    end
+end
+
+-- The slot a crew member stands for: set when the mod gave the name (kept with the run), and only while the
+-- crew member still bears it. A crew member FTL happened to name like a player stands for no one.
+function apCrewLinkSlot(member)
+    local key = linkKey(member)
+    if key == nil then return nil end
+    local ok, slot = pcall(function() return Hyperspace.playerVariables[key] end)
+    slot = ok and tonumber(slot) or 0
+    if slot > 0 and links.nameOf[slot] ~= nil and links.nameOf[slot] == tostring(member:GetName()) then
+        return slot
+    end
+    return nil
+end
+
 function apCrewNamesPool()
     local pool = {}
+    for _, name in ipairs(links.order) do
+        pool[#pool + 1] = name
+    end
     if config.mode == "vanilla" then
         return pool
     end
     for _, name in ipairs(config.players) do
-        pool[#pool + 1] = name
+        if links.slotOf[name] == nil then
+            pool[#pool + 1] = name
+        end
     end
     if config.mode == "multiworld_and_team" then
         for _, name in ipairs(TEAM) do
@@ -114,28 +157,77 @@ end
 local known = nil
 local renameStart = false
 
-local function giveName(member, crew, pool)
-    if #pool == 0 then
-        return
-    end
+-- Names taken: the living crew's, and those of the dead the Clone Bay will bring back.
+local function namesInUse(crew)
     local used = {}
     for _, other in ipairs(crew) do
         used[tostring(other:GetName())] = true
     end
+    pcall(function()
+        local list = Hyperspace.ships.player.vCrewList
+        for i = 0, list:size() - 1 do
+            used[tostring(list[i]:GetName())] = true
+        end
+        -- The game keeps the dead in that list even without a Clone Bay: they only matter with one.
+        if not Hyperspace.ships.player:HasSystem(13) then return end
+        local queue = Hyperspace.CrewFactory:GetCloneReadyList(true)
+        for i = 0, queue:size() - 1 do
+            used[tostring(queue[i]:GetName())] = true
+        end
+    end)
+    return used
+end
+
+local function giveName(member, crew, pool)
+    if #pool == 0 then
+        return
+    end
+    local used = namesInUse(crew)
+    used[tostring(member:GetName())] = nil
     for _, name in ipairs(pool) do
         if not used[name] then
             local before = tostring(member:GetName())
             if rename(member, name) then
                 namesLog(before .. " joins as " .. name)
+                local key, slot = linkKey(member), links.slotOf[name]
+                if key and slot then
+                    Hyperspace.playerVariables[key] = slot
+                    namesLog(name .. " stands for slot " .. tostring(slot) .. " (crew link)")
+                end
             end
             return
         end
     end
 end
 
+-- The crew members who stand for a player, by Hyperspace id: what the crew boxes mark.
+local linkedIds = {}
+
+local function noteLinks(crew)
+    linkedIds = {}
+    if #links.order == 0 then return end
+    for _, member in ipairs(crew) do
+        local slot = apCrewLinkSlot(member)
+        if slot then
+            linkedIds[math.floor(member.extend.selfId)] = links.nameOf[slot]
+        end
+    end
+end
+
+-- Names of the crew aboard who stand for a player, for the dashboard.
+function apCrewLinkAboard()
+    local names = {}
+    for _, name in pairs(linkedIds) do
+        names[#names + 1] = name
+    end
+    table.sort(names)
+    return names
+end
+
 local function sample()
     if not runInProgress() or Hyperspace.ships.player == nil then
         known = nil
+        linkedIds = {}
         return
     end
     local crew = ownCrew()
@@ -150,6 +242,7 @@ local function sample()
                 giveName(member, crew, pool)
             end
         end
+        noteLinks(crew)
         return
     end
     for _, member in ipairs(crew) do
@@ -159,6 +252,7 @@ local function sample()
             giveName(member, crew, pool)
         end
     end
+    noteLinks(crew)
 end
 
 local divider = 0
@@ -169,6 +263,33 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
     end
 end)
 
+-- The Archipelago badge on the crew box of each crew member who stands for a player; hovered, it says who.
+local BADGE = "systemUI/weapbox_icon_W_ap.png"
+local BADGE_SIZE = 13
+
+local function drawBadges()
+    if next(linkedIds) == nil or not runInProgress() or _G.apNetCrewBoxes == nil then return end
+    local texture = _G.apUi and apUi.image(BADGE)
+    if texture == nil then return end
+    local mx, my = -1, -1
+    if _G.apMousePosition then mx, my = apMousePosition(-1, -1) end
+    for _, box in ipairs(apNetCrewBoxes()) do
+        local name = linkedIds[box.id]
+        if name then
+            -- On the portrait's lower corner: the name can be longer than the box and runs past its right edge.
+            local x, y = box.x + 2, box.y + box.h - BADGE_SIZE - 2
+            apUi.blit(texture, x, y, BADGE_SIZE, BADGE_SIZE, 1)
+            if mx >= x and mx < x + BADGE_SIZE and my >= y and my < y + BADGE_SIZE then
+                Hyperspace.Mouse.tooltip = apT("crew.link.badge", { who = name })
+            end
+        end
+    end
+end
+
+script.on_render_event(Defines.RenderEvents.GUI_CONTAINER, function() end, function()
+    apTry(TAG, drawBadges)
+end)
+
 script.on_init(function(newGame)
     known = nil
     renameStart = newGame == true
@@ -176,6 +297,7 @@ end)
 
 script.on_internal_event(Defines.InternalEvents.MAIN_MENU, function()
     known = nil
+    linkedIds = {}
 end)
 
 namesLog("crew names module loaded")

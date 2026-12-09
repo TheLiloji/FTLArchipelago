@@ -179,7 +179,8 @@ tests et de retours.
 
 **Idées et aide.** **studkid**, pour les discussions de design (logique, noms de la boutique, sauvegardes) et
 l'aide aux joueurs pour l'installation. **TheLegendaryDuck** pour l'idée du piège ASB, devenu un vrai piège du mod,
-et **Kholdstare** pour les idées de déblocage par secteur.
+**Kholdstare** pour les idées de déblocage par secteur, et **Nefrasky** pour le crew link (un Death Link
+envoyé au joueur dont un équipier porte le nom).
 
 Et tout le monde sur le Discord qui joue, rejoint les syncs de test, signale des bugs et vote sur les idées : ce
 mod ne serait pas ce qu'il est sans vous.

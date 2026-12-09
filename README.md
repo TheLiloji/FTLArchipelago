@@ -174,7 +174,8 @@ and **Mongolico** (crashes and logs).
 **On the Archipelago Discord.** **roobyroo**, for the warm welcome and the help with the rules.
 
 **Ideas and help.** **studkid**, for the design talks (logic, shop names, saves) and for helping players set up. **TheLegendaryDuck** for the anti-ship battery trap idea, which became a real trap of
-the mod, and **Kholdstare** for the ideas of unlocks by sector.
+the mod, **Kholdstare** for the ideas of unlocks by sector, and **Nefrasky** for the crew link (a Death Link
+aimed at the player a crew member is named after).
 
 And everyone on the Discord who plays, joins the test syncs, reports bugs and votes on ideas: this mod would not be what it is without
 you.

@@ -4,9 +4,11 @@
 #include "ShipUnlocks.h"
 #include "CustomShipSelect.h"
 #include "CustomEvents.h"
+#include "CrewMember_Extend.h"
 #include "Archipelago.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <map>
 #include <set>
 #include <utility>
@@ -173,6 +175,23 @@ std::string Client::HangarHover() const
     if (builder.randomButton.bHover) return "random";
     if (builder.listButton.bHover) return "list";
     return std::string();
+}
+
+// The crew boxes down the left of the screen, "selfId x y w h" separated by ";": the mod marks the crew members
+// who stand for a player (the crew link). Read only.
+std::string Client::CrewBoxes() const
+{
+    CApp* app = G_->GetCApp();
+    if (app == nullptr || app->gui == nullptr) return std::string();
+    std::string out;
+    for (CrewBox* box : app->gui->crewControl.crewBoxes) {
+        if (box == nullptr || box->pCrew == nullptr) continue;
+        char line[96];
+        std::snprintf(line, sizeof(line), "%d %d %d %d %d;", CM_EX(box->pCrew)->selfId,
+                      box->box.x, box->box.y, box->box.w, box->box.h);
+        out += line;
+    }
+    return out;
 }
 
 // Shows another ship in the hangar, as FTL's arrows or Hyperspace's list would: base ships by their id,
