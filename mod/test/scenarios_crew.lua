@@ -784,3 +784,29 @@ test("crew link: the crew box of a linked crew member gets the Archipelago badge
     check(badges[1].y >= 60 and badges[1].y + badges[1].h <= 90, "on Nina's box")
     check(badges[1].x >= 10 and badges[1].x + badges[1].w <= 100, "inside it")
 end)
+
+test("crew link: each linked crew member has their player's colour, on the crew box and under their feet", function()
+    local sent = crewLinkRun("crew_link")
+    local berserker, nina, hara = crewNamed("Berserker"), crewNamed("Nina"), crewNamed("Hara")
+    for _, member in ipairs({ berserker, nina, hara }) do member.x, member.y = 100, 200 end
+    nina.x, nina.y = 150, 250
+    sim.crewBoxes = string.format("%d 10 60 90 30;%d 10 100 90 30;%d 10 140 90 30;", berserker.extend.selfId,
+                                  nina.extend.selfId, hara.extend.selfId)
+    sim.renderGui()
+    local outlines = sim.outlines
+    sim.renderShipFloor(0)
+    local circles = sim.circles
+    nina.currentShipId = 1
+    sim.renderShipFloor(1)
+    local boarding = sim.circles
+    sim.crewBoxes = nil
+    sent.restore()
+    equals(#outlines, 2, "two boxes framed: Hara stands for no one")
+    check(outlines[1].color.r ~= outlines[2].color.r or outlines[1].color.b ~= outlines[2].color.b,
+          "in two different colours")
+    equals(#circles, 2, "a disc under each of them in the ship")
+    equals(circles[2].x, 150, "under Nina")
+    equals(circles[2].color.b, outlines[2].color.b, "in Nina's colour")
+    check(circles[2].color.a < 1, "see-through, the crew member stays visible")
+    equals(#boarding, 1, "Nina boarding the enemy ship keeps hers there")
+end)
