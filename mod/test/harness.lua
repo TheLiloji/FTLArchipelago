@@ -959,7 +959,8 @@ _G.Defines = {
         ON_MOUSE_SCROLL = "ON_MOUSE_SCROLL",
         DAMAGE_AREA_HIT = "DAMAGE_AREA_HIT",
     },
-    RenderEvents = { MAIN_MENU = "MAIN_MENU", GUI_CONTAINER = "GUI_CONTAINER", TABBED_WINDOW = "TABBED_WINDOW", SHIP_STATUS = "SHIP_STATUS" },
+    RenderEvents = { MAIN_MENU = "MAIN_MENU", GUI_CONTAINER = "GUI_CONTAINER", TABBED_WINDOW = "TABBED_WINDOW",
+                     SHIP_STATUS = "SHIP_STATUS", SHIP_FLOOR = "SHIP_FLOOR" },
     Chain = { CONTINUE = 0, PREEMPT = 1, HALT = 2 },
     SDL = setmetatable({
         KEY_BACKSPACE = 8, KEY_TAB = 9, KEY_RETURN = 13, KEY_ESCAPE = 27, KEY_SPACE = 32,
@@ -983,6 +984,8 @@ _G.Defines = {
 sim.drawn = {}
 sim.draws = {}
 sim.rects = {}
+sim.outlines = {}
+sim.circles = {}
 sim.images = {}
 
 local function noteDraw(size, x, y, text)
@@ -1044,7 +1047,14 @@ _G.Graphics = {
             sim.rects[#sim.rects + 1] = { x = x, y = y, w = w, h = h }
             return true
         end,
-        GL_DrawRectOutline = function() return true end,
+        GL_DrawRectOutline = function(x, y, w, h, color, thickness)
+            sim.outlines[#sim.outlines + 1] = { x = x, y = y, w = w, h = h, color = color, thickness = thickness }
+            return true
+        end,
+        GL_DrawCircle = function(x, y, radius, color)
+            sim.circles[#sim.circles + 1] = { x = x, y = y, radius = radius, color = color }
+            return true
+        end,
         GL_PushMatrix = function() return 0 end,
         GL_PopMatrix = function() return 0 end,
         GL_Translate = function() return true end,
@@ -1060,20 +1070,27 @@ function sim.drawnText(fragment)
     return false
 end
 
-local function replayRender(id)
+local function replayRender(id, ...)
     sim.drawn = {}
     sim.draws = {}
     sim.rects = {}
     sim.images = {}
+    sim.outlines = {}
+    sim.circles = {}
     for _, handlers in ipairs(sim.renderHandlers[id] or {}) do
         if handlers.after then
-            pcall(handlers.after)
+            pcall(handlers.after, ...)
         end
     end
 end
 
 function sim.renderGui()
     replayRender("GUI_CONTAINER")
+end
+
+-- The floor of one ship (0 the player's, 1 the enemy's), drawn before its crew.
+function sim.renderShipFloor(shipId)
+    replayRender("SHIP_FLOOR", { iShipId = shipId }, false)
 end
 
 function sim.renderMenu()

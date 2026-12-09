@@ -263,6 +263,25 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
     end
 end)
 
+-- Each player of the crew link has a colour, in the order of the list: the crew member who stands for them wears
+-- it on their crew box and on the floor under their feet, so two of them are told apart at a glance.
+local PALETTE = {
+    { 1.00, 0.55, 0.00 }, { 0.00, 0.78, 1.00 }, { 0.92, 0.25, 0.80 }, { 1.00, 0.86, 0.00 },
+    { 0.30, 0.45, 1.00 }, { 0.55, 0.92, 0.25 }, { 1.00, 0.45, 0.55 }, { 0.65, 0.40, 1.00 },
+}
+
+function apCrewLinkColor(name)
+    for index, other in ipairs(links.order) do
+        if other == name then
+            return PALETTE[(index - 1) % #PALETTE + 1]
+        end
+    end
+end
+
+local function glColor(rgb, alpha)
+    return Graphics.GL_Color(rgb[1], rgb[2], rgb[3], alpha)
+end
+
 -- The Archipelago badge on the crew box of each crew member who stands for a player; hovered, it says who.
 local BADGE = "systemUI/weapbox_icon_W_ap.png"
 local BADGE_SIZE = 13
@@ -276,6 +295,10 @@ local function drawBadges()
     for _, box in ipairs(apNetCrewBoxes()) do
         local name = linkedIds[box.id]
         if name then
+            local rgb = apCrewLinkColor(name)
+            if rgb then
+                Graphics.CSurface.GL_DrawRectOutline(box.x, box.y, box.w, box.h, glColor(rgb, 1), 2)
+            end
             -- On the portrait's lower corner: the name can be longer than the box and runs past its right edge.
             local x, y = box.x + 2, box.y + box.h - BADGE_SIZE - 2
             apUi.blit(texture, x, y, BADGE_SIZE, BADGE_SIZE, 1)
@@ -289,6 +312,35 @@ end
 script.on_render_event(Defines.RenderEvents.GUI_CONTAINER, function() end, function()
     apTry(TAG, drawBadges)
 end)
+
+-- In the ship, after its floor and before the crew: a disc of the player's colour under each linked crew member,
+-- on whichever ship they stand (a boarding party too).
+local DISC_RADIUS = 15
+
+local function drawDiscs(ship)
+    if next(linkedIds) == nil or not runInProgress() then return end
+    local shipId = ship and ship.iShipId
+    for _, owner in ipairs({ Hyperspace.ships.player, Hyperspace.ships.enemy }) do
+        if owner ~= nil then
+            local list = owner.vCrewList
+            for i = 0, list:size() - 1 do
+                local member = list[i]
+                local name = member and member.iShipId == 0 and not member.bDead
+                    and member.currentShipId == shipId and linkedIds[math.floor(member.extend.selfId)]
+                local rgb = name and apCrewLinkColor(name)
+                if rgb then
+                    Graphics.CSurface.GL_DrawCircle(member.x, member.y, DISC_RADIUS, glColor(rgb, 0.55))
+                end
+            end
+        end
+    end
+end
+
+if Defines.RenderEvents.SHIP_FLOOR ~= nil then
+    script.on_render_event(Defines.RenderEvents.SHIP_FLOOR, function() end, function(ship)
+        apTry(TAG, drawDiscs, ship)
+    end)
+end
 
 script.on_init(function(newGame)
     known = nil
