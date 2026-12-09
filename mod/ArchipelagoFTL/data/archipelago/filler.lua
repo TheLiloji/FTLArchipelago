@@ -646,8 +646,9 @@ local function deliverOne(descriptor)
         if descriptor.isReplay then
             return true
         end
-        local key = progress.n >= 3 and "crew.progress.expert"
-            or progress.n == 2 and "crew.progress.menu" or "crew.progress.later"
+        local copies = _G.apRunStartCopies and apRunStartCopies() or 2
+        local key = progress.n > copies and "crew.progress.expert"
+            or progress.n == copies and "crew.progress.menu" or "crew.progress.later"
         if progress.n == 1 and not descriptor.noDelivery and _G.apRecruitCrew then
             local aboard, reason = _G.apRecruitCrew(descriptor.race, nil)
             if aboard then
@@ -658,7 +659,7 @@ local function deliverOne(descriptor)
             end
         end
         if _G.apNotifyStatus then
-            _G.apNotifyStatus(apT(key, { name = tostring(name) }))
+            _G.apNotifyStatus(apT(key, { name = tostring(name), n = progress.n, total = copies }))
         end
         return true
     end

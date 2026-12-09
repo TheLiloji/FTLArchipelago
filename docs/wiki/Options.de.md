@@ -448,6 +448,13 @@ Crewmitglieder als Gegenstände, eines pro Spezies, bis zu drei Kopien. Erste Ko
 Run an. Zweite: Die Spezies kommt ins Startmenü des Runs. Dritte: Dieses Menü bietet einen Experten mit einer
 gemeisterten Fähigkeit. Lanius und Crystal hören bei zwei auf.
 
+#### Run Start Menu Copies
+
+`run_start_copies` · `1` bis `3` · Standard `2`\
+Wie viele Kopien einer Waffe, einer Drohne oder eines Crewmitglieds du brauchst, bevor es im Startmenü des Runs
+erscheint. Der Pool enthält so viele Kopien jeder Waffe und Drohne, und der Crew-Experte kommt mit einer Kopie
+mehr. Bei `1` landet alles schon mit der ersten Kopie im Menü. Bei `3` mehr Gegenstände, also ein größerer Shop.
+
 ### Archipelago Shop (der Archipelago-Laden) *(zugeklappt)*
 
 Die AP-STORE-Baken, eine pro Sektor, die die Gegenstände der Multiworld gegen Schrott verkaufen.
@@ -461,9 +468,10 @@ mehr Pakete zeigt jede Bake: 3, 6, 9 oder 12.
 
 #### Archipelago Shop by Sector
 
-`shop_by_sector` · `true` / `false` · Standard `false`\
-Jedes Paket gehört zu einem Sektor, 1 bis 7, und wird nur im AP STORE dieses Sektors verkauft. Tiefere Pakete
-kosten mehr, und die Logik erwartet, dass du diesen Sektor zuerst erreichst.
+`shop_by_sector` · `true` / `false` · Standard `true`\
+Jedes Paket gehört zu einem Sektor, 1 bis 7, und wird nur im AP STORE dieses Sektors verkauft. Tiefere Pakete kosten
+mehr, und die Logik erwartet, dass du diesen Sektor zuerst erreichst. Aus: jeder AP STORE verkauft aus dem ganzen
+Shop, der damit von Anfang an komplett in der Logik ist.
 
 #### Archipelago Shop per Ship
 

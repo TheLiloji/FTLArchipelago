@@ -444,6 +444,13 @@ Los tripulantes como objetos, uno por raza, hasta tres copias. Primera copia: un
 raza entra en el menú de inicio de run. Tercera: ese menú ofrece un experto con una habilidad dominada. Lanius y
 Crystal se quedan en dos.
 
+#### Run Start Menu Copies
+
+`run_start_copies` · `1` a `3` · por defecto `2`\
+Cuántas copias de un arma, un dron o un tripulante necesitas antes de que aparezca en el menú de inicio de run.
+Los objetos tienen esas copias de cada arma y dron, y el experto de tripulación llega con una copia más. Con `1`,
+todo va al menú con la primera copia. Con `3`, más objetos, así que una tienda más grande.
+
 ### Archipelago Shop (la tienda Archipelago) *(cerrado)*
 
 Las balizas AP STORE, una por sector, que venden los objetos del multiworld a cambio de chatarra.
@@ -457,9 +464,10 @@ paquetes muestra cada baliza: 3, 6, 9 o 12.
 
 #### Archipelago Shop by Sector
 
-`shop_by_sector` · `true` / `false` · por defecto `false`\
+`shop_by_sector` · `true` / `false` · por defecto `true`\
 Cada paquete pertenece a un sector, del 1 al 7, y solo se vende en el AP STORE de ese sector. Los paquetes más
-profundos cuestan más, y la lógica espera que llegues antes a ese sector.
+profundos cuestan más, y la lógica espera que llegues antes a ese sector. Desactivado: cada AP STORE vende de toda
+la tienda, que queda entera en la lógica desde el principio.
 
 #### Archipelago Shop per Ship
 

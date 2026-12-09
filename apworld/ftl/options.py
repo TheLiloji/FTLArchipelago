@@ -559,6 +559,21 @@ class CrewMembers(DefaultOnToggle):
     display_name = "Crew Members"
 
 
+class RunStartCopies(Range):
+    """How many copies of a weapon, a drone or a crew member you receive before it shows up in the menu that
+    opens at the first beacon of every run.
+
+    Weapons and drones (and their bundles) come in that many copies: the first one puts it in shops, the last one
+    in the menu. A crew member's first copy still joins your run, and the expert comes with one copy more.
+    1: everything goes to the menu on its first copy. 3: three copies, so more items and a bigger shop.
+    """
+
+    display_name = "Run Start Menu Copies"
+    range_start = 1
+    range_end = 3
+    default = 2
+
+
 class Systemsanity(Choice):
     """Installing a system sends a check.
 
@@ -985,11 +1000,11 @@ class ShopChecks(Range):
     default = 20
 
 
-class ShopBySector(Toggle):
+class ShopBySector(DefaultOnToggle):
     """Each package of the Archipelago shop belongs to one sector, 1 to 7, and is only sold at the Archipelago
-    beacon of that sector. The logic expects you to reach that sector first.
+    beacon of that sector. The logic expects you to reach that sector first. On by default.
 
-    Off (default): every Archipelago beacon sells from the whole shop.
+    Off: every Archipelago beacon sells from the whole shop, so the whole shop is in logic from the start.
     """
 
     display_name = "Archipelago Shop by Sector"
@@ -1267,6 +1282,7 @@ class FTLOptions(PerGameCommonOptions):
     augment_bundle_size: AugmentBundleSize
     shop_unlock_mode: ShopUnlockMode
     shop_item_delivery: ShopItemDelivery
+    run_start_copies: RunStartCopies
     shop_checks: ShopChecks
     shop_by_sector: ShopBySector
     shop_per_ship: ShopPerShip
@@ -1307,7 +1323,7 @@ ftl_option_groups = [
     OptionGroup(
         "Weapons, Drones, Augments, Crew",
         [ShopWeapons, ShopDrones, ShopAugments, WeaponBundleSize, DroneBundleSize, AugmentBundleSize,
-         ShopUnlockMode, ShopItemDelivery, CrewMembers],
+         ShopUnlockMode, ShopItemDelivery, CrewMembers, RunStartCopies],
         start_collapsed=True,
     ),
     OptionGroup(
@@ -1471,9 +1487,19 @@ def filler_only(options: FTLOptions, location: data.Location) -> bool:
     return location.race == "pony" and options.pony_check == PonyCheck.option_filler
 
 
+# The run start menu takes a weapon or a drone on its last copy, a crew member on the copy before the expert.
+MENU_COPY_GROUPS = (data.GROUP_SHOP_WEAPONS, data.GROUP_SHOP_DRONES, data.GROUP_BUNDLES)
+
+
 def item_copies(options: FTLOptions, item: data.Item) -> int:
     if item.group == data.GROUP_SYSTEM_LEVELS and item.count and options.full_system_upgrades:
         return 1
+    menu_copies = getattr(options, "run_start_copies", None)
+    if menu_copies is not None and item.count:
+        if item.group in MENU_COPY_GROUPS and item.family in ("weapon", "drone"):
+            return menu_copies.value
+        if item.group == data.GROUP_CREW_MEMBERS and item.tiers:
+            return item.tiers - 2 + menu_copies.value
     if item.group == data.GROUP_SHIP_KEYS and item.count and progressive_ship_keys(options):
         return max(1, len(progressive_layouts(options, item.ship)))
     return item.count

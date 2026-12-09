@@ -95,6 +95,7 @@ membres d'équipage viennent en trois étapes au plus. Dès que tu as reçu une 
 menu s'ouvre au tout début de chaque nouvelle run : choisis **une arme, un drone et un membre d'équipage** parmi
 tout ce que tu as récupéré, et ils t'accompagnent pour cette run.
 
+- Avec **Run Start Menu Copies**, il en faut 1 ou 3 copies au lieu de 2 (l'expert d'équipage, une de plus).
 - Avec **System Install** à `run_start`, le même menu propose aussi les systèmes dont tu as reçu le plan :
   choisis ceux que tu veux, autant que ton vaisseau a de salles libres.
 - Avec **Sector Skip**, chaque secteur sauté te donne un choix de plus ici.

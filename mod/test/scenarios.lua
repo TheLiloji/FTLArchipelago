@@ -5457,6 +5457,52 @@ test("shop hints: the packages seen at an Archipelago beacon become hints, once 
     restore()
 end)
 
+test("shop hints: a bought package's replacement is hinted at the next shop, not at once", function()
+    apContractResetForTesting()
+    apForgetChecksForTesting()
+    applySeed({ loc = { ["shop:1"] = "Archipelago Shop 1", ["shop:2"] = "Archipelago Shop 2",
+                        ["shop:3"] = "Archipelago Shop 3", ["shop:4"] = "Archipelago Shop 4" },
+                options = { shop_hints = 1 } })
+    sim.startRun(true)
+    _G.apShopSlotCount = 4
+    local hinted = {}
+    local restore = stub("apNetHintLocation", function(name) hinted[#hinted + 1] = name; return true end)
+    local restoreSend = stub("apSendCheck", function() return true end)
+    apShopGiftsConfigure({
+        { location = "shop:1", slot = "Axel", item = "Ice Trap", sphere = 1, kind = "trap", cost = 25 },
+        { location = "shop:2", slot = "Nina", item = "Hookshot", sphere = 1, kind = "progression", cost = 40 },
+        { location = "shop:3", slot = "Nina", item = "Grapple", sphere = 1, kind = "useful", cost = 40 },
+        { location = "shop:4", slot = "Axel", item = "Lantern", sphere = 1, kind = "progression", cost = 40 },
+    })
+    sim.jumpArrive()
+    sim.gameEvent("AP_STORE_EVENT_3")
+    equals(#hinted, 3, "the three packages on the shelf")
+    sim.buy("AP_GIFT_1")
+    sim.tick(60)
+    equals(#hinted, 3, "the bought box stays empty here: its replacement is not hinted yet")
+    sim.jumpArrive()
+    equals(#hinted, 3, "nor on a beacon with no shop")
+    sim.gameEvent("AP_STORE_EVENT_3")
+    restoreSend()
+    restore()
+    equals(hinted[4], "Archipelago Shop 4", "the next shop shows it, and hints it")
+end)
+
+test("shop hints: a scout that comes in after the arrival hints the shelf on display", function()
+    hintSeed(1)
+    local hinted = 0
+    local restore = stub("apNetHintLocation", function() hinted = hinted + 1; return true end)
+    apShopGiftsConfigure({})
+    sim.jumpArrive()
+    sim.gameEvent("AP_STORE_EVENT_3")
+    equals(hinted, 0, "nothing on the shelf yet")
+    apShopGiftsConfigure({
+        { location = "shop:1", slot = "Axel", item = "Ice Trap", sphere = 1, kind = "trap", cost = 25 },
+    })
+    restore()
+    equals(hinted, 1, "the package that appears on the shelf is hinted")
+end)
+
 test("shop hints: off keeps the shop a secret", function()
     hintSeed(0)
     local hinted = 0

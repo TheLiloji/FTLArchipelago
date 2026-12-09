@@ -86,7 +86,7 @@ end)
 local function saidNothingYet()
     local count = 0
     for _, toast in ipairs(apToastsForTesting()) do
-        if toast.text == apT("loadout.nothing_yet") then count = count + 1 end
+        if toast.text == apT("loadout.nothing_yet", { times = apT("loadout.times.2") }) then count = count + 1 end
     end
     return count
 end
@@ -255,6 +255,67 @@ test("progressive crew member: tier 2 in the menu, tier 3 the expert replaces th
     local recruit = sim.player.vCrewList[sim.player.vCrewList:size() - 1]
     equals(sim.player.vCrewList:size(), before + 1, "the click brings them aboard")
     equals(recruit.maitrises[1], 2, "with shields mastered")
+end)
+
+local function withCopies(copies)
+    return stub("apSeedOption", function(name)
+        if name == "run_start_copies" then return copies end
+        return nil
+    end)
+end
+
+test("run_start_copies 3: a weapon needs three copies, the empty column says so", function()
+    local restore = withCopies(3)
+    catalog({ LASER_BURST_3 = 2 }, { { race = "energy" } })
+    sim.startRun(true)
+    menuShown()
+    restore()
+    check(sim.drawnText(apT("loadout.empty.weapon", { times = apT("loadout.times.3") })),
+        "two copies are not enough: " .. apT("loadout.empty.weapon", { times = apT("loadout.times.3") }))
+    restore = withCopies(3)
+    apInventory.shopAvailability.LASER_BURST_3 = 3
+    sim.startRun(true)
+    menuShown()
+    restore()
+    check(not sim.drawnText(apT("loadout.empty.weapon", { times = apT("loadout.times.3") })),
+        "the third copy puts it in the menu")
+end)
+
+test("run_start_copies 1: the first copy of a weapon opens the menu", function()
+    local restore = withCopies(1)
+    catalog({ LASER_BURST_3 = 1 })
+    sim.startRun(true)
+    local shown = menuShown()
+    restore()
+    check(shown, "one copy is enough")
+    restore = withCopies(2)
+    sim.startRun(true)
+    shown = menuShown()
+    restore()
+    check(not shown, "with the default, one copy is not")
+end)
+
+test("run_start_copies: a crew member enters the menu on that copy, the expert one copy later", function()
+    for copies = 1, 3 do
+        local restore = withCopies(copies)
+        catalog({})
+        sim.startRun(true)
+        for _ = 1, copies - 1 do progressiveZoltan() end
+        sim.startRun(true)
+        check(not menuShown(), copies .. ": not before copy " .. copies)
+        progressiveZoltan()
+        sim.startRun(true)
+        check(menuShown(), copies .. ": in the menu at copy " .. copies)
+        local rows = crewRows()
+        check(rows[1] ~= nil and not rows[1]:find(apT("crew.skill.shields"), 1, true), copies .. ": not yet the expert")
+        progressiveZoltan()
+        sim.startRun(true)
+        menuShown()
+        rows = crewRows()
+        restore()
+        check(rows[1] ~= nil and rows[1]:find(apT("crew.skill.shields"), 1, true) ~= nil,
+            copies .. ": the expert at copy " .. (copies + 1))
+    end
 end)
 
 test("menu: the goal box steps aside while a question is open", function()

@@ -93,6 +93,7 @@ tripulantes chegam em até três passos. Assim que recebeste uma segunda cópia 
 logo no início de cada nova run: escolhe **uma arma, um drone e um tripulante** de tudo o que juntaste, e vêm
 contigo nessa run.
 
+- Com **Run Start Menu Copies**, são precisas 1 ou 3 cópias em vez de 2 (o especialista de tripulação, uma a mais).
 - Com **System Install** em `run_start`, o mesmo menu também oferece os sistemas cuja planta recebeste: escolhe
   os que quiseres, tantos quantas as salas livres da tua nave.
 - Com **Sector Skip**, cada setor que saltas dá mais uma escolha aqui.

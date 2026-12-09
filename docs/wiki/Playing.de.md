@@ -95,6 +95,7 @@ Drohnen), und Crewmitglieder kommen in bis zu drei Stufen. Sobald du von etwas e
 öffnet sich ganz am Anfang jedes neuen Runs ein Menü: Wähl **eine Waffe, eine Drohne und ein Crewmitglied** aus
 allem, was du gesammelt hast, und sie kommen für diesen Run mit.
 
+- Mit **Run Start Menu Copies** braucht es 1 oder 3 Kopien statt 2 (der Crew-Experte eine mehr).
 - Mit **System Install** auf `run_start` bietet dasselbe Menü auch die Systeme an, deren Bauplan du erhalten
   hast: Wähl die, die du willst, so viele, wie dein Schiff freie Räume hat.
 - Mit **Sector Skip** gibt dir jeder übersprungene Sektor hier eine Wahl mehr.
