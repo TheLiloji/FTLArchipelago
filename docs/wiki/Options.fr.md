@@ -548,10 +548,15 @@ jamais ton vaisseau et ne tue jamais ton dernier membre d'équipage.
 
 #### Death Link Trigger
 
-`death_link_trigger` · `ship_destroyed`, `crew_death`, `both` · défaut `both`\
+`death_link_trigger` · `ship_destroyed`, `crew_death`, `both`, `crew_link`, `crew_link_both` · défaut `both`\
 Ce qui envoie ta mort. `ship_destroyed` : seulement une run perdue, le mieux dans un gros multiworld.
 `crew_death` : n'importe quel membre d'équipage perdu. `both` : l'un ou l'autre. L'équipage meurt souvent, donc
 `both` en envoie beaucoup.
+`crew_link` : tes équipiers prennent les noms des autres joueurs, ceux qui ont le Death Link d'abord (un petit
+badge Archipelago sur leur case d'équipage). Quand l'un d'eux meurt, la mort part chez ce joueur seulement. Un
+équipier renommé ne représente plus personne, et aucune autre mort n'est envoyée. `crew_link_both` : pareil, et
+une run perdue envoie une seule mort à tout le monde. Les deux demandent un serveur Archipelago 0.6.8 ou plus
+récent. Idée de Nefrasky.
 
 #### Death Link Cloned Crew
 

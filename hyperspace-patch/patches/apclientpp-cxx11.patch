@@ -4,6 +4,9 @@ Hyperspace builds with --gcc-toolchain=/usr/gcc-4.8-clang-toolchain/ to match th
 binary. That libstdc++ has no std::make_unique, whatever -std is used, so the two calls are
 replaced by their plain equivalent. No change in behaviour.
 
+Bounce also takes the "operator" of Archipelago 0.6.8, so a death can go to one slot AND only if it
+has the DeathLink tag (the crew link). Left empty, the packet is the same as before.
+
 --- a/apclient.hpp
 +++ b/apclient.hpp
 @@ -191,7 +191,7 @@
@@ -15,7 +18,25 @@ replaced by their plain equivalent. No change in behaviour.
              _dataPackageStore =_autoDataPackageStore.get();
          #else
              const char* msg = "dataPackageStore is required if compiled with AP_NO_DEFAULT_DATA_PACKAGE_STORE";
-@@ -1701,7 +1701,7 @@
+@@ -1062,7 +1062,8 @@
+     }
+ 
+     bool Bounce(const json& data, const std::list<std::string>& games = {},
+-                const std::list<int>& slots = {}, const std::list<std::string>& tags = {})
++                const std::list<int>& slots = {}, const std::list<std::string>& tags = {},
++                const std::string& matchOperator = {})
+     {
+         if (_state < State::ROOM_INFO)
+             return false; // or SLOT_CONNECTED?
+@@ -1075,6 +1076,7 @@
+         if (!games.empty()) packet[0]["games"] = games;
+         if (!slots.empty()) packet[0]["slots"] = slots;
+         if (!tags.empty()) packet[0]["tags"] = tags;
++        if (!matchOperator.empty()) packet[0]["operator"] = matchOperator;
+ 
+ #ifdef APCLIENT_DEBUG
+         const size_t maxDumpLen = 512;
+@@ -1701,7 +1703,7 @@
          _state = State::SOCKET_CONNECTING;
  
          try {
@@ -24,7 +45,7 @@ replaced by their plain equivalent. No change in behaviour.
                      [this]() { onopen(); },
                      [this]() { onclose(); },
                      [this](const std::string& s) { onmessage(s); },
-@@ -1713,7 +1713,7 @@
+@@ -1713,7 +1715,7 @@
  #if WSWRAP_VERSION >= 10100
                      , _certStore
  #endif

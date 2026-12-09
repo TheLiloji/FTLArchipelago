@@ -1082,6 +1082,31 @@ bool Client::SendDeath(const std::string& cause)
     return _impl->ap->Bounce(data, {}, {}, {{"DeathLink"}});
 }
 
+// The crew link: a death for one slot, and only if that slot plays with DeathLink. Before Archipelago 0.6.8 the
+// server ignores the "and" and sends the death to everyone on DeathLink, so nothing goes out at all.
+bool Client::TargetedDeathSupported() const
+{
+    if (!_impl->ap) return false;
+    const auto version = _impl->ap->get_server_version();
+    if (version.ma != 0) return version.ma > 0;
+    if (version.mi != 6) return version.mi > 6;
+    return version.build >= 8;
+}
+
+bool Client::SendDeathTo(int slot, const std::string& cause)
+{
+    if (!_impl->ap || slot <= 0 || !TargetedDeathSupported()) return false;
+    if (slot == _impl->ap->get_player_number()) return false;
+    const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    nlohmann::json data = {
+        {"time", static_cast<double>(now) / 1000.0},
+        {"source", _impl->ap->get_player_alias(_impl->ap->get_player_number())},
+        {"cause", cause},
+    };
+    return _impl->ap->Bounce(data, {}, {slot}, {{"DeathLink"}}, "and");
+}
+
 bool Client::SendTrap(const std::string& trapName)
 {
     if (!_impl->ap) return false;

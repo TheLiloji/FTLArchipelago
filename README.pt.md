@@ -176,7 +176,8 @@ muitos testes e retornos.
 
 **Ideias e ajuda.** **studkid**, pelas conversas de design (lógica, nomes da loja, saves) e pela ajuda aos
 jogadores na instalação. **TheLegendaryDuck** pela ideia da armadilha de bateria antinave, que virou uma armadilha de verdade do mod, e
-**Kholdstare** pelas ideias de desbloqueio por setor.
+**Kholdstare** pelas ideias de desbloqueio por setor e **Nefrasky** pelo crew link (um Death Link enviado ao
+jogador cujo nome um tripulante usa).
 
 E todo mundo no Discord que joga, entra nos syncs de teste, relata bugs e vota nas ideias: este mod não seria o
 que é sem vocês.

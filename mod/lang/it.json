@@ -493,6 +493,12 @@
     "dash.theme": "Tema: {name}",
     "dash.theme.vanilla": "Vanilla",
     "dash.theme.multiverse": "Multiverse",
-    "dash.theme.archipelago": "Archipelago"
+    "dash.theme.archipelago": "Archipelago",
+    "deathlink.sent_to": "DeathLink inviato a {who}.",
+    "deathlink.crew_link.old_server": "Il crew link richiede un server Archipelago 0.6.8 o più recente: nessuna morte inviata.",
+    "crew.link.badge": "Rappresenta {who}: se questo membro muore, la morte va a {who}.",
+    "dash.run.crew_link": "Crew link: {names}",
+    "dash.run.crew_link.none": "Crew link: ancora nessun membro rappresenta un giocatore.",
+    "dash.run.crew_link.old": "Crew link spento: il server è più vecchio di Archipelago 0.6.8."
   }
 }

@@ -16,7 +16,8 @@ _G.apDeathLink = {
     graceSeconds = 15,
 }
 
-_G.apDeathLinkTriggers = { ship_destroyed = true, crew_death = true, both = true }
+_G.apDeathLinkTriggers = { ship_destroyed = true, crew_death = true, both = true, crew_link = true,
+                           crew_link_both = true }
 _G.apDeathLinkEffects = {
     major_incident = true, crew_member = true, hull_damage = true, fire = true,
     boarding = true, varied = true,
@@ -34,6 +35,10 @@ local state = {
     cloning = {},
     away = {},
     applying = false,
+    -- The crew link: deaths for one player each, held a moment with crew_link_both in case the run is lost.
+    pending = {},
+    lastSentTo = {},
+    oldServerTold = false,
 }
 
 _G.apDeathLinkState = state
@@ -74,12 +79,17 @@ function apDeathLinkConfigure(settings)
         return false
     end
     local config = _G.apDeathLink
-    for _, key in ipairs({ "enabled", "toggle", "trigger", "effect", "cloned", "graceSeconds" }) do
+    for _, key in ipairs({ "enabled", "toggle", "trigger", "effect", "cloned", "graceSeconds", "crew" }) do
         if settings[key] ~= nil then
             config[key] = settings[key]
         end
     end
     config.offered = config.enabled == true
+    if _G.apCrewLinkConfigure then
+        apCrewLinkConfigure(apDeathLinkCrewLink() and config.crew or {})
+    end
+    state.pending = {}
+    state.oldServerTold = false
     if config.offered and config.toggle ~= false and apDeathLinkRemembered() then
         config.enabled = false
     end
@@ -89,14 +99,20 @@ function apDeathLinkConfigure(settings)
     return true
 end
 
+-- crew_link: a crew member named after a player sends the death to that player only.
+function apDeathLinkCrewLink()
+    local config = _G.apDeathLink
+    return config.offered == true and (config.trigger == "crew_link" or config.trigger == "crew_link_both")
+end
+
 local function triggerCoversRunEnd()
     local trigger = _G.apDeathLink.trigger
-    return trigger == "ship_destroyed" or trigger == "both"
+    return trigger == "ship_destroyed" or trigger == "both" or trigger == "crew_link_both"
 end
 
 local function triggerCoversCrew()
     local trigger = _G.apDeathLink.trigger
-    return trigger == "crew_death" or trigger == "both"
+    return trigger == "crew_death" or trigger == "both" or trigger == "crew_link" or trigger == "crew_link_both"
 end
 
 local function inGracePeriod()
@@ -153,6 +169,60 @@ function apDeathLinkSend(cause)
     return sent
 end
 
+-- The crew link only works from Archipelago 0.6.8: an older server would send the death to everyone.
+local function tellOldServer()
+    if state.oldServerTold then return end
+    state.oldServerTold = true
+    deathLog("crew link: the server is older than Archipelago 0.6.8, no death can go to a single player")
+    if _G.apNotifyAlert then _G.apNotifyAlert(apT("deathlink.crew_link.old_server")) end
+end
+
+function apDeathLinkOldServer()
+    return state.oldServerTold == true
+end
+
+local function sendDeathTo(slot, name, cause)
+    local config = _G.apDeathLink
+    if not config.enabled then
+        return false
+    end
+    if state.applying or inGracePeriod() then
+        state.ignored = state.ignored + 1
+        deathLog("crew link: death for " .. tostring(name) .. " not sent (received DeathLink or grace period)")
+        return false
+    end
+    local last = state.lastSentTo[slot]
+    if last ~= nil and state.ticks - last < SEND_COOLDOWN_SECONDS * TICKS_PER_SECOND then
+        state.ignored = state.ignored + 1
+        deathLog("crew link: one already went to " .. tostring(name) .. " a moment ago")
+        return false
+    end
+    if not (_G.apNetConnected and apNetConnected()) or _G.apNetSendDeathTo == nil then
+        deathLog("(offline) crew link would have sent a death to " .. tostring(name) .. ": " .. tostring(cause))
+        if _G.apNotifyStatus then _G.apNotifyStatus(apT("deathlink.not_sent")) end
+        return false
+    end
+    if _G.apNetTargetedDeathSupported and not apNetTargetedDeathSupported() then
+        tellOldServer()
+        return false
+    end
+    local ok, sent = pcall(apNetSendDeathTo, slot, cause)
+    sent = ok and sent == true
+    deathLog(string.format("crew link: death %s to slot %d (%s): %s", sent and "sent" or "not sent", slot,
+        tostring(name), tostring(cause)))
+    if sent then
+        state.sent = state.sent + 1
+        state.lastSentTo[slot] = state.ticks
+    end
+    if _G.apNotifyStatus then
+        _G.apNotifyStatus(sent and apT("deathlink.sent_to", { who = name }) or apT("deathlink.not_sent"))
+    end
+    return sent
+end
+
+-- Long enough for the run-end check to see a lost crew (16 polls of 15 frames).
+local HOLD_SECONDS = 5
+
 local SENT_CAUSES = {
     destroyed = "hull destroyed",
     crew = "crew wiped out",
@@ -166,20 +236,54 @@ function apDeathLinkOnRunEnd(cause, detail)
         return false
     end
     if waiting ~= nil and triggerCoversCrew() and not triggerCoversRunEnd() then
-        return apDeathLinkCrewDied(waiting.name, waiting.species)
+        return apDeathLinkCrewDied(waiting.name, waiting.species, waiting.slot)
     end
     if not triggerCoversRunEnd() then
         deathLog("run end '" .. tostring(cause) .. "' ignored by trigger setting")
         return false
     end
+    -- crew_link_both: the lost run is the one death, for everyone; the crew deaths it held go nowhere.
+    if #state.pending > 0 then
+        deathLog(string.format("crew link: %d held death(s) dropped, the lost run sends one for all",
+            #state.pending))
+        state.pending = {}
+    end
     return apDeathLinkSend(SENT_CAUSES[cause] or "ship lost")
 end
 
-function apDeathLinkCrewDied(name, species)
+function apDeathLinkCrewDied(name, species, slot)
     if not triggerCoversCrew() then
         return false
     end
-    return apDeathLinkSend((species or "crew") .. " " .. (name or "crew member") .. " died")
+    local cause = (species or "crew") .. " " .. (name or "unnamed") .. " died"
+    if not apDeathLinkCrewLink() then
+        return apDeathLinkSend(cause)
+    end
+    if slot == nil then
+        deathLog("crew link: " .. tostring(name) .. " stood for no player, no DeathLink")
+        return false
+    end
+    if triggerCoversRunEnd() then
+        state.pending[#state.pending + 1] = { slot = slot, name = name, cause = cause,
+                                              at = state.ticks + HOLD_SECONDS * TICKS_PER_SECOND }
+        return true
+    end
+    return sendDeathTo(slot, name, cause)
+end
+
+local function sendHeld()
+    if #state.pending == 0 or state.pending[1].at > state.ticks then
+        return
+    end
+    local held = state.pending
+    state.pending = {}
+    for _, entry in ipairs(held) do
+        if entry.at <= state.ticks then
+            sendDeathTo(entry.slot, entry.name, entry.cause)
+        else
+            state.pending[#state.pending + 1] = entry
+        end
+    end
 end
 
 -- Crew actually stationed on this ship (not a boarder on the enemy's), still alive.
@@ -377,6 +481,12 @@ local function crewKey(member, name)
     return "name:" .. name
 end
 
+local function linkedSlot(member)
+    if not apDeathLinkCrewLink() or _G.apCrewLinkSlot == nil then return nil end
+    local ok, slot = pcall(apCrewLinkSlot, member)
+    return ok and slot or nil
+end
+
 -- Our crew on both ships: the living, and those already marked dead.
 local function livingCrew()
     local living, dead = {}, {}
@@ -393,7 +503,7 @@ local function livingCrew()
                         dead[key] = health
                     else
                         living[key] = { name = name, species = member.species or "crew", health = health,
-                                        onEnemy = member.currentShipId == 1 }
+                                        onEnemy = member.currentShipId == 1, slot = linkedSlot(member) }
                     end
                 end
             end
@@ -454,7 +564,7 @@ local function crewLost(key, last, dead, queued)
         deathLog(tostring(last.name) .. " waits for the Clone Bay")
         state.cloning[key] = last
     else
-        apDeathLinkCrewDied(last.name, last.species)
+        apDeathLinkCrewDied(last.name, last.species, last.slot)
     end
 end
 
@@ -499,7 +609,7 @@ local function sampleCrew()
             state.cloning[key] = nil
         elseif not queued[key] then
             state.cloning[key] = nil
-            apDeathLinkCrewDied(last.name, last.species)
+            apDeathLinkCrewDied(last.name, last.species, last.slot)
         end
     end
 
@@ -512,7 +622,8 @@ local function sampleCrew()
                 local name = tostring(member:GetName())
                 local key = crewKey(member, name)
                 if current[key] == nil then
-                    state.cloning[key] = { name = name, species = member.species or "crew" }
+                    state.cloning[key] = { name = name, species = member.species or "crew",
+                                           slot = linkedSlot(member) }
                 end
             end
         end)
@@ -556,6 +667,13 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
     sampleDivider = (sampleDivider + 1) % 30
     if sampleDivider == 0 and _G.apDeathLink.enabled then
         sampleCrew()
+        if not state.oldServerTold and apDeathLinkCrewLink() and _G.apNetConnected and apNetConnected()
+            and _G.apNetTargetedDeathSupported and not apNetTargetedDeathSupported() then
+            tellOldServer()
+        end
+    end
+    if _G.apDeathLink.enabled then
+        sendHeld()
     end
 end)
 
@@ -575,6 +693,8 @@ script.on_init(function()
     state.crewScreenAt = nil
     state.lastSentAt = nil
     state.lastReceivedAt = nil
+    state.pending = {}
+    state.lastSentTo = {}
 end)
 
 function apDeathLinkStatus()

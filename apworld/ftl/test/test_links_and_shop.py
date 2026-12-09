@@ -4,6 +4,7 @@ import os
 import random
 import subprocess
 import sys
+from unittest import mock
 
 from BaseClasses import ItemClassification
 
@@ -488,3 +489,33 @@ class TestItemClassesForTheJournal(FTLTestBase):
             else:
                 self.assertTrue(item.classification & expected[code], item.name)
         self.assertTrue({"p", "u", "t", "f"} <= seen, seen)
+
+
+class TestCrewLinkOffByDefault(FTLTestBase):
+    options = {"death_link": True}
+
+    def test_no_crew_list_without_crew_link(self) -> None:
+        self.assertNotIn("crew", self.world.fill_slot_data()["links"]["death"])
+
+
+class TestCrewLink(FTLTestBase):
+    options = {"death_link": True, "death_link_trigger": "crew-link-both"}
+
+    def test_the_hyphenated_names_read(self) -> None:
+        self.assertEqual(self.world.options.death_link_trigger.current_key, "crew_link_both")
+
+    def test_players_with_death_link_come_first_and_this_slot_is_left_out(self) -> None:
+        names = {1: "Tester", 2: "Nina", 3: "Berserker", 4: "Mika"}
+        with mock.patch.object(type(self.multiworld), "player_ids", new=property(lambda _: (1, 2, 3, 4))), \
+                mock.patch.object(self.multiworld, "get_player_name", side_effect=names.get), \
+                mock.patch.object(type(self.world), "_has_death_link", lambda _, player: player == 3):
+            crew = self.world._links_for_the_mod()["death"]["crew"]
+        self.assertEqual(crew, [
+            {"slot": 3, "name": "Berserker", "death_link": True},
+            {"slot": 2, "name": "Nina", "death_link": False},
+            {"slot": 4, "name": "Mika", "death_link": False},
+        ])
+
+    def test_a_world_without_the_option_counts_as_off(self) -> None:
+        self.assertFalse(self.world._has_death_link(99))
+        self.assertIs(self.world._has_death_link(self.player), True)
