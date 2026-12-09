@@ -601,14 +601,15 @@ end)
 -- The crew link: crew named after a player send their death to that player only.
 local CREW_LINK = {
     { slot = 3, name = "Berserker", death_link = true },
-    { slot = 2, name = "Nina", death_link = false },
+    { slot = 2, name = "Nina", death_link = true },
+    { slot = 4, name = "Mika", death_link = false },
 }
 
-local function crewLinkRun(trigger, names)
+local function crewLinkRun(trigger, names, crew)
     apCrewNamesConfigure(names or "vanilla", {})
     apDeathLinkConfigure({ enabled = true, trigger = trigger or "crew_link", cloned = false, graceSeconds = 0,
                            crew = CREW_LINK })
-    local sent = { to = {}, all = 0 }
+    local sent = { to = {}, all = 0, notes = {} }
     local restores = {
         stub("apNetConnected", function() return true end),
         stub("apNetTargetedDeathSupported", function() return true end),
@@ -617,14 +618,18 @@ local function crewLinkRun(trigger, names)
             return true
         end),
         stub("apNetSendDeath", function() sent.all = sent.all + 1 return true end),
+        stub("apNotifyStatus", function(text) sent.notes[#sent.notes + 1] = text end),
     }
     sent.restore = function()
         for i = #restores, 1, -1 do restores[i]() end
         apDeathLinkConfigure({ enabled = false, trigger = "both", crew = {} })
     end
     sim.startRun(true)
-    sim.player.vCrewList = sim.vector({ sim.makeCrew("Ash", "human", 0), sim.makeCrew("Kazu", "engi", 0),
-                                        sim.makeCrew("Hara", "mantis", 0) })
+    local members = {}
+    for _, name in ipairs(crew or { "Ash", "Kazu", "Hara", "Lio" }) do
+        members[#members + 1] = sim.makeCrew(name, "human", 0)
+    end
+    sim.player.vCrewList = sim.vector(members)
     sim.tick(60)
     return sent
 end
@@ -646,11 +651,12 @@ local function dies(member)
     sim.tick(60)
 end
 
-test("crew link: the starting crew takes the players' names, Death Link players first, even with vanilla names", function()
+test("crew link: only players with Death Link get a crew member, even with vanilla names", function()
     local sent = crewLinkRun("crew_link", "vanilla")
-    equals(sim.player.vCrewList[0]:GetName(), "Berserker", "the player with Death Link comes first")
-    equals(sim.player.vCrewList[1]:GetName(), "Nina", "then the others")
-    equals(sim.player.vCrewList[2]:GetName(), "Hara", "vanilla names after that")
+    equals(sim.player.vCrewList[0]:GetName(), "Berserker", "the first player")
+    equals(sim.player.vCrewList[1]:GetName(), "Nina", "the second")
+    equals(sim.player.vCrewList[2]:GetName(), "Hara", "Mika has no Death Link: nobody stands for her")
+    equals(sim.player.vCrewList[3]:GetName(), "Lio", "FTL's names for the rest")
     equals(table.concat(apCrewLinkAboard(), ","), "Berserker,Nina", "the dashboard lists them")
     sent.restore()
 end)
@@ -661,46 +667,60 @@ test("crew link: a crew member named after a player sends the death to that play
     equals(#sent.to, 1, "one death")
     equals(sent.to[1].slot, 2, "for Nina's slot")
     equals(sent.all, 0, "nobody else on DeathLink gets it")
-    dies(crewNamed("Hara"))
+    dies(crewNamed("Lio"))
     equals(#sent.to, 1, "a crew member who stands for no one sends nothing")
     equals(sent.all, 0, "not even to everyone")
     sent.restore()
 end)
 
-test("crew link: a renamed crew member stands for no one", function()
+test("crew link: when a player's crew member dies, a free one takes their name at once", function()
+    local sent = crewLinkRun("crew_link")
+    dies(crewNamed("Nina"))
+    local hara = sim.player.vCrewList[1]
+    equals(hara:GetName(), "Nina", "Hara stood for no one: she is Nina now")
+    check(sent.notes[#sent.notes]:find("Hara", 1, true) ~= nil, "and the player is told who took the place")
+    equals(crewNamed("Lio") ~= nil, true, "one replacement only, never two for the same player")
+    sim.tick(600)
+    dies(hara)
+    equals(#sent.to, 2, "the new Nina sends hers to Nina too")
+    equals(sent.to[2].slot, 2, "same slot")
+    equals(crewNamed("Nina"), sim.player.vCrewList[1], "Lio takes over in turn")
+    sent.restore()
+end)
+
+test("crew link: a renamed crew member stands for no one, and a free one takes the player", function()
     local sent = crewLinkRun("crew_link")
     local member = crewNamed("Berserker")
     member._name = "Bob"
-    sim.tick(30)
-    equals(#apCrewLinkAboard(), 1, "only Nina is left in the dashboard")
+    sim.tick(60)
+    equals(member:GetName(), "Bob", "the name the player chose stays")
+    check(crewNamed("Berserker") ~= nil, "Berserker went to a free crew member")
     dies(member)
-    equals(#sent.to, 0, "renamed: no death goes out")
+    equals(#sent.to, 0, "Bob's death goes nowhere")
     sent.restore()
 end)
 
 test("crew link: a crew member FTL named like a player is not linked", function()
     local sent = crewLinkRun("crew_link")
-    local lookalike = sim.player:AddCrewMemberFromString("Hara", "human", false, 0, false, false)
-    sim.tick(30)
-    equals(lookalike:GetName(), "Hara", "every player's name is aboard: FTL's own stays")
+    local lookalike = crewNamed("Lio")
     lookalike._name = "Nina"
     dies(crewNamed("Nina"))
-    equals(#sent.to, 1, "the real Nina")
     sent.to = {}
     dies(lookalike)
     equals(#sent.to, 0, "the lookalike was never given the name by the mod")
     sent.restore()
 end)
 
-test("crew link: a dead player's name goes to the next recruit, who stands for them", function()
-    local sent = crewLinkRun("crew_link")
+test("crew link: with nobody free, a dead player's name waits for the next recruit", function()
+    local sent = crewLinkRun("crew_link", "vanilla", { "Ash", "Kazu" })
     local nina = crewNamed("Nina")
     dies(nina)
+    equals(crewNamed("Nina"), nil, "nobody free: no Nina for now")
     sim.cloneQueue = { nina }
     local recruit = sim.player:AddCrewMemberFromString("Lio", "rock", false, 0, false, false)
     sim.tick(30)
     sim.cloneQueue = nil
-    equals(recruit:GetName(), "Nina", "Nina is free again: the game keeps her body in its clone list, no Clone Bay")
+    equals(recruit:GetName(), "Nina", "the recruit: the game keeps her body in its clone list, no Clone Bay")
     sim.tick(600)
     dies(recruit)
     equals(#sent.to, 2, "the new Nina is linked too")
