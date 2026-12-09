@@ -165,9 +165,11 @@ local function alreadyGone(key)
 end
 
 local assignment = {}
--- shop_hints: the packages already hinted, and whether the player is at an Archipelago beacon now.
+-- shop_hints: the packages already hinted, whether the player is at an Archipelago beacon now, and whether the
+-- shelf of that beacon was already hinted (a bought box stays empty until the next shop: its replacement waits).
 local hintedGifts = {}
 local atApShop = false
+local shelfHinted = false
 
 local dealsSigned = {}
 
@@ -434,7 +436,8 @@ function apApplyShopGifts()
     if applied > 0 then
         giftLog(applied .. " gift(s) displayed in the Archipelago shop")
     end
-    if atApShop then
+    -- Only the shelf found on arrival is hinted. When the scout came in after the arrival, this is that shelf.
+    if atApShop and not shelfHinted then
         apShopGiftsHintSeen()
     end
     return applied
@@ -456,6 +459,9 @@ function apShopGiftsHintSeen()
     for rank, blueprintName in ipairs(GIFT_BLUEPRINTS) do
         local gift = assignment[blueprintName]
         local key = gift and gift.location
+        if rank <= visibleGifts() and key ~= nil then
+            shelfHinted = true
+        end
         if rank <= visibleGifts() and key ~= nil and not hintedGifts[key] and not alreadyGone(key) then
             local name = _G.apLocationNameFor and apLocationNameFor(key)
             if name ~= nil and apNetHintLocation(name) then
@@ -472,6 +478,7 @@ end
 
 function apShopGiftsAtApShop(here)
     atApShop = here == true
+    shelfHinted = false
     if atApShop then
         apShopGiftsHintSeen()
     end
@@ -787,6 +794,7 @@ script.on_internal_event(Defines.InternalEvents.JUMP_ARRIVE, function(shipManage
     end
     dealsSigned = {}
     atApShop = false
+    shelfHinted = false
     apApplyShopGifts()
 end)
 
