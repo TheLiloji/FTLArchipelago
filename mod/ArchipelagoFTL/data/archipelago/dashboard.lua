@@ -823,8 +823,15 @@ local function drawShipCard(row, cx, cy, cardW, cardH)
     if passes ~= nil and not (row.species and roomy) then
         text(9, cx + 16, cy + 30, textW, any and "text" or "dim", apT("dash.ships.passes"))
     elseif row.victoryCounts then
-        -- A ship to pick for the goal: one of its layouts has not won yet.
-        text(9, cx + 16, cy + 30, textW, "good", apT("dash.ships.victory_counts"))
+        -- A ship to pick for the goal: one of its layouts has not won yet. Under Multiverse, after the race.
+        local vx = cx + 16
+        if row.species and roomy then
+            vx = vx + math.min(width(9, row.species), textW) + 14
+        end
+        if vx < cx + 16 + textW - 24 then
+            text(9, vx, cy + (row.species and roomy and 28 or 30), cx + 16 + textW - vx, "good",
+                apT("dash.ships.victory_counts"))
+        end
     end
     local mx = cx + cardW - 12 - minisW
     local my = cy + math.floor((cardH - miniH - 18) / 2)

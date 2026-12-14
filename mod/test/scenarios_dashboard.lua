@@ -704,6 +704,32 @@ test("dashboard: a Multiverse ship shows the race of most of its crew, a base ga
     sim.shipCrews, sim.crewTitles = nil, nil
 end)
 
+test("dashboard: under Multiverse, A victory counts goes after the race, not over it", function()
+    sim.startRun(true)
+    applySeed({
+        goal = { kind = "victories", count = 2 },
+        multiverse = true,
+        layouts = { "PLAYER_SHIP_ZOLTAN" },
+    })
+    _G.apInventory.ships = { "PLAYER_SHIP_ZOLTAN" }
+    sim.shipNames.PLAYER_SHIP_ZOLTAN, sim.shipClasses.PLAYER_SHIP_ZOLTAN = "Paragon", "Ministry Cruiser"
+    sim.shipCrews = { PLAYER_SHIP_ZOLTAN = { "zoltan", "zoltan" } }
+    sim.crewTitles = { zoltan = "Zoltan" }
+    openDashboard("ships")
+    local race, victory
+    for _, draw in ipairs(sim.draws) do
+        if draw.text == "Zoltan" then race = draw end
+        if draw.text == apT("dash.ships.victory_counts") then victory = draw end
+    end
+    closeDashboard()
+    sim.shipCrews, sim.crewTitles = nil, nil
+    check(race ~= nil and victory ~= nil, "both the race and the victory line are drawn")
+    if race and victory then
+        check(victory.y ~= race.y or victory.x >= race.x + Graphics.freetype.easy_measureWidth(9, race.text),
+            "the victory line does not cover the race")
+    end
+end)
+
 test("dashboard: a seed with many ships scrolls the ships page instead of drawing names over each other", function()
     sim.startRun(true)
     dashboardSeed()
