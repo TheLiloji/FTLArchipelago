@@ -315,6 +315,12 @@ Archipelago. 0 : les événements ne vendent que les colis de la boutique.
 Améliorer le réacteur envoie des checks à 10, 15, 20 et 25 de puissance, dans n'importe quelle run. La logique
 les attend vers les secteurs 2, 4, 6 et 7.
 
+#### Beacon Checks
+
+`beacon_checks` · 0 à 10 · défaut `0`\
+Explorer des balises envoie des checks : Explore 25 Beacons, 50, 75... jusqu'à ce nombre. Les balises comptent
+sur toutes les runs de la seed, avec n'importe quel vaisseau, donc une run perdue compte aussi.
+
 #### Combat Checks per Ship
 
 `combat_checks` · 0 à 10 · défaut `0`\
@@ -621,9 +627,12 @@ Ces options ne sont pas dans le créateur d'options, seulement dans le YAML. Pre
 
 #### Goal
 
-`goal` · `victory_count`, `victory_selection` · défaut `victory_count`\
+`goal` · `victory_count`, `victory_selection`, `ship_victory_count` · défaut `victory_count`\
 `victory_count` : gagner avec Victories Required layouts différents. `victory_selection` : gagner avec chaque
 layout listé dans **Victory Layouts**, et seulement ceux-là.
+`ship_victory_count` : gagner avec Victories Required croiseurs différents (Kestrel A et B comptent pour un). Les
+checks de secteur et du Flagship sont partagés par tous les layouts d'un croiseur. Jeu de base seulement : sous
+Multiverse, il devient `victory_count`.
 
 #### Victory Layouts
 

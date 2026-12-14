@@ -310,6 +310,12 @@ only sell the shop's packages.
 Upgrading the reactor sends checks at power 10, 15, 20 and 25, in any run. The logic expects them around sectors
 2, 4, 6 and 7.
 
+#### Beacon Checks
+
+`beacon_checks` · 0 to 10 · default `0`\
+Exploring beacons sends checks: Explore 25 Beacons, 50, 75... up to this many. Beacons count across every run of
+the seed, with any ship, so a lost run still counts.
+
 #### Combat Checks per Ship
 
 `combat_checks` · 0 to 10 · default `0`\
@@ -602,9 +608,11 @@ These options are not in the Options Creator, only in the YAML. Almost nobody ne
 
 #### Goal
 
-`goal` · `victory_count`, `victory_selection` · default `victory_count`\
+`goal` · `victory_count`, `victory_selection`, `ship_victory_count` · default `victory_count`\
 `victory_count`: win with Victories Required different layouts. `victory_selection`: win with each layout
 listed in **Victory Layouts**, and only those.
+`ship_victory_count`: win with Victories Required different cruisers (Kestrel A and B count as one). Sector and
+Flagship checks are shared by all layouts of a cruiser. Base game only: under Multiverse it becomes `victory_count`.
 
 #### Victory Layouts
 
