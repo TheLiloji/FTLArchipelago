@@ -805,7 +805,8 @@ local function drawShipCard(row, cx, cy, cardW, cardH)
         if layout.waiting then
             typeLabel = apT("dash.ships.needs_a", { letter = layout.letter })
         end
-        textCenter(9, mx + miniW / 2, my + miniH + 7, miniW, layout.unlocked and "text" or "dim", typeLabel)
+        textCenter(9, mx + miniW / 2, my + miniH + 7, miniW,
+            layout.waiting and "warn" or (layout.unlocked and "text" or "dim"), typeLabel)
         mx = mx + miniW + miniGap
     end
 end
