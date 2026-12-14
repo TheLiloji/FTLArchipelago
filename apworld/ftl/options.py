@@ -919,6 +919,7 @@ class ShopBySector(DefaultOnToggle):
     beacon of that sector. The logic expects you to reach that sector first. On by default.
 
     Off: every Archipelago beacon sells from the whole shop, so the whole shop is in logic from the start.
+    This adds no package: how many there are is shop_checks. It only spreads the same shop over the sectors.
     """
 
     display_name = "Archipelago Shop by Sector"
