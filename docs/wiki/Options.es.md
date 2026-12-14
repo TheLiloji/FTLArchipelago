@@ -164,6 +164,11 @@ El multiworld debilita la nave insignia. Cada nivel añade algo, y vale para cad
 -10 %, 2 añade escudos -1, 3 pasa a casco -20 %, 4 añade armas -1, 5 pasa a casco -30 %. Un mensaje te da el nivel
 cuando llega la nave insignia. Bien para un grupo que quiere terminar antes.
 
+#### Flagship Sabotage Items
+
+`flagship_sabotage_items` · 0 a 5 · por defecto `0`\
+Pone este número de objetos Flagship Sabotage en el multiworld (0 a 5). Cada uno recibido añade un paso a Flagship Sabotage, hasta sus 5 pasos.
+
 #### Archives
 
 `archives` · 0 a 50 · por defecto `12`\

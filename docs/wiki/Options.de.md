@@ -163,6 +163,11 @@ Die Multiworld schwächt das Flaggschiff. Jede Stufe fügt etwas hinzu, und das 
 1 ist Hülle -10 %, 2 dazu Schilde -1, 3 macht Hülle -20 %, 4 dazu Waffen -1, 5 macht Hülle -30 %. Eine Meldung
 nennt die Stufe, wenn das Flaggschiff ankommt. Gut für eine Gruppe, die schneller fertig werden will.
 
+#### Flagship Sabotage Items
+
+`flagship_sabotage_items` · 0 bis 5 · Standard `0`\
+Legt so viele Flagship Sabotage Items in die Multiworld (0 bis 5). Jedes erhaltene fügt Flagship Sabotage eine Stufe hinzu, bis zu seinen 5 Stufen.
+
 #### Archives
 
 `archives` · 0 bis 50 · Standard `12`\

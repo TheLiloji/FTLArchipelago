@@ -163,6 +163,11 @@ The multiworld weakens the Flagship. Each level adds something, and it applies t
 1 is hull -10 %, 2 adds shields -1, 3 makes it hull -20 %, 4 adds weapons -1, 5 makes it hull -30 %. A message
 tells you the level when the Flagship arrives. Good for a group that wants to finish faster.
 
+#### Flagship Sabotage Items
+
+`flagship_sabotage_items` · 0 to 5 · default `0`\
+Puts this many Flagship Sabotage items in the multiworld (0 to 5). Each one received adds a step to Flagship Sabotage, up to its 5 steps.
+
 #### Archives
 
 `archives` · 0 to 50 · default `12`\

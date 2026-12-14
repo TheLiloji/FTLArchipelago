@@ -435,6 +435,18 @@ class FlagshipSabotage(Range):
     default = 0
 
 
+class FlagshipSabotageItems(Range):
+    """Puts this many "Flagship Sabotage" items in the multiworld. Each one received weakens the Flagship one step
+    more, on top of Flagship Sabotage, up to its 5 steps: hull -10 %, shields -1, hull -10 %, weapons -1, hull -10 %.
+    0 adds none.
+    """
+
+    display_name = "Flagship Sabotage Items"
+    range_start = 0
+    range_end = 5
+    default = 0
+
+
 class CombatChecksMode(Choice):
     """How Combat Checks per Ship count the fights won.
     per_run: the first fights won in a run send "Fight 1 won", "Fight 2 won"... up to Combat Checks per Ship.
@@ -1190,6 +1202,7 @@ class FTLOptions(PerGameCommonOptions):
     victories_required: VictoriesRequired
     victory_difficulty: VictoryDifficulty
     flagship_sabotage: FlagshipSabotage
+    flagship_sabotage_items: FlagshipSabotageItems
     sector_skip: SectorSkip
     shop_deal_scrap: ShopDealScrap
     kestrel_key: KestrelKey
@@ -1262,8 +1275,8 @@ class FTLOptions(PerGameCommonOptions):
 
 
 ftl_option_groups = [
-    OptionGroup("Goal", [VictoriesRequired, VictoryDifficulty, FlagshipSabotage, Archives, ArchivesRequired,
-                         VictoryCollectsLayout]),
+    OptionGroup("Goal", [VictoriesRequired, VictoryDifficulty, FlagshipSabotage, FlagshipSabotageItems, Archives,
+                         ArchivesRequired, VictoryCollectsLayout]),
     OptionGroup(
         "Ships",
         [StartShip, ShipLayouts, LayoutCount, ExcludedLayouts, LayoutUnlocks, EarlyShipKeys, KestrelKey],
@@ -1452,6 +1465,8 @@ def item_copies(options: FTLOptions, item: data.Item) -> int:
             return menu_copies.value
         if item.group == data.GROUP_CREW_MEMBERS and item.tiers:
             return item.tiers - 2 + menu_copies.value
+    if item.group == data.GROUP_SABOTAGE:
+        return getattr(options, "flagship_sabotage_items").value
     if item.group == data.GROUP_SHIP_KEYS and item.count and progressive_ship_keys(options):
         return max(1, len(progressive_layouts(options, item.ship)))
     return item.count

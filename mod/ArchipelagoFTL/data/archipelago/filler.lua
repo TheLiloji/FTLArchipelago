@@ -548,6 +548,29 @@ local function deliverOne(descriptor)
         return true
     end
 
+    -- flagship_sabotage_items: one more step of sabotage on the Flagship, for this run and the next ones.
+    if descriptor.kind == "sabotage" then
+        local inventory = _G.apInventory
+        if inventory == nil then
+            return false
+        end
+        -- The same item sent again (a reconnection) is the same step, not a second one.
+        inventory.sabotageIndices = inventory.sabotageIndices or {}
+        if descriptor.index ~= nil and inventory.sabotageIndices[descriptor.index] then
+            return true
+        end
+        if descriptor.index ~= nil then
+            inventory.sabotageIndices[descriptor.index] = true
+        end
+        inventory.sabotage = (inventory.sabotage or 0) + 1
+        fillerLog("flagship sabotage x" .. inventory.sabotage)
+        if _G.apNotifyItem and not descriptor.isReplay then
+            _G.apNotifyItem(descriptor.display or apT("gift.something"), descriptor.sender,
+                descriptor.sender == nil and not _G.apSoloEnabled)
+        end
+        return true
+    end
+
     -- hidden_flagship: the coordinates open the exit of sector 7 for every ship.
     if descriptor.kind == "flagship" then
         local inventory = _G.apInventory
@@ -975,6 +998,7 @@ _G.apSupportedKinds = {
     -- Nor this: sector and Flagship checks shared by a cruiser's layouts (checks.lua).
     ship_progression = true,
     flagship = true,
+    sabotage = true,
 }
 
 _G.apSupportedResources = {}

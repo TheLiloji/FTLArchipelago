@@ -40,6 +40,8 @@ KIND_BUNDLE = "bundle"
 KIND_PASS = "pass"
 # hidden_flagship: without it, no ship can leave sector 7 for the Flagship.
 KIND_FLAGSHIP = "flagship"
+# flagship_sabotage_items: each copy weakens the Flagship one step more (on top of flagship_sabotage).
+KIND_SABOTAGE = "sabotage"
 # A Type B or C that needs no ship key (layout_unlocks: independent). A mod that does not know it refuses the seed.
 KIND_LAYOUT = "layout"
 # A ship key that comes once per layout (layout_unlocks: progressive): "bps" lists what each copy gives, in order.
@@ -56,6 +58,7 @@ KINDS_IMPLEMENTED = (
     KIND_BEACON_CHECKS,
     KIND_SHIP_PROGRESSION,
     KIND_FLAGSHIP,
+    KIND_SABOTAGE,
 )
 
 REACTOR_TARGET = "reactor"
@@ -607,6 +610,8 @@ GROUP_BUNDLES = "Bundles"
 GROUP_SECTOR_PASSES = "Sector Passes"
 GROUP_FLAGSHIP = "Flagship"
 FLAGSHIP_ITEM_NAME = "Flagship Coordinates"
+GROUP_SABOTAGE = "Flagship Sabotage"
+SABOTAGE_ITEM_NAME = "Flagship Sabotage"
 
 SHOP_FAMILIES: tuple[str, ...] = ("weapon", "drone", "augment")
 SHOP_FAMILY_GROUPS: dict[str, str] = {
@@ -1027,6 +1032,15 @@ def _build_items() -> tuple[Item, ...]:
         classification="progression",
         kind=KIND_FLAGSHIP,
         count=1,
+    ))
+    # flagship_sabotage_items: up to 5 copies, how many is the option's.
+    items.append(Item(
+        name=SABOTAGE_ITEM_NAME,
+        code=ITEM_ID_BASE + ITEM_OFFSET_FLAGSHIP + 1,
+        group=GROUP_SABOTAGE,
+        classification="useful",
+        kind=KIND_SABOTAGE,
+        count=5,
     ))
 
     return tuple(items)

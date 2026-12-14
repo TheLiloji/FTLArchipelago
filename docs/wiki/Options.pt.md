@@ -163,6 +163,11 @@ O multiworld enfraquece a nave-almirante. Cada nível junta algo, e vale para ca
 -10 %, 2 junta escudos -1, 3 passa a casco -20 %, 4 junta armas -1, 5 passa a casco -30 %. Uma mensagem diz-te o
 nível quando a nave-almirante chega. Bom para um grupo que quer acabar mais depressa.
 
+#### Flagship Sabotage Items
+
+`flagship_sabotage_items` · 0 a 5 · por omissão `0`\
+Coloca este número de itens Flagship Sabotage no multiworld (0 a 5). Cada um recebido acrescenta um passo a Flagship Sabotage, até aos seus 5 passos.
+
 #### Archives
 
 `archives` · 0 a 50 · por omissão `12`\

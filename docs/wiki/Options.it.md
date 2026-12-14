@@ -163,6 +163,11 @@ Il multiworld indebolisce l'ammiraglia. Ogni livello aggiunge qualcosa, e vale p
 scafo -10 %, 2 aggiunge scudi -1, 3 porta a scafo -20 %, 4 aggiunge armi -1, 5 porta a scafo -30 %. Un messaggio
 ti dice il livello quando arriva l'ammiraglia. Buono per un gruppo che vuole finire prima.
 
+#### Flagship Sabotage Items
+
+`flagship_sabotage_items` · da 0 a 5 · predefinito `0`\
+Mette questo numero di oggetti Flagship Sabotage nel multiworld (da 0 a 5). Ognuno ricevuto aggiunge un passo a Flagship Sabotage, fino ai suoi 5 passi.
+
 #### Archives
 
 `archives` · da 0 a 50 · predefinito `12`\

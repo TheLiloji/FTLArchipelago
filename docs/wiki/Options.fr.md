@@ -163,6 +163,11 @@ Le multiworld affaiblit le vaisseau amiral. Chaque niveau ajoute quelque chose, 
 1 c'est coque -10 %, 2 ajoute boucliers -1, 3 passe à coque -20 %, 4 ajoute armes -1, 5 passe à coque -30 %. Un
 message te donne le niveau quand le vaisseau amiral arrive. Bien pour un groupe qui veut finir plus vite.
 
+#### Flagship Sabotage Items
+
+`flagship_sabotage_items` · 0 à 5 · défaut `0`\
+Met ce nombre d'objets Flagship Sabotage dans le multiworld (0 à 5). Chacun reçu ajoute une étape à Flagship Sabotage, jusqu'à ses 5 étapes.
+
 #### Archives
 
 `archives` · 0 à 50 · défaut `12`\

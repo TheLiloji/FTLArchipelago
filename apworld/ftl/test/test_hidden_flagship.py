@@ -58,3 +58,20 @@ class TestHiddenFlagshipWithHint(FTLTestBase):
     def test_the_coordinates_are_hinted_from_the_start(self) -> None:
         self.assertEqual(pool_count(self), 1)
         self.assertIn(data.FLAGSHIP_ITEM_NAME, self.world.options.start_hints.value)
+
+
+class TestFlagshipSabotageItems(FTLTestBase):
+    options = {"flagship_sabotage_items": 3}
+
+    def test_as_many_items_as_the_option_and_the_mod_is_told(self) -> None:
+        count = sum(1 for item in self.multiworld.itempool
+                    if item.player == self.player and item.name == data.SABOTAGE_ITEM_NAME)
+        self.assertEqual(count, 3)
+        self.assertEqual(self.world.fill_slot_data()["options"]["flagship_sabotage_items"], 3)
+
+
+class TestFlagshipSabotageItemsOff(FTLTestBase):
+    options = {}
+
+    def test_none_by_default(self) -> None:
+        self.assertFalse(any(item.name == data.SABOTAGE_ITEM_NAME for item in self.multiworld.itempool))
