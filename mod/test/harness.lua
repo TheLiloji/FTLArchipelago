@@ -1037,8 +1037,8 @@ _G.Graphics = {
                                             part = { u1, u2, v1, v2 }, alpha = alpha, color = color }
             return true
         end,
-        GL_DrawRect = function(x, y, w, h)
-            sim.rects[#sim.rects + 1] = { x = x, y = y, w = w, h = h }
+        GL_DrawRect = function(x, y, w, h, color)
+            sim.rects[#sim.rects + 1] = { x = x, y = y, w = w, h = h, color = color }
             return true
         end,
         GL_DrawRectOutline = function(x, y, w, h, color, thickness)

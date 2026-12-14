@@ -159,13 +159,13 @@ test("dashboard: the ships page shows the unlocked layouts and the checks left p
     check(sim.drawnText(apT("dash.ships.type", { letter = "C" })), "layouts are named by type")
     local good, green = apDashboardToneForTesting("good"), 0
     good = { r = good[1], g = good[2] }
-    for _, line in ipairs(sim.outlines) do
+    for _, line in ipairs(sim.rects) do
         local tint = line.color
-        if line.thickness == 2 and tint and tint.r == good.r and tint.g == good.g and line.w > 100 then
+        if line.h == 1 and tint and tint.r == good.r and tint.g == good.g and line.w > 100 then
             green = green + 1
         end
     end
-    check(green > 0, "a ship with checks to play has its whole rim in green, not a stripe on its left")
+    check(green >= 4, "a ship with checks to play has its whole rim in green, two pixels thick, not a stripe on its left")
     closeDashboard()
 end)
 
@@ -1271,7 +1271,15 @@ test("dashboard look: the game's own pictures and buttons, the way its Options w
     openDashboard("overview")
     local seen = gamePictures()
     check((seen["optionsUI_new.png"] or 0) > 0, "the window and its tab are cut from the Options window")
-    check((seen["optionsUI_new.png"] or 0) > 40, "its panels are the Options window's brown ones")
+    check((seen["optionsUI_new.png"] or 0) < 40, "its panels are not cut from the Options window, no texture under the text")
+    local rim, corners = apDashboardToneForTesting("panel_edge"), 0
+    for _, dot in ipairs(sim.rects) do
+        local tint = dot.color
+        if dot.w == 1 and dot.h == 1 and tint and tint.r == rim[1] and tint.g == rim[2] and tint.b == rim[3] then
+            corners = corners + 1
+        end
+    end
+    check(corners >= 8 * 5, "they are plain cards whose thin dull rim cuts each corner")
     check((seen["optionsUI/escape_main.png"] or 0) >= 7, "each page button sits in a slot of the pause menu, the page in a dark well")
     check((seen["optionsUI/defaults_base.png"] or 0) == 1, "and CLOSE hangs in the game's tab under the window")
     for name in pairs(seen) do

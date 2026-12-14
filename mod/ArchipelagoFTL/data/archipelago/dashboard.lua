@@ -63,16 +63,17 @@ local inside, mouse, hovered = ui.inside, ui.mouse, ui.hovered
 local THEME_COLORS = {
     vanilla = {
         border = { 0.47, 0.78, 0.75, 1.0 }, accent = { 0.18, 0.35, 0.36, 1.0 }, title = { 0.93, 0.95, 0.93, 1.0 },
-        hover = { 0.31, 0.27, 0.27, 1.0 }, faint = { 0.16, 0.14, 0.14, 1.0 }, card = { 0.10, 0.09, 0.09, 1.0 },
-        panel_edge = { 0.92, 0.96, 0.90, 1.0 }, label = { 0.92, 0.96, 0.90, 1.0 }, header = { 1.0, 1.0, 1.0, 1.0 },
+        hover = { 0.29, 0.24, 0.25, 1.0 }, faint = { 0.12, 0.10, 0.10, 1.0 }, card = { 0.22, 0.18, 0.19, 1.0 },
+        panel_edge = { 0.33, 0.50, 0.48, 1.0 }, label = { 0.92, 0.96, 0.90, 1.0 }, header = { 1.0, 1.0, 1.0, 1.0 },
         ink = { 0.11, 0.11, 0.11, 1.0 }, select = { 1.0, 0.86, 0.30, 1.0 },
         dim = { 0.80, 0.77, 0.75, 1.0 }, useful = { 0.66, 0.80, 1.0, 1.0 }, good = { 0.60, 0.92, 0.60, 1.0 },
     },
     multiverse = {
         border = { 0.35, 0.67, 1.0, 1.0 }, accent = { 0.20, 0.43, 0.78, 1.0 }, title = { 0.78, 0.87, 1.0, 1.0 },
-        hover = { 0.12, 0.20, 0.38, 1.0 }, faint = { 0.06, 0.12, 0.20, 1.0 }, card = { 0.09, 0.17, 0.24, 1.0 },
-        window = { 0.05, 0.09, 0.17, 0.97 }, panel_edge = { 1.0, 1.0, 1.0, 1.0 }, label = { 0.87, 0.90, 1.0, 1.0 },
+        hover = { 0.13, 0.21, 0.34, 1.0 }, faint = { 0.05, 0.08, 0.14, 1.0 }, card = { 0.09, 0.15, 0.25, 1.0 },
+        window = { 0.05, 0.09, 0.17, 0.97 }, panel_edge = { 0.27, 0.45, 0.72, 1.0 }, label = { 0.87, 0.90, 1.0, 1.0 },
         header = { 1.0, 1.0, 1.0, 1.0 }, ink = { 0.05, 0.09, 0.17, 1.0 }, select = { 0.35, 0.67, 1.0, 1.0 },
+        dim = { 0.72, 0.80, 0.94, 1.0 }, good = { 0.60, 0.92, 0.60, 1.0 },
     },
 }
 
@@ -95,23 +96,41 @@ local function gamePicture(name)
     return nil
 end
 
--- Panels are the brown panels of the Options window (its right one, cut 4 pixels in so the corners stay
--- square), laid in the dark well of the page. Its middle repeats a pattern every 7 pixels under Multiverse and
--- about every 19 by 14 in the base game: a tile of 133 by 98 suits both, taken from the bottom panel, the one
--- with the fewest marks left in the base game's picture. edge, when given, outlines the panel (a ship still to
--- play, a system complete, the selected category); tone fills it.
-local PANEL_SRC, PANEL_CAPS = { x = 422, y = 73, w = 386, h = 214 }, { 10, 10, 10, 10 }
-local PANEL_OPTS = { centre = { x = 300, y = 330, w = 133, h = 98 }, run = { x = 520, y = 120, w = 133, h = 98 } }
+-- Panels are plain dark cards with cut corners and a thin dull rim, like the panels of FTL's store, laid in the
+-- dark well of the page: no texture under the text and no bright rim, so ten of them on a page stay quiet.
+-- edge, when given, draws a 2 pixel rim in its colour (a ship still to play, a system complete, the selected
+-- category); tone fills it.
+local CUT = 3
+
+local function cutFill(x, y, w, h, tone, alpha)
+    rect(x, y + CUT, w, h - 2 * CUT, tone, alpha)
+    for i = 0, CUT - 1 do
+        local inset = CUT - i
+        rect(x + inset, y + i, w - 2 * inset, 1, tone, alpha)
+        rect(x + inset, y + h - 1 - i, w - 2 * inset, 1, tone, alpha)
+    end
+end
+
+local function cutRim(x, y, w, h, tone)
+    rect(x + CUT, y, w - 2 * CUT, 1, tone)
+    rect(x + CUT, y + h - 1, w - 2 * CUT, 1, tone)
+    rect(x, y + CUT, 1, h - 2 * CUT, tone)
+    rect(x + w - 1, y + CUT, 1, h - 2 * CUT, tone)
+    for i = 1, CUT - 1 do
+        rect(x + CUT - i, y + i, 1, 1, tone)
+        rect(x + w - 1 - CUT + i, y + i, 1, 1, tone)
+        rect(x + CUT - i, y + h - 1 - i, 1, 1, tone)
+        rect(x + w - 1 - CUT + i, y + h - 1 - i, 1, 1, tone)
+    end
+end
 
 local function card(x, y, w, h, tone, edge)
-    local texture = gamePicture("options")
-    if texture then
-        ui.slice(texture, PANEL_SRC, PANEL_CAPS, x, y, w, h, PANEL_OPTS)
-        if tone and tone ~= "card" then rect(x + 4, y + 4, w - 8, h - 8, tone, 0.6) end
-        if edge then outline(x, y, w, h, edge, 2) end
+    cutFill(x, y, w, h, tone or "card")
+    if edge then
+        cutRim(x, y, w, h, edge)
+        cutRim(x + 1, y + 1, w - 2, h - 2, edge)
     else
-        rect(x, y, w, h, tone or "card")
-        outline(x, y, w, h, edge or "panel_edge", edge and 2 or 1)
+        cutRim(x, y, w, h, "panel_edge")
     end
 end
 
