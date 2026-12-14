@@ -5,6 +5,10 @@ The dashboard (TAB) has two looks after Trapper444's mock-up, made like FTL's ow
 Multiverse build opens on `multiverse`, the base build on `vanilla`; the switch in the dashboard footer
 changes it and the choice is kept in the FTL profile.
 
+The `vanilla` pieces are Trapper's own drawings (`mod/art/trapper/`), put in place by
+`mod/tools/import_trapper_dash.py`: his full screen frame is cut down to the window below and the word on his
+CLOSE button is wiped (the mod writes it in the player's language). Run it again after `gen_dash_theme.py`.
+
 Each look is a folder of PNG files in `ArchipelagoFTL/img/archipelago/dash/<theme>/`.
 `mod/tools/gen_dash_theme.py` draws them, but any file can be replaced by hand as long as it keeps its size.
 A missing file is not an error: that piece is then drawn flat.
