@@ -54,8 +54,10 @@ local UPPER = {
     ["ê"] = "Ê", ["ë"] = "Ë", ["í"] = "Í", ["î"] = "Î", ["ï"] = "Ï", ["ñ"] = "Ñ", ["ó"] = "Ó", ["ô"] = "Ô",
     ["ö"] = "Ö", ["õ"] = "Õ", ["ú"] = "Ú", ["ù"] = "Ù", ["û"] = "Û", ["ü"] = "Ü",
 }
+-- Only a-z through string.upper: under a Windows code page locale it also changes the bytes of UTF-8 letters
+-- (0x9C, the second byte of Ü, is œ in cp1252 and became Œ).
 function ui.upper(value)
-    return (tostring(value):upper():gsub("[\195][\128-\191]", UPPER))
+    return (tostring(value):gsub("[a-z]", string.upper):gsub("[\195][\128-\191]", UPPER))
 end
 
 -- The big title fonts do not shrink on their own: pick the largest one the text fits in.
