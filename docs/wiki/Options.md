@@ -571,10 +571,11 @@ this off for a group that wants everyone tied together until the end.
 
 #### Death Link Effect
 
-`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied` · default `major_incident`\
+`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied`, `ship_kill` · default `major_incident`\
 What a death from another player does to you. `major_incident`: a breach and a fire in a system room, the
 hardest. `crew_member`: one crew member dies. `hull_damage`: hull damage. `fire`: a fire. `boarding`: an enemy
 Mantis comes aboard. `varied`: one of the four milder ones at random.
+`ship_kill`: your ship is destroyed and the run is lost, like classic Death Link. Never chosen unless you ask.
 
 #### Energy Link
 

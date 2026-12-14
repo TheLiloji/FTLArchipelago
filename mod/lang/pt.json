@@ -511,6 +511,7 @@
     "dash.journal.live": "Esta sessão",
     "dash.journal.away": "Desde a tua última sessão",
     "dash.journal.earlier": "Antes",
-    "dash.ships.victory_counts": "Uma vitória conta"
+    "dash.ships.victory_counts": "Uma vitória conta",
+    "deathlink.effect.ship_kill": "a tua nave foi destruída"
   }
 }

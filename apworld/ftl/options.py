@@ -1070,8 +1070,8 @@ class DeathLinkToggle(DefaultOnToggle):
 
 
 class DeathLinkEffect(Choice):
-    """With Death Link on: what a death from another player does to you. None of them can
-    destroy your ship or kill your last crew member.
+    """With Death Link on: what a death from another player does to you. Only ship_kill can
+    destroy your ship; none of them kills your last crew member.
 
     major_incident: a breach and a fire in a system room. The hardest one.
     crew_member: one crew member dies.
@@ -1079,6 +1079,7 @@ class DeathLinkEffect(Choice):
     fire: a fire starts somewhere.
     boarding: one enemy Mantis comes aboard.
     varied: one of the four milder ones, at random each time.
+    ship_kill: your ship is destroyed and the run is lost, like classic Death Link. Only if you ask for it.
     """
 
     display_name = "Death Link Effect"
@@ -1088,6 +1089,7 @@ class DeathLinkEffect(Choice):
     option_varied = 3
     option_major_incident = 4
     option_boarding = 5
+    option_ship_kill = 6
     default = option_major_incident
 
 

@@ -511,6 +511,7 @@
     "dash.journal.live": "Diese Sitzung",
     "dash.journal.away": "Seit der letzten Sitzung",
     "dash.journal.earlier": "Früher",
-    "dash.ships.victory_counts": "Ein Sieg zählt"
+    "dash.ships.victory_counts": "Ein Sieg zählt",
+    "deathlink.effect.ship_kill": "dein Schiff wurde zerstört"
   }
 }

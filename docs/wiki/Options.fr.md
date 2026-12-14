@@ -589,10 +589,11 @@ bord TAB. Désactive cette option pour un groupe qui veut rester lié jusqu'au b
 
 #### Death Link Effect
 
-`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied` · défaut `major_incident`\
+`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied`, `ship_kill` · défaut `major_incident`\
 Ce que te fait la mort d'un autre joueur. `major_incident` : une brèche et un incendie dans une salle de système,
 le plus dur. `crew_member` : un membre d'équipage meurt. `hull_damage` : des dégâts à la coque. `fire` : un
 incendie. `boarding` : un Mantis ennemi monte à bord. `varied` : un des quatre plus doux, au hasard.
+`ship_kill` : ton vaisseau est détruit et la run est perdue, comme le Death Link classique. Jamais choisi sans que tu le demandes.
 
 #### Energy Link
 

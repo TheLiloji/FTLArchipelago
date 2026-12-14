@@ -585,10 +585,11 @@ TAB-Dashboards. Schalte das aus für eine Gruppe, die bis zum Ende verbunden ble
 
 #### Death Link Effect
 
-`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied` · Standard `major_incident`\
+`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied`, `ship_kill` · Standard `major_incident`\
 Was der Tod eines anderen Spielers bei dir anrichtet. `major_incident`: ein Hüllenbruch und ein Feuer in einem
 Systemraum, das Härteste. `crew_member`: ein Crewmitglied stirbt. `hull_damage`: Hüllenschaden. `fire`: ein
 Feuer. `boarding`: ein feindlicher Mantis kommt an Bord. `varied`: einer der vier milderen, zufällig.
+`ship_kill`: dein Schiff wird zerstört und der Run ist verloren, wie beim klassischen Death Link. Nur wenn du es wählst.
 
 #### Energy Link
 

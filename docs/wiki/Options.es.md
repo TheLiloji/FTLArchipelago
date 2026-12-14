@@ -581,10 +581,11 @@ TAB. Desactiva esto para un grupo que quiere seguir unido hasta el final.
 
 #### Death Link Effect
 
-`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied` · por defecto `major_incident`\
+`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied`, `ship_kill` · por defecto `major_incident`\
 Lo que te hace la muerte de otro jugador. `major_incident`: una brecha y un incendio en una sala de sistema, lo
 más duro. `crew_member`: muere un tripulante. `hull_damage`: daño al casco. `fire`: un incendio. `boarding`: un
 Mantis enemigo sube a bordo. `varied`: uno de los cuatro más suaves, al azar.
+`ship_kill`: tu nave es destruida y la run se pierde, como el Death Link clásico. Solo si lo pides.
 
 #### Energy Link
 

@@ -20,7 +20,7 @@ _G.apDeathLinkTriggers = { ship_destroyed = true, crew_death = true, both = true
                            crew_link_both = true }
 _G.apDeathLinkEffects = {
     major_incident = true, crew_member = true, hull_damage = true, fire = true,
-    boarding = true, varied = true,
+    boarding = true, varied = true, ship_kill = true,
 }
 
 local state = {
@@ -389,6 +389,17 @@ EFFECTS.fire = function(player)
     end
     player:StartFire(room)
     return "deathlink.effect.fire"
+end
+
+-- Classic Death Link, only when the YAML asks for it: the hull goes to 0 and the run is lost. The death this
+-- loss would send back is held by the grace period.
+EFFECTS.ship_kill = function(player)
+    local hull = player.ship.hullIntegrity
+    if hull.first <= 0 then
+        return nil
+    end
+    player:DamageHull(hull.first, true)
+    return "deathlink.effect.ship_kill"
 end
 
 local FALLBACK_ORDER = { "hull_damage", "fire", "crew_member" }
