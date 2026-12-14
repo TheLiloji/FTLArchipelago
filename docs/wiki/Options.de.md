@@ -296,6 +296,10 @@ an das Layout: Mit Typ A, B oder C verdient, ist es derselbe Check.
 Welche der 21 allgemeinen Errungenschaften einen Check schicken. `basic`: die leichten, wie Sektor 8 erreichen.
 `most`: auch die schwereren, die man im Lauf eines Runs verdient. `all`: alle, auch die sehr schweren.
 
+`basic` (7): Rule Ten: Greed is Eternal, Just Getting Started, Federation Base in Range, Warlord, Your Own Fleet, Federation Victory (Easy), Federation Victory (Normal). Rule Ten, Warlord und Your Own Fleet brauchen Cross-Run Achievement Checks.\
+`most` fügt hinzu (7): Living off the Land, No Redshirts Here, Technophobia, Ballistophobia, On a Wing and a Prayer, I don't need no stinkin' upgrades!, Coming in for my Pacifism run!.\
+`all` fügt hinzu (7): Astronomically Low Odds, BOARDING OBJECTIVE SUCCESSFUL, Some people just like to watch ships burn, Trustworthy Auto-Pilot, They never saw it coming, Slice and Dice, Victory through Asphyxiation.
+
 #### Cross-Run Achievement Checks
 
 `cross_run_achievements` · `true` / `false` · Standard `false`\

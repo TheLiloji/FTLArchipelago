@@ -289,6 +289,10 @@ one with Type A, B or C sends the same check.
 Which of the 21 general achievements send a check. `basic`: the easy ones, like reaching sector 8. `most`: also
 the harder ones earned over a run. `all`: every one, the very hard ones too.
 
+`basic` (7): Rule Ten: Greed is Eternal, Just Getting Started, Federation Base in Range, Warlord, Your Own Fleet, Federation Victory (Easy), Federation Victory (Normal). Rule Ten, Warlord and Your Own Fleet need Cross-Run Achievement Checks.\
+`most` adds (7): Living off the Land, No Redshirts Here, Technophobia, Ballistophobia, On a Wing and a Prayer, I don't need no stinkin' upgrades!, Coming in for my Pacifism run!.\
+`all` adds (7): Astronomically Low Odds, BOARDING OBJECTIVE SUCCESSFUL, Some people just like to watch ships burn, Trustworthy Auto-Pilot, They never saw it coming, Slice and Dice, Victory through Asphyxiation.
+
 #### Cross-Run Achievement Checks
 
 `cross_run_achievements` · `true` / `false` · default `false`\
