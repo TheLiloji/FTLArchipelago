@@ -157,10 +157,11 @@ test("dashboard: the ships page shows the unlocked layouts and the checks left p
     check(sim.drawnText(apT("dash.ships.header", { done = 1, total = 28 })), "one layout out of twenty-eight")
     check(sim.drawnText(apT("dash.ships.remaining", { n = 2 })), "the Kestrel still has its two checks")
     check(sim.drawnText(apT("dash.ships.type", { letter = "C" })), "layouts are named by type")
-    local good, green = apUi.color("good"), 0
+    local good, green = apDashboardToneForTesting("good"), 0
+    good = { r = good[1], g = good[2] }
     for _, line in ipairs(sim.outlines) do
         local tint = line.color
-        if line.thickness == 4 and tint and tint.r == good.r and tint.g == good.g and line.w > 100 then
+        if line.thickness == 2 and tint and tint.r == good.r and tint.g == good.g and line.w > 100 then
             green = green + 1
         end
     end
@@ -568,7 +569,7 @@ local function drawnColor(value)
 end
 
 local function sameColor(drawn, tone)
-    local c = (_G.apUi or {}).COLOR and apUi.COLOR[tone]
+    local c = apDashboardToneForTesting(tone) or ((_G.apUi or {}).COLOR and apUi.COLOR[tone])
     return drawn ~= nil and c ~= nil and drawn.r == c[1] and drawn.g == c[2] and drawn.b == c[3]
 end
 
@@ -1270,8 +1271,8 @@ test("dashboard look: the game's own pictures and buttons, the way its Options w
     openDashboard("overview")
     local seen = gamePictures()
     check((seen["optionsUI_new.png"] or 0) > 0, "the window and its tab are cut from the Options window")
-    check((seen["optionsUI/info_achievements.png"] or 0) > 0, "its panels are the pause menu's information boxes")
-    check((seen["optionsUI/escape_main.png"] or 0) >= 6, "each page button sits in a slot of the pause menu")
+    check((seen["optionsUI_new.png"] or 0) > 40, "its panels are the Options window's brown ones")
+    check((seen["optionsUI/escape_main.png"] or 0) >= 7, "each page button sits in a slot of the pause menu, the page in a dark well")
     check((seen["optionsUI/defaults_base.png"] or 0) == 1, "and CLOSE hangs in the game's tab under the window")
     for name in pairs(seen) do
         check(not name:find("^archipelago/dash/"), "no picture of the mod's old look: " .. name)

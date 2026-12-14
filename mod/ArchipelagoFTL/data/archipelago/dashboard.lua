@@ -58,13 +58,15 @@ local text, textRight, textCenter, bar = ui.text, ui.textRight, ui.textCenter, u
 local inside, mouse, hovered = ui.inside, ui.mouse, ui.hovered
 
 -- The window takes FTL's own pictures, so it looks like the game it runs in: Multiverse replaces them with its
--- blue ones. The colours of the mod's own drawing follow: the panels are dark, the body and the tabs light.
+-- blue ones. The colours of the mod's own drawing follow: light text on the brown panels, dark ink on the light
+-- body and tabs.
 local THEME_COLORS = {
     vanilla = {
         border = { 0.47, 0.78, 0.75, 1.0 }, accent = { 0.18, 0.35, 0.36, 1.0 }, title = { 0.93, 0.95, 0.93, 1.0 },
         hover = { 0.31, 0.27, 0.27, 1.0 }, faint = { 0.16, 0.14, 0.14, 1.0 }, card = { 0.10, 0.09, 0.09, 1.0 },
         panel_edge = { 0.92, 0.96, 0.90, 1.0 }, label = { 0.92, 0.96, 0.90, 1.0 }, header = { 1.0, 1.0, 1.0, 1.0 },
         ink = { 0.11, 0.11, 0.11, 1.0 }, select = { 1.0, 0.86, 0.30, 1.0 },
+        dim = { 0.80, 0.77, 0.75, 1.0 }, useful = { 0.66, 0.80, 1.0, 1.0 }, good = { 0.60, 0.92, 0.60, 1.0 },
     },
     multiverse = {
         border = { 0.35, 0.67, 1.0, 1.0 }, accent = { 0.20, 0.43, 0.78, 1.0 }, title = { 0.78, 0.87, 1.0, 1.0 },
@@ -82,7 +84,6 @@ end
 -- (a mod that redraws it) is not cut, and the window is drawn flat instead.
 local GAME_PICTURES = {
     options = { "optionsUI_new.png", 826, 450 },
-    info = { "optionsUI/info_achievements.png", 293, 129 },
     escape = { "optionsUI/escape_main.png", 162, 295 },
     hang = { "optionsUI/defaults_base.png", 210, 54 },
 }
@@ -94,56 +95,27 @@ local function gamePicture(name)
     return nil
 end
 
--- Panels are the game's information boxes (the ones beside the pause menu): a light rim and a dark inside,
--- their glow outside the box. info_achievements.png has a header bar on top, so a plain panel takes its bottom
--- edge turned over. edge, when given, colours the rim (a ship still to play, a system complete, the selected
--- category); tone fills the inside.
--- Its left 230 columns: the picture splits its inside in two further right, so the right edge is the left one
--- mirrored. The middle repeats every 5 pixels under Multiverse.
-local INFO_SRC, INFO_CAPS, INFO_GLOW = { x = 0, y = 0, w = 230, h = 129 }, { 20, 44, 20, 20 }, 7
-local INFO_OPTS = { flipTop = true, mirrorRight = true, centre = { x = 20, y = 45, w = 200, h = 60 } }
-local lastCard = nil
+-- Panels are the brown panels of the Options window (its right one, cut 4 pixels in so the corners stay
+-- square), laid in the dark well of the page. Its middle repeats a pattern every 7 pixels under Multiverse and
+-- about every 19 by 14 in the base game: a tile of 133 by 98 suits both, taken from the bottom panel, the one
+-- with the fewest marks left in the base game's picture. edge, when given, outlines the panel (a ship still to
+-- play, a system complete, the selected category); tone fills it.
+local PANEL_SRC, PANEL_CAPS = { x = 422, y = 73, w = 386, h = 214 }, { 10, 10, 10, 10 }
+local PANEL_OPTS = { centre = { x = 300, y = 330, w = 133, h = 98 }, run = { x = 520, y = 120, w = 133, h = 98 } }
 
 local function card(x, y, w, h, tone, edge)
-    lastCard = { x = x, y = y, w = w, h = h, edge = edge }
-    local texture = gamePicture("info")
+    local texture = gamePicture("options")
     if texture then
-        ui.slice(texture, INFO_SRC, INFO_CAPS, x - INFO_GLOW, y - INFO_GLOW, w + INFO_GLOW * 2, h + INFO_GLOW * 2,
-            INFO_OPTS)
-        if tone and tone ~= "card" then rect(x + 7, y + 7, w - 14, h - 14, tone, 0.8) end
-        if edge then outline(x + 1, y + 1, w - 2, h - 2, edge, 4) end
+        ui.slice(texture, PANEL_SRC, PANEL_CAPS, x, y, w, h, PANEL_OPTS)
+        if tone and tone ~= "card" then rect(x + 4, y + 4, w - 8, h - 8, tone, 0.6) end
+        if edge then outline(x, y, w, h, edge, 2) end
     else
         rect(x, y, w, h, tone or "card")
         outline(x, y, w, h, edge or "panel_edge", edge and 2 or 1)
     end
 end
 
--- A panel's title sits in its header bar, as "Current Ship Achievements" does in the game: the bar is the top of
--- info_achievements.png, a little shorter than the game's so the panels keep their room.
-local HEADER_SRC_H, HEADER_H = 39, 31
-
-local function header(box)
-    local texture = gamePicture("info")
-    if not texture then return end
-    local x, y, w = box.x - INFO_GLOW, box.y - INFO_GLOW, box.w + INFO_GLOW * 2
-    local cap = math.min(20, math.floor(w / 2))
-    ui.blitPart(texture, 0, 0, cap, HEADER_SRC_H, x, y, cap, HEADER_H)
-    ui.blitPart(texture, 20, 0, 200, HEADER_SRC_H, x + cap, y, w - cap * 2, HEADER_H)
-    ui.blitPart(texture, 0, 0, cap, HEADER_SRC_H, x + w - cap, y, cap, HEADER_H, true)
-    if box.edge then
-        rect(box.x + 1, box.y + 1, box.w - 2, 4, box.edge)
-        rect(box.x + 1, box.y + 1, 4, HEADER_H - INFO_GLOW, box.edge)
-        rect(box.x + box.w - 5, box.y + 1, 4, HEADER_H - INFO_GLOW, box.edge)
-    end
-end
-
 local function label(x, y, w, key, params)
-    local box = lastCard
-    if box and x >= box.x and x <= box.x + box.w and y >= box.y and y - box.y <= 14 and gamePicture("info") then
-        header(box)
-        text(9, x, box.y + 6, w, "header", apT(key, params))
-        return
-    end
     text(9, x, y, w, "label", apT(key, params))
 end
 
@@ -1812,17 +1784,14 @@ local function drawFrame()
     part(pic, 300, 35, 100, 26, bx + 26, by + bh - 16, bw - 52, 26, false, true)
 end
 
--- The brown panel of the Options window (its right one) under the page. Its middle repeats a pattern every
--- 7 pixels under Multiverse and about every 19 by 14 in the base game: a tile of 133 by 98 suits both, taken
--- from the bottom panel, the one with the fewest marks left in the base game's picture.
-local PANEL_OPTS = { centre = { x = 300, y = 330, w = 133, h = 98 }, run = { x = 520, y = 120, w = 133, h = 98 } }
+-- The page lies in a dark well, the slot of the pause menu's buttons (escape_main.png) stretched to its size.
 local function drawPanel()
-    local pic = gamePicture("options")
+    local pic = gamePicture("escape")
     if pic then
-        ui.slice(pic, { x = 418, y = 69, w = 394, h = 222 }, { 14, 14, 14, 14 }, PANEL.x, PANEL.y, PANEL.w, PANEL.h,
-            PANEL_OPTS)
+        ui.slice(pic, { x = 13, y = 14, w = 136, h = 32 }, { 8, 8, 8, 8 }, PANEL.x, PANEL.y, PANEL.w, PANEL.h,
+            { centre = { x = 21, y = 22, w = 120, h = 15 } })
     else
-        rect(PANEL.x, PANEL.y, PANEL.w, PANEL.h, "faint")
+        rect(PANEL.x, PANEL.y, PANEL.w, PANEL.h, "card")
     end
 end
 
@@ -1841,7 +1810,6 @@ end
 
 local function drawWindow()
     state.areas = {}
-    lastCard = nil
     loadJournal()
     ui.hideGameTooltip()
     -- Darker than the pause menu: the game's own top bar must not show around the tab.
@@ -1951,6 +1919,10 @@ end
 
 function apDashboardResetFilterForTesting()
     state.unlockedOnly = nil
+end
+
+function apDashboardToneForTesting(tone)
+    return THEME_COLORS[themeName()][tone]
 end
 
 function apDashboardAreaForTesting(name)
