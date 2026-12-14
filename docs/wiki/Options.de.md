@@ -636,6 +636,12 @@ Mit `victory_selection` die Layouts, die jeweils gewinnen müssen. Beispiel:
 `minimum_filler` · 0 bis 100 · Standard `20`\
 Die kleinste Zahl an Füller-Gegenständen in deinem Seed.
 
+#### Filler Weights, Trap Weights
+
+`filler_weights`, `trap_weights` · 0 bis 100 pro Gegenstand\
+Wie oft jeder Füller-Gegenstand kommt: höher heißt öfter, 0 nie. Ein Gegenstand, den du weglässt, behält seinen Standard (20 Scrap 20, 50 Scrap 10, Fuel Cache 12, Missile Crate 12, Drone Parts 10, Hull Repair 8, New Crew Member 6). Beispiel: `filler_weights: {"Hull Repair": 30}`.
+Dasselbe für die Fallen, wenn Trap Chance über 0 liegt. Beispiel: `trap_weights: {"Rebel Fleet Trap": 0}`.
+
 #### Shields, Sensors, Medbay blueprint logic
 
 `shields_blueprint_logic`, `sensors_blueprint_logic`, `medbay_blueprint_logic` · `required`, `upgrade_only`, `start_with` · Standard `upgrade_only`\

@@ -836,8 +836,12 @@ bool Client::Connect(const std::string& uri, const std::string& slot, const std:
         impl->push(std::move(e));
         // "_read_hints_<team>_<slot>" is the AP data storage key convention for a slot's
         // already-known hints; reading it here replays them as ordinary hint events on connect.
-        ap->Get({ "_read_hints_" + std::to_string(ap->get_team_number()) + "_"
-                  + std::to_string(ap->get_player_number()) });
+        const std::string hintsKey = "_read_hints_" + std::to_string(ap->get_team_number()) + "_"
+                                     + std::to_string(ap->get_player_number());
+        ap->Get({ hintsKey });
+        // And again each time the server changes them (often before its own hint line): a new hint is told as
+        // new, a hinted item found or collected elsewhere leaves the list.
+        ap->SetNotify({ hintsKey });
     });
 
     ap->set_slot_refused_handler([impl](const std::list<std::string>& reasons) {
@@ -964,9 +968,25 @@ bool Client::Connect(const std::string& uri, const std::string& slot, const std:
         }
     });
 
-    ap->set_set_reply_handler([impl](const nlohmann::json& packet) {
+    ap->set_set_reply_handler([impl, pushHint](const nlohmann::json& packet) {
         const auto key = packet.find("key");
-        if (key == packet.end() || key->get<std::string>().rfind("EnergyLink", 0) != 0) return;
+        if (key == packet.end() || !key->is_string()) return;
+        if (key->get<std::string>().rfind("_read_hints_", 0) == 0) {
+            const auto hints = packet.find("value");
+            if (hints == packet.end() || !hints->is_array()) return;
+            for (const auto& hint : *hints) {
+                if (!hint.is_object()) continue;
+                try {
+                    pushHint(hint.value("receiving_player", -1), hint.value("finding_player", -1),
+                             hint.value("item", static_cast<int64_t>(0)),
+                             hint.value("location", static_cast<int64_t>(0)), hint.value("found", false), false);
+                } catch (const std::exception&) {
+                    continue;
+                }
+            }
+            return;
+        }
+        if (key->get<std::string>().rfind("EnergyLink", 0) != 0) return;
 
         const auto before = packet.find("original_value");
         const auto after = packet.find("value");

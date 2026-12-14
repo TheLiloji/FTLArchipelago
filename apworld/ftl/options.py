@@ -9,6 +9,7 @@ from Options import (
     DeathLink,
     DefaultOnToggle,
     OptionError,
+    OptionCounter,
     OptionGroup,
     OptionSet,
     PerGameCommonOptions,
@@ -1045,6 +1046,36 @@ class ShopPerShip(Choice):
     default = option_off
 
 
+class FillerWeights(OptionCounter):
+    """How often each filler item comes when the seed fills its empty checks. Higher means more often, 0 never.
+
+    Example, more hull repairs and no new crew: {"Hull Repair": 30, "New Crew Member": 0}. Items left out keep
+    their default weight. If every weight is 0, the defaults are used.
+    """
+
+    display_name = "Filler Weights"
+    visibility = EXPERT
+    valid_keys = tuple(name for _, name, _, _, _ in data.FILLER_RAW)
+    min = 0
+    max = 100
+    default = {name: weight for _, name, _, _, weight in data.FILLER_RAW}
+
+
+class TrapWeights(OptionCounter):
+    """How often each trap comes, when Trap Chance turns filler into traps. Higher means more often, 0 never.
+
+    Example, no Rebel Fleet Trap: {"Rebel Fleet Trap": 0}. Traps left out keep their default weight. If every
+    weight is 0, the defaults are used.
+    """
+
+    display_name = "Trap Weights"
+    visibility = EXPERT
+    valid_keys = tuple(name for _, name, _, _ in data.TRAPS_RAW)
+    min = 0
+    max = 100
+    default = {name: weight for _, name, _, weight in data.TRAPS_RAW}
+
+
 class MinimumFiller(Range):
     """The minimum number of filler items (scrap, fuel, missiles, drone parts) in your seed.
 
@@ -1292,6 +1323,8 @@ class FTLOptions(PerGameCommonOptions):
     shop_per_ship: ShopPerShip
     shop_hints: ShopHints
     minimum_filler: MinimumFiller
+    filler_weights: FillerWeights
+    trap_weights: TrapWeights
 
     sector_logic: SectorLogic
     shields_blueprint_logic: ShieldsBlueprintLogic
@@ -1347,7 +1380,7 @@ ftl_option_groups = [
     ),
     OptionGroup(
         "Expert (YAML only)",
-        [Goal, VictoryLayouts, MinimumFiller, *BLUEPRINT_LOGIC_OPTIONS],
+        [Goal, VictoryLayouts, MinimumFiller, FillerWeights, TrapWeights, *BLUEPRINT_LOGIC_OPTIONS],
         start_collapsed=True,
     ),
 ]

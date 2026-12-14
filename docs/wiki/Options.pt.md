@@ -626,6 +626,12 @@ Com `victory_selection`, os layouts que têm de ganhar cada um. Exemplo:
 `minimum_filler` · 0 a 100 · por omissão `20`\
 O número mais pequeno de objetos de enchimento na tua seed.
 
+#### Filler Weights, Trap Weights
+
+`filler_weights`, `trap_weights` · 0 a 100 por objeto\
+Com que frequência sai cada objeto de enchimento: mais alto, mais vezes; 0, nunca. Um objeto que não escrevas guarda o valor por omissão (20 Scrap 20, 50 Scrap 10, Fuel Cache 12, Missile Crate 12, Drone Parts 10, Hull Repair 8, New Crew Member 6). Exemplo: `filler_weights: {"Hull Repair": 30}`.
+O mesmo para as armadilhas, quando Trap Chance está acima de 0. Exemplo: `trap_weights: {"Rebel Fleet Trap": 0}`.
+
 #### Shields, Sensors, Medbay blueprint logic
 
 `shields_blueprint_logic`, `sensors_blueprint_logic`, `medbay_blueprint_logic` · `required`, `upgrade_only`, `start_with` · por omissão `upgrade_only`\

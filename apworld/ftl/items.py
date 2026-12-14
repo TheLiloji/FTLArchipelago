@@ -275,6 +275,14 @@ def build_item_pool(world: "FTLWorld") -> list[FTLItem]:
     return [create_item(world, name) for name in pool_names]
 
 
+def chosen_weights(items: list, chosen: dict) -> list[int]:
+    """The YAML's weights, the default for an item it leaves out; all at 0 falls back on the defaults."""
+    weights = [int(chosen.get(item.name, item.weight)) for item in items]
+    if items and sum(weights) <= 0:
+        return [item.weight for item in items]
+    return weights
+
+
 def roll_filler(world: "FTLWorld", count: int) -> list[str]:
     if count <= 0:
         return []
@@ -282,9 +290,9 @@ def roll_filler(world: "FTLWorld", count: int) -> list[str]:
     filler = [item for item in world.enabled_items if item.group == data.GROUP_FILLER]
     traps = [item for item in world.enabled_items if item.group == data.GROUP_TRAPS]
     filler_names = [item.name for item in filler]
-    filler_weights = [item.weight for item in filler]
+    filler_weights = chosen_weights(filler, world.options.filler_weights.value)
     trap_names = [item.name for item in traps]
-    trap_weights = [item.weight for item in traps]
+    trap_weights = chosen_weights(traps, world.options.trap_weights.value)
     trap_chance = world.options.trap_chance.value
 
     names: list[str] = []
