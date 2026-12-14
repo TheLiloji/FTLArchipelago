@@ -4533,6 +4533,22 @@ test("a victory whose ship isn't recognized tells the player", function()
     sim.player.myBlueprint.blueprintName = original
 end)
 
+test("death link ship_kill: the ship is destroyed, and its loss sends no death back", function()
+    apDeathLinkConfigure({ enabled = true, effect = "ship_kill", trigger = "both" })
+    sim.startRun(true)
+    sim.tick(5)
+    sim.net.calls = {}
+    sim.netEvent("death", { sender = "Nina", name = "fell" })
+    sim.tick(1)
+    equals(sim.player.ship.hullIntegrity.first, 0, "the hull is gone")
+    check(shownKey("deathlink.received", { who = "Nina", effect = apT("deathlink.effect.ship_kill") }),
+        "the player is told why")
+    sim.tick(60)
+    equals(sim.netCalls("SendDeath"), 0, "the lost run does not bounce the death back")
+    sim.player = sim.makeShip(0)
+    apDeathLinkConfigure({ enabled = true, effect = "hull_damage", trigger = "both" })
+end)
+
 test("quitting a run to the menu is a run end, not a death", function()
     apDeathLinkConfigure({ enabled = true, effect = "hull_damage", trigger = "both" })
     sim.startRun(true)

@@ -528,6 +528,11 @@ des Runs, oder erkunde wie gewohnt. Die Checks des übersprungenen Sektors warte
 Jedes Layout braucht Sector Passes, um tiefer zu kommen: den ersten, um Sektor 4 zu verlassen, den zweiten für
 Sektor 7. Ohne sie bleibt der Ausgang zu, und das Spiel sagt warum. Zwei Gegenstände pro Layout.
 
+#### Hidden Flagship
+
+`hidden_flagship` · `off` / `in_pool` / `with_hint` · Standard `off`\
+Das Flagship bleibt versteckt, bis die Multiworld die Flagship Coordinates findet: vorher verlässt kein Schiff Sektor 7. Ein Item für alle Schiffe. `in_pool` legt es in den Pool, `with_hint` auch und gibt gleich zu Beginn einen Hinweis darauf.
+
 #### Event Beacons
 
 `event_beacons` · `marked`, `important`, `hidden` · Standard `important`\
@@ -587,10 +592,11 @@ TAB-Dashboards. Schalte das aus für eine Gruppe, die bis zum Ende verbunden ble
 
 #### Death Link Effect
 
-`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied` · Standard `major_incident`\
+`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied`, `ship_kill` · Standard `major_incident`\
 Was der Tod eines anderen Spielers bei dir anrichtet. `major_incident`: ein Hüllenbruch und ein Feuer in einem
 Systemraum, das Härteste. `crew_member`: ein Crewmitglied stirbt. `hull_damage`: Hüllenschaden. `fire`: ein
 Feuer. `boarding`: ein feindlicher Mantis kommt an Bord. `varied`: einer der vier milderen, zufällig.
+`ship_kill`: dein Schiff wird zerstört und der Run ist verloren, wie beim klassischen Death Link. Nur wenn du es wählst.
 
 #### Energy Link
 

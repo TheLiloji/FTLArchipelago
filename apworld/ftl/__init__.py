@@ -75,6 +75,8 @@ class FTLWorld(World):
             for name, value in tracker["options"].items():
                 setattr(self.options, name, type(getattr(self.options, name)).from_any(value))
         self._check_option_combinations()
+        if self.options.hidden_flagship == options.HiddenFlagship.option_with_hint:
+            self.options.start_hints.value.add(data.FLAGSHIP_ITEM_NAME)
         self.start_ship = self._resolve_start_ship()
         self._draw_layouts()
         if tracker is not None:
@@ -385,7 +387,7 @@ class FTLWorld(World):
                                             "system_install", "run_start_scrap", "combat_check_scrap",
                                             "shop_hints", "combat_checks_mode", "flagship_sabotage",
                                             "sector_skip", "shop_deal_scrap", "sector_locks", "event_checks",
-                                            "run_start_copies"),
+                                            "run_start_copies", "hidden_flagship"),
             "tracker": self._tracker_data(),
             "logic": self._logic_for_the_mod(),
             "kestrel_locked": not locations.always_unlocked(self.options),
@@ -429,6 +431,8 @@ class FTLWorld(World):
             if passes and location.shop_slot is not None:
                 owners = {layout.blueprint for layout in rules.shop_slot_owners(self, location, layouts)}
                 ways = [way for way in ways if way["l"] in owners]
+            if rules.needs_flagship_coordinates(self, location):
+                ways = [{"l": way["l"], "i": list(way["i"]) + [data.FLAGSHIP_ITEM_NAME]} for way in ways]
             checks[location.check_id] = {"ways": ways, "bp": rules.blueprints_required(level, location, by_sector),
                                          "pass": passes}
         return {

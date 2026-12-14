@@ -184,6 +184,7 @@ ship_layouts: all_layouts
 layout_count: 28
 layout_unlocks: progressive
 sector_locks: false
+hidden_flagship: 'off'
 sector_skip: false
 shop_per_ship: 'off'
 ```

@@ -523,6 +523,11 @@ solito. I check del settore saltato aspettano un'altra run.
 Ogni layout ha bisogno dei Sector Pass per andare più lontano: il primo per lasciare il settore 4, il secondo per
 lasciare il settore 7. Senza, l'uscita resta chiusa, e il gioco dice perché. Due oggetti per layout.
 
+#### Hidden Flagship
+
+`hidden_flagship` · `off` / `in_pool` / `with_hint` · predefinito `off`\
+Il Flagship resta nascosto finché il multiworld non trova le Flagship Coordinates: nessuna nave lascia il settore 7 prima. Un solo oggetto per tutte le navi. `in_pool` lo mette nel pool, `with_hint` anche e ne dà l'indizio fin dall'inizio.
+
 #### Event Beacons
 
 `event_beacons` · `marked`, `important`, `hidden` · predefinito `important`\
@@ -584,10 +589,11 @@ Spegni questa opzione per un gruppo che vuole restare legato fino alla fine.
 
 #### Death Link Effect
 
-`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied` · predefinito `major_incident`\
+`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied`, `ship_kill` · predefinito `major_incident`\
 Cosa ti fa la morte di un altro giocatore. `major_incident`: una breccia e un incendio in una stanza di sistema,
 il più duro. `crew_member`: muore un membro dell'equipaggio. `hull_damage`: danni allo scafo. `fire`: un
 incendio. `boarding`: un Mantis nemico sale a bordo. `varied`: uno dei quattro più leggeri, a caso.
+`ship_kill`: la tua nave viene distrutta e la run è persa, come il Death Link classico. Solo se lo chiedi.
 
 #### Energy Link
 

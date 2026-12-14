@@ -1406,8 +1406,24 @@ local function currentSector()
     return math.floor(Hyperspace.App.world.starMap.worldLevel) + 1
 end
 
+-- hidden_flagship: the exit of sector 7 waits for the Flagship Coordinates, for every ship.
+local function flagshipHidden()
+    local value = _G.apSeedOption and apSeedOption("hidden_flagship")
+    if value == nil or value == 0 or value == false or value == "off" then
+        return false
+    end
+    return not ((_G.apInventory or {}).flagship == true)
+end
+
+local function flagshipLockedHere()
+    return currentSector() == 7 and flagshipHidden()
+end
+
 -- True while this run's layout lacks the pass to leave this sector: a sector skip offer must not open it either.
 function apSectorLockedHere()
+    if flagshipLockedHere() then
+        return true
+    end
     if not locksOn() then
         return false
     end
@@ -1453,7 +1469,11 @@ local function warnLock(sector)
     end
     lockWarned = true
     if _G.apNotifyWarning then
-        _G.apNotifyWarning(apT("sector_locks.closed", { n = lockNeed(sector), sector = sector }))
+        if flagshipLockedHere() then
+            _G.apNotifyWarning(apT("flagship.hidden"))
+        else
+            _G.apNotifyWarning(apT("sector_locks.closed", { n = lockNeed(sector), sector = sector }))
+        end
     end
 end
 
@@ -1468,13 +1488,15 @@ function apSectorLockArrive()
     end
     if lockedIn ~= 0 then
         -- Offline, or before the server has sent every item again, nothing says the pass is here: shut it stays.
-        local settled = _G.apSeedOption ~= nil and apSeedOption("sector_locks") ~= nil
+        local settled = _G.apSeedOption ~= nil
+            and (apSeedOption("sector_locks") ~= nil or apSeedOption("hidden_flagship") ~= nil)
             and (_G.apInventorySynced == nil or apInventorySynced())
         if settled and not apSectorLockedHere() then
             openLockedExit()
             checkLog("sector exit opened: the pass came in")
             if _G.apNotifyStatus and lockWarned then
-                _G.apNotifyStatus(apT("sector_locks.open"))
+                _G.apNotifyStatus(apT(sector == 7 and (_G.apInventory or {}).flagship and "flagship.found"
+                    or "sector_locks.open"))
             end
             lockWarned = false
             return
@@ -1500,7 +1522,8 @@ function apSectorLockArrive()
     Hyperspace.playerVariables.ap_lock_loc = (locKey(here) or -1) + 1
     Hyperspace.playerVariables.ap_lock_sector = sector
     lockWarned = false
-    checkLog("sector " .. sector .. " exit shut: " .. currentLayout() .. " needs Sector Pass " .. lockNeed(sector))
+    checkLog("sector " .. sector .. " exit shut: " .. (flagshipLockedHere() and "the Flagship is hidden"
+        or (tostring(currentLayout()) .. " needs Sector Pass " .. lockNeed(sector))))
     warnLock(sector)
 end
 

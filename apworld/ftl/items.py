@@ -157,6 +157,9 @@ def enabled_items(options, shop_items: tuple[data.ShopItem, ...] = ()) -> tuple[
         elif group == data.GROUP_SECTOR_PASSES:
             if options.sector_locks and item.blueprint in layouts:
                 kept.append(item)
+        elif group == data.GROUP_FLAGSHIP:
+            if options.hidden_flagship:
+                kept.append(item)
         elif group == data.GROUP_BUNDLES:
             if int(item.name.rsplit(" ", 1)[1]) <= bundle_counts.get(item.family, 0):
                 kept.append(item)

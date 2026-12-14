@@ -514,6 +514,11 @@ sector's checks wait for another run.
 Each layout needs Sector Passes to go deeper: the first to leave sector 4, the second to leave sector 7. Without
 them the exit stays shut, and the game says why. Two items per layout.
 
+#### Hidden Flagship
+
+`hidden_flagship` · `off` / `in_pool` / `with_hint` · default `off`\
+The Flagship hides until the multiworld finds the Flagship Coordinates: no ship can leave sector 7 before. One item for every ship. `in_pool` puts it in the pool, `with_hint` does the same and hints it from the start.
+
 #### Event Beacons
 
 `event_beacons` · `marked`, `important`, `hidden` · default `important`\
@@ -573,10 +578,11 @@ this off for a group that wants everyone tied together until the end.
 
 #### Death Link Effect
 
-`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied` · default `major_incident`\
+`death_link_effect` · `major_incident`, `crew_member`, `hull_damage`, `fire`, `boarding`, `varied`, `ship_kill` · default `major_incident`\
 What a death from another player does to you. `major_incident`: a breach and a fire in a system room, the
 hardest. `crew_member`: one crew member dies. `hull_damage`: hull damage. `fire`: a fire. `boarding`: an enemy
 Mantis comes aboard. `varied`: one of the four milder ones at random.
+`ship_kill`: your ship is destroyed and the run is lost, like classic Death Link. Never chosen unless you ask.
 
 #### Energy Link
 
