@@ -1,7 +1,7 @@
 # Big sync with a 3 hour rule: one victory, a small seed, and a first sphere that stays small.
 # One victory on any difficulty, three Type A ships, two Archives, no traps, no ship achievements.
 # Each ship has its own share of the Archipelago shop, so you don't start with the whole shop open.
-# Measured: 61 locations, 31 free shop slots, ~13.9 checks per hour,
+# Measured: 71 locations, 30 free shop slots, ~13.9 checks per hour,
 # ~3.3 h to the goal, ~13.0 minutes max wait with nothing to send.
 # Checked with apworld/tools/seed_sim.py (see docs/BUILDING.md): about 3 h for an average player.
 # Change the name line, then generate as usual.
