@@ -507,6 +507,9 @@
     "loadout.times.3": "três vezes",
     "hangar.needs_type_a": "PRIMEIRO TIPO A",
     "hangar.refused.needs_type_a": "{ship}: este layout é teu, mas a chave da nave (o seu tipo A) tem de chegar primeiro. Escolhe outra nave.",
-    "dash.ships.needs_a": "{letter}: falta A"
+    "dash.ships.needs_a": "{letter}: falta A",
+    "dash.journal.live": "Esta sessão",
+    "dash.journal.away": "Desde a tua última sessão",
+    "dash.journal.earlier": "Antes"
   }
 }

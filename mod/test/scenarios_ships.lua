@@ -269,6 +269,20 @@ test("ships: a Type C without its ship's key is refused, and waits in the hangar
     shipDone()
 end)
 
+test("journal: the items of the list sent at connection came while away, a later one during the session", function()
+    sim.durable = {}
+    apJournalNewLaunchForTesting()
+    _G.apReceivedHistory = {}
+    shipConnect({ "Kestrel Cruiser Key", "Layout C - Mantis Cruiser" })
+    sim.netEvent("item", { name = "Mantis Cruiser Key", sender = "Nina", index = 2 })
+    sim.tick(1)
+    local byName = {}
+    for _, entry in ipairs(_G.apReceivedHistory) do byName[entry.item] = entry end
+    check(byName["Layout C - Mantis Cruiser"] and byName["Layout C - Mantis Cruiser"].away, "in the list: away")
+    check(byName["Mantis Cruiser Key"] and not byName["Mantis Cruiser Key"].away, "sent later: this session")
+    shipDone()
+end)
+
 test("ships: with vanilla layout unlocks, the ship's key is enough for its Type B", function()
     local vanilla = {}
     for name, descriptor in pairs(SHIP_ITEMS) do

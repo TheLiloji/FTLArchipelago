@@ -130,6 +130,64 @@ test("journal: the items received survive a restart, per seed", function()
     apToggleHud()
 end)
 
+test("journal: items are split into this session, since the last session, and earlier", function()
+    sim.startRun(true)
+    sim.durable = {}
+    applySeed({ seed_hash = "journal-sessions" })
+    _G.apReceivedHistory = {}
+    apJournalNewLaunchForTesting()
+    apRecordReceived("Glaive Beam", "Axel", 0)
+
+    -- FTL closed, then launched again: the server's list brings what came meanwhile, then a live item.
+    apJournalNewLaunchForTesting()
+    _G.apReceivedHistory = {}
+    local fullList = _G.apNetItemFromFullList
+    _G.apNetItemFromFullList = function() return true end
+    apRecordReceived("Glaive Beam", "Axel", 0)
+    apRecordReceived("Ion Blast", "Axel", 1)
+    _G.apNetItemFromFullList = function() return false end
+    apRecordReceived("Hull Missile", "Axel", 2)
+    _G.apNetItemFromFullList = fullList
+
+    apToggleHud()
+    apDashboardPage("journal")
+    sim.renderGui()
+    local y = {}
+    for _, draw in ipairs(sim.draws) do
+        for _, value in ipairs({ "Glaive Beam", "Ion Blast", "Hull Missile",
+                                 apUi.upper(apT("dash.journal.live")), apUi.upper(apT("dash.journal.away")),
+                                 apUi.upper(apT("dash.journal.earlier")) }) do
+            if draw.text == value and y[value] == nil then y[value] = draw.y end
+        end
+    end
+    apToggleHud()
+    local live, away, earlier = apUi.upper(apT("dash.journal.live")), apUi.upper(apT("dash.journal.away")),
+        apUi.upper(apT("dash.journal.earlier"))
+    check(y[live] and y[away] and y[earlier], "three headings are drawn")
+    check(y[live] and y["Hull Missile"] and y[live] < y["Hull Missile"], "the live item is under This session")
+    check(y[away] and y["Ion Blast"] and y["Hull Missile"] < y[away] and y[away] < y["Ion Blast"],
+        "the item from the server's list is under Since your last session")
+    check(y[earlier] and y["Glaive Beam"] and y["Ion Blast"] < y[earlier] and y[earlier] < y["Glaive Beam"],
+        "the item of the first launch is under Earlier")
+end)
+
+test("journal: with nothing new this session, no heading", function()
+    sim.startRun(true)
+    sim.durable = {}
+    applySeed({ seed_hash = "journal-quiet" })
+    _G.apReceivedHistory = {}
+    apJournalNewLaunchForTesting()
+    apRecordReceived("Glaive Beam", "Axel", 0)
+    apJournalNewLaunchForTesting()
+    _G.apReceivedHistory = {}
+    apToggleHud()
+    apDashboardPage("journal")
+    sim.renderGui()
+    check(sim.drawnText("Glaive Beam"), "the old item is there")
+    check(not sim.drawnText(apUi.upper(apT("dash.journal.earlier"))), "without a heading")
+    apToggleHud()
+end)
+
 test("journal: two slots of the same multiworld keep their own items", function()
     sim.startRun(true)
     sim.durable = {}

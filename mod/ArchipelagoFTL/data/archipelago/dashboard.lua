@@ -329,6 +329,8 @@ end
 
 local JOURNAL_SAVED = 40
 local journalFor = nil
+-- Each launch of FTL is a session: the journal tells what came while away, during this one, and before.
+local sessionFor, sessionNo = nil, 1
 
 -- Per seed and per slot: the slots of one multiworld share its seed, not their items.
 function apJournalKey()
@@ -344,13 +346,20 @@ local function loadJournal()
         return
     end
     journalFor = key
+    if sessionFor ~= key and _G.apNetRecall and _G.apNetRemember then
+        sessionFor = key
+        sessionNo = (tonumber(apNetRecall(key .. "_session")) or 0) + 1
+        apNetRemember(key .. "_session", sessionNo)
+    end
     local stored = _G.apNetRecallText and apNetRecallText(key) or ""
     local history = {}
     for entry in stored:gmatch("[^\30]+") do
-        local item, sender, class = entry:match("^([^\31]*)\31?([^\31]*)\31?(.*)$")
+        local item, sender, class, mark = entry:match("^([^\31]*)\31?([^\31]*)\31?([^\31]*)\31?(.*)$")
         if item and item ~= "" then
+            local session, away = tostring(mark or ""):match("^(%d+)(a?)$")
             history[#history + 1] = { item = item, sender = sender ~= "" and sender or nil,
-                                      class = class ~= "" and class or nil }
+                                      class = class ~= "" and class or nil,
+                                      session = tonumber(session) or 0, away = away == "a" }
         end
     end
     _G.apReceivedHistory = history
@@ -362,6 +371,7 @@ local function saveJournal()
     for index = 1, math.min(JOURNAL_SAVED, #_G.apReceivedHistory) do
         local entry = _G.apReceivedHistory[index]
         parts[#parts + 1] = entry.item .. "\31" .. (entry.sender or "") .. "\31" .. (entry.class or "")
+            .. "\31" .. tostring(entry.session or 0) .. (entry.away and "a" or "")
     end
     apNetRememberText(journalKey(), table.concat(parts, "\30"))
 end
@@ -377,6 +387,10 @@ local function alreadyInJournal(index)
     end
     apNetRemember(key, index + 1)
     return false
+end
+
+function apJournalNewLaunchForTesting()
+    sessionFor, journalFor = nil, nil
 end
 
 -- Another game on the same seed name: the journal starts over with the server's list.
@@ -401,7 +415,9 @@ function apRecordReceived(itemName, sender, index, class)
         sender = nil
     end
     local history = _G.apReceivedHistory
-    table.insert(history, 1, { item = tostring(itemName), sender = sender, class = class })
+    local away = _G.apNetItemFromFullList ~= nil and apNetItemFromFullList()
+    table.insert(history, 1, { item = tostring(itemName), sender = sender, class = class,
+                               session = sessionNo, away = away })
     while #history > HISTORY_MAX do
         table.remove(history)
     end
@@ -1544,9 +1560,24 @@ local function drawJournal(x, y, w, h)
         -- A bundle lists what it brought, one line each, under its own name.
         local rows = {}
         local descriptors = (_G.apContractState or {}).itemDescriptors or {}
+        -- This session, then what came while away, then before; no heading if this session brought nothing.
+        local groups = { live = {}, away = {}, earlier = {} }
         for _, entry in ipairs(history) do
+            local this = entry.session ~= sessionNo and "earlier" or (entry.away and "away" or "live")
+            table.insert(groups[this], entry)
+        end
+        local ordered = {}
+        local headed = #groups.live + #groups.away > 0
+        local HEADINGS = { live = "dash.journal.live", away = "dash.journal.away", earlier = "dash.journal.earlier" }
+        for _, name in ipairs({ "live", "away", "earlier" }) do
+            if headed and #groups[name] > 0 then
+                ordered[#ordered + 1] = { heading = apT(HEADINGS[name]) }
+            end
+            for _, entry in ipairs(groups[name]) do ordered[#ordered + 1] = entry end
+        end
+        for _, entry in ipairs(ordered) do
             rows[#rows + 1] = entry
-            local descriptor = descriptors[entry.item]
+            local descriptor = not entry.heading and descriptors[entry.item] or nil
             if descriptor and descriptor.k == "bundle" then
                 for _, name in ipairs(descriptor.names or descriptor.bps or {}) do
                     rows[#rows + 1] = { member = tostring(name) }
@@ -1555,6 +1586,10 @@ local function drawJournal(x, y, w, h)
         end
         scrollList("journal:items", { x = x + 16, y = y + 44, w = colW - 32, h = h - 56 }, rows, 20,
             function(entry, rx, ry, rw)
+                if entry.heading then
+                    text(9, rx, ry + 4, rw, "title", ui.upper(entry.heading))
+                    return
+                end
                 if entry.member then
                     rect(rx + 6, ry + 7, 4, 4, "faint")
                     text(9, rx + 18, ry + 2, rw - 18, "dim", entry.member)
