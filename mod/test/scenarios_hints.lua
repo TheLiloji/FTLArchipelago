@@ -59,6 +59,25 @@ test("hints: with no server the slug returns the scrap instead of selling hot ai
     check(shownKey("event.hint.nothing", { scrap = 20 }), "and the player knows why")
 end)
 
+test("hints: the server's updated list marks a hint found elsewhere, and the dashboard drops it", function()
+    seedWithTwoLocations()
+    sim.netEvent("hint", { name = "Ion Blast II", sender = "Navigator", other = "Nina",
+                           extra = "Nina's Garden", value = 0, index = 0 })
+    sim.tick(1)
+    local open = false
+    for _, hint in ipairs(apHintsForDisplay(50)) do
+        if hint.item == "Ion Blast II" then open = true end
+    end
+    check(open, "the hint is open")
+    -- Nina finds it, or collects: the module passes on the list the server sends again.
+    sim.netEvent("hint", { name = "Ion Blast II", sender = "Navigator", other = "Nina",
+                           extra = "Nina's Garden", value = 1, index = 0 })
+    sim.tick(1)
+    for _, hint in ipairs(apHintsForDisplay(50)) do
+        check(hint.item ~= "Ion Blast II", "found, it leaves the list")
+    end
+end)
+
 test("hints: a hint arriving from the server shows once and stays on the dashboard", function()
     seedWithTwoLocations()
     sim.clearLog()
