@@ -33,8 +33,20 @@ function apHudButtonArea()
     return AREA
 end
 
+-- The switch in the dashboard's footer hides it for those who only use TAB: kept in the profile, 1 = hidden.
+function apHudButtonShown()
+    local ok, hidden = pcall(function() return Hyperspace.metaVariables.ap_hud_button_off end)
+    return not (ok and tonumber(hidden) == 1)
+end
+
+function apHudButtonToggle()
+    local hidden = apHudButtonShown() and 1 or 0
+    pcall(function() Hyperspace.metaVariables.ap_hud_button_off = hidden end)
+    log(TAG .. (hidden == 1 and "hidden" or "shown"))
+end
+
 local function draw()
-    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) then
+    if not inRun() or not apHudButtonShown() or (_G.apDashboardOpen and apDashboardOpen()) then
         hovering = false
         return
     end
@@ -54,7 +66,7 @@ script.on_render_event(Defines.RenderEvents.GUI_CONTAINER, function() end, funct
 end)
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
-    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) then
+    if not inRun() or not apHudButtonShown() or (_G.apDashboardOpen and apDashboardOpen()) then
         return Defines.Chain.CONTINUE
     end
     x, y = apMousePosition(x, y)
