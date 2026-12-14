@@ -242,6 +242,9 @@ local function shipRows()
                 if unlocked[name] and not waiting then
                     open = open + 1
                     row.playable = true
+                    if _G.apVictoryStillCounts and apVictoryStillCounts(name) then
+                        row.victoryCounts = true
+                    end
                 end
             end
         end
@@ -810,6 +813,9 @@ local function drawShipCard(row, cx, cy, cardW, cardH)
     local passes = sectorPasses()
     if passes ~= nil then
         text(9, cx + 16, cy + 30, textW, any and "text" or "dim", apT("dash.ships.passes"))
+    elseif row.victoryCounts then
+        -- A ship to pick for the goal: one of its layouts has not won yet.
+        text(9, cx + 16, cy + 30, textW, "good", apT("dash.ships.victory_counts"))
     end
     local mx = cx + cardW - 12 - minisW
     local my = cy + math.floor((cardH - miniH - 18) / 2)

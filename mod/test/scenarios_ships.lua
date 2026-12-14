@@ -269,6 +269,28 @@ test("ships: a Type C without its ship's key is refused, and waits in the hangar
     shipDone()
 end)
 
+test("ships: a layout that has not won yet still counts for the goal, and the ships page says so", function()
+    shipConnect({ "Kestrel Cruiser Key", "Engi Cruiser Key" }, { goal = { kind = "victories", count = 2 } })
+    check(apVictoryStillCounts("PLAYER_SHIP_CIRCLE"), "the Engi A has not won")
+    startRunWith("PLAYER_SHIP_CIRCLE")
+    apOnRunEnd("victory")
+    check(not apVictoryStillCounts("PLAYER_SHIP_CIRCLE"), "once won, it adds nothing")
+    check(apVictoryStillCounts("PLAYER_SHIP_HARD"), "the Kestrel still does")
+    apToggleHud()
+    apDashboardPage("ships")
+    sim.renderGui()
+    local counts = 0
+    for _, draw in ipairs(sim.draws) do
+        if draw.text == apT("dash.ships.victory_counts") then counts = counts + 1 end
+    end
+    apToggleHud()
+    check(counts >= 1, "a ship card says a victory counts")
+    startRunWith("PLAYER_SHIP_HARD")
+    apOnRunEnd("victory")
+    check(not apVictoryStillCounts("PLAYER_SHIP_ROCK"), "two victories reach the goal: nothing more counts")
+    shipDone()
+end)
+
 test("journal: the items of the list sent at connection came while away, a later one during the session", function()
     sim.durable = {}
     apJournalNewLaunchForTesting()

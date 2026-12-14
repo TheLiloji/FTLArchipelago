@@ -510,6 +510,7 @@
     "dash.ships.needs_a": "{letter}: needs A",
     "dash.journal.live": "This session",
     "dash.journal.away": "Since your last session",
-    "dash.journal.earlier": "Earlier"
+    "dash.journal.earlier": "Earlier",
+    "dash.ships.victory_counts": "A victory counts"
   }
 }

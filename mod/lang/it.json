@@ -510,6 +510,7 @@
     "dash.ships.needs_a": "{letter}: serve A",
     "dash.journal.live": "Questa sessione",
     "dash.journal.away": "Dall'ultima sessione",
-    "dash.journal.earlier": "Prima"
+    "dash.journal.earlier": "Prima",
+    "dash.ships.victory_counts": "Una vittoria conta"
   }
 }
