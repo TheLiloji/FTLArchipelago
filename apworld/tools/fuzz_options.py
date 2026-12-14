@@ -42,7 +42,7 @@ warnings.simplefilter("ignore")
 
 from BaseClasses import CollectionState  # noqa: E402
 from Fill import FillError, distribute_items_restrictive  # noqa: E402
-from Options import Choice, NamedRange, OptionSet, Range, Toggle  # noqa: E402
+from Options import Choice, NamedRange, OptionCounter, OptionSet, Range, Toggle  # noqa: E402
 from test.general import setup_multiworld  # noqa: E402
 from worlds.ftl import FTLWorld, data  # noqa: E402
 from worlds.ftl.options import FTLOptions  # noqa: E402
@@ -74,6 +74,9 @@ def sample(rng: random.Random, name: str, option: type) -> object:
         return rng.randint(option.range_start, option.range_end)
     if issubclass(option, (Choice, Toggle)):
         return rng.choice(sorted(option.options.values()))
+    if issubclass(option, OptionCounter):
+        keys = sorted(option.valid_keys)
+        return {key: rng.randint(option.min or 0, option.max or 100) for key in rng.sample(keys, rng.randint(0, len(keys)))}
     raise SystemExit(f"unhandled option type: {name} ({option})")
 
 
