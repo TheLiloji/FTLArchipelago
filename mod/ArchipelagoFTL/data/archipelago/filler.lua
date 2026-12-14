@@ -548,6 +548,21 @@ local function deliverOne(descriptor)
         return true
     end
 
+    -- hidden_flagship: the coordinates open the exit of sector 7 for every ship.
+    if descriptor.kind == "flagship" then
+        local inventory = _G.apInventory
+        if inventory == nil then
+            return false
+        end
+        inventory.flagship = true
+        fillerLog("flagship coordinates received")
+        if _G.apNotifyItem and not descriptor.isReplay then
+            _G.apNotifyItem(descriptor.display or apT("gift.something"), descriptor.sender,
+                descriptor.sender == nil and not _G.apSoloEnabled)
+        end
+        return true
+    end
+
     if descriptor.kind == "archive" then
         local inventory = _G.apInventory
         if inventory == nil then
@@ -959,6 +974,7 @@ _G.apSupportedKinds = {
     beacon_checks = true,
     -- Nor this: sector and Flagship checks shared by a cruiser's layouts (checks.lua).
     ship_progression = true,
+    flagship = true,
 }
 
 _G.apSupportedResources = {}

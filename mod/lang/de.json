@@ -512,6 +512,8 @@
     "dash.journal.away": "Seit der letzten Sitzung",
     "dash.journal.earlier": "Früher",
     "dash.ships.victory_counts": "Ein Sieg zählt",
-    "deathlink.effect.ship_kill": "dein Schiff wurde zerstört"
+    "deathlink.effect.ship_kill": "dein Schiff wurde zerstört",
+    "flagship.hidden": "Dieser Ausgang ist zu: das Flagship bleibt versteckt, bis die Multiworld die Flagship Coordinates findet.",
+    "flagship.found": "Flagship Coordinates erhalten: der Weg zum Flagship ist offen."
   }
 }

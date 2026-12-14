@@ -526,6 +526,11 @@ des Runs, oder erkunde wie gewohnt. Die Checks des übersprungenen Sektors warte
 Jedes Layout braucht Sector Passes, um tiefer zu kommen: den ersten, um Sektor 4 zu verlassen, den zweiten für
 Sektor 7. Ohne sie bleibt der Ausgang zu, und das Spiel sagt warum. Zwei Gegenstände pro Layout.
 
+#### Hidden Flagship
+
+`hidden_flagship` · `off` / `in_pool` / `with_hint` · Standard `off`\
+Das Flagship bleibt versteckt, bis die Multiworld die Flagship Coordinates findet: vorher verlässt kein Schiff Sektor 7. Ein Item für alle Schiffe. `in_pool` legt es in den Pool, `with_hint` auch und gibt gleich zu Beginn einen Hinweis darauf.
+
 #### Event Beacons
 
 `event_beacons` · `marked`, `important`, `hidden` · Standard `important`\

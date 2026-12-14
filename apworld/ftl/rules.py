@@ -583,6 +583,13 @@ def shop_slot_owners(world: "FTLWorld", location: data.Location, layouts) -> lis
     return [layout for layout in layouts if layout.blueprint == owner.blueprint]
 
 
+def needs_flagship_coordinates(world: "FTLWorld", location: data.Location) -> bool:
+    """hidden_flagship: sector 8 and the Flagship wait for the Flagship Coordinates."""
+    if not world.options.hidden_flagship:
+        return False
+    return location_needs_flagship(location) or location_depth(location, bool(world.options.shop_by_sector)) >= 8
+
+
 def _sector_lock_rule(world: "FTLWorld", location: data.Location, layouts) -> Callable[[CollectionState], bool] | None:
     depth = location_depth(location, bool(world.options.shop_by_sector))
     count = 2 if depth >= 8 or location_needs_flagship(location) else (1 if depth >= 5 else 0)
@@ -627,6 +634,12 @@ def set_rules(world: "FTLWorld") -> None:
             if rule is not None:
                 add_rule(world.get_location(location.name), rule)
 
+    if world.options.hidden_flagship:
+        for location in world.created_locations:
+            if needs_flagship_coordinates(world, location):
+                add_rule(world.get_location(location.name),
+                         lambda state: state.has(data.FLAGSHIP_ITEM_NAME, player))
+
     _set_system_rules(world, layouts)
 
     fleet = _location_of_achievement(world, "ACH_UNLOCK_ALL")
@@ -635,6 +648,9 @@ def set_rules(world: "FTLWorld") -> None:
         add_rule(world.get_location(fleet.name), lambda state: state.has_all(keys, player))
 
     goal_rule = _goal_rule(world)
+    if world.options.hidden_flagship:
+        victory_rule = goal_rule
+        goal_rule = lambda state: state.has(data.FLAGSHIP_ITEM_NAME, player) and victory_rule(state)
     set_rule(world.get_location(world.goal_location_name), goal_rule)
     world.multiworld.completion_condition[player] = goal_rule
 

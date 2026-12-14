@@ -512,6 +512,11 @@ sector's checks wait for another run.
 Each layout needs Sector Passes to go deeper: the first to leave sector 4, the second to leave sector 7. Without
 them the exit stays shut, and the game says why. Two items per layout.
 
+#### Hidden Flagship
+
+`hidden_flagship` · `off` / `in_pool` / `with_hint` · default `off`\
+The Flagship hides until the multiworld finds the Flagship Coordinates: no ship can leave sector 7 before. One item for every ship. `in_pool` puts it in the pool, `with_hint` does the same and hints it from the start.
+
 #### Event Beacons
 
 `event_beacons` · `marked`, `important`, `hidden` · default `important`\

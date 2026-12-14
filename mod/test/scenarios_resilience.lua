@@ -1375,6 +1375,38 @@ test("sector locks: the exit of sector 4 stays shut without a pass, and opens wh
     _G.apInventory.passes = nil
 end)
 
+test("hidden flagship: the exit of sector 7 stays shut for every ship until the coordinates come in", function()
+    apContractResetForTesting()
+    _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+    applySeed({ options = { hidden_flagship = 1 } })
+    apInventoryMarkSynced()
+    sim.startRun(true)
+    sim.starMap.worldLevel = 3
+    sim.starMap.currentLoc = sim.makeLocation()
+    sim.starMap.currentLoc.beacon = true
+    sim.jumpArrive()
+    equals(sim.starMap.currentLoc.beacon, true, "sector 4 is not touched")
+    sim.starMap.worldLevel = 6
+    sim.clearLog()
+    sim.starMap.currentLoc = sim.makeLocation()
+    sim.starMap.currentLoc.beacon = true
+    sim.jumpArrive()
+    equals(sim.starMap.currentLoc.beacon, false, "sector 7 without the coordinates: shut")
+    check(shownKey("flagship.hidden"), "and the player is told why")
+    apQueueItem({ kind = "flagship", display = "Flagship Coordinates" })
+    sim.tick(121)
+    equals(sim.starMap.currentLoc.beacon, true, "the coordinates came in: open")
+    check(shownKey("flagship.found"), "and the player is told")
+    applySeed({ options = { hidden_flagship = 0 } })
+    _G.apInventory.flagship = nil
+    sim.starMap.currentLoc = sim.makeLocation()
+    sim.starMap.currentLoc.beacon = true
+    sim.jumpArrive()
+    equals(sim.starMap.currentLoc.beacon, true, "option off: sector 7 opens as before")
+    sim.starMap.worldLevel = 0
+    applySeed({})
+end)
+
 test("sector locks: a run continued on the exit beacon stays shut, even when FTL rebuilds the map", function()
     apContractResetForTesting()
     _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }

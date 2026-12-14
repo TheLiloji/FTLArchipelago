@@ -521,6 +521,11 @@ siempre. Los checks del sector saltado esperan otra run.
 Cada layout necesita Sector Passes para ir más lejos: el primero para salir del sector 4, el segundo para salir
 del sector 7. Sin ellos la salida sigue cerrada, y el juego dice por qué. Dos objetos por layout.
 
+#### Hidden Flagship
+
+`hidden_flagship` · `off` / `in_pool` / `with_hint` · por defecto `off`\
+El Flagship sigue oculto hasta que el multiworld encuentre las Flagship Coordinates: ninguna nave sale del sector 7 antes. Un solo objeto para todas las naves. `in_pool` lo pone en el pool, `with_hint` también y da su pista desde el principio.
+
 #### Event Beacons
 
 `event_beacons` · `marked`, `important`, `hidden` · por defecto `important`\

@@ -399,6 +399,22 @@ class SectorLocks(Toggle):
     display_name = "Sector Locks"
 
 
+class HiddenFlagship(Choice):
+    """The Flagship hides until the multiworld finds its coordinates: no ship can leave sector 7 before the
+    "Flagship Coordinates" item comes in. One item, for every ship.
+
+    off: the Flagship is where it always is.
+    in_pool: the item is somewhere in the multiworld, go find it.
+    with_hint: the same, and you get a hint at the start telling where it is.
+    """
+
+    display_name = "Hidden Flagship"
+    option_off = 0
+    option_in_pool = 1
+    option_with_hint = 2
+    default = option_off
+
+
 class KestrelKey(Toggle):
     """When your starting ship is not the Kestrel, the Kestrel Cruiser A needs its key like any other ship.
     Off: the Kestrel A is always yours, as before. FTL still lets you pick it in the hangar; a run with it
@@ -1178,6 +1194,7 @@ class FTLOptions(PerGameCommonOptions):
     shop_deal_scrap: ShopDealScrap
     kestrel_key: KestrelKey
     sector_locks: SectorLocks
+    hidden_flagship: HiddenFlagship
     archives: Archives
     archives_required: ArchivesRequired
     victory_layouts: VictoryLayouts
@@ -1276,7 +1293,7 @@ ftl_option_groups = [
     ),
     OptionGroup(
         "Runs",
-        [HeadStarts, RunStartScrap, SectorSkip, SectorLocks, EventBeacons, SectorLogic, ModLanguage],
+        [HeadStarts, RunStartScrap, SectorSkip, SectorLocks, HiddenFlagship, EventBeacons, SectorLogic, ModLanguage],
         start_collapsed=True,
     ),
     OptionGroup(
