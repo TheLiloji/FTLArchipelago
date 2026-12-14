@@ -531,6 +531,11 @@ des Runs, oder erkunde wie gewohnt. Die Checks des übersprungenen Sektors warte
 Jedes Layout braucht Sector Passes, um tiefer zu kommen: den ersten, um Sektor 4 zu verlassen, den zweiten für
 Sektor 7. Ohne sie bleibt der Ausgang zu, und das Spiel sagt warum. Zwei Gegenstände pro Layout.
 
+#### Sector Passes in Keys
+
+`sector_passes_in_keys` · `true` / `false` · Standard `false`\
+Mit Sector Locks gibt es keine Sector Pass Items: der Schiffsschlüssel trägt sie. Der Schlüssel kommt einmal pro Layout, dann zweimal mehr pro Layout: zuerst die Layouts (A, B, C), dann der erste Pass jedes Layouts, dann der zweite. Layout Unlocks wird progressive. Ohne Sector Locks wirkungslos.
+
 #### Hidden Flagship
 
 `hidden_flagship` · `off` / `in_pool` / `with_hint` · Standard `off`\

@@ -569,6 +569,13 @@ def sector_pass_needs(world: "FTLWorld", layout: data.Layout, count: int) -> tup
     """sector_locks: the passes a layout needs to go past sector 4 (one) or 7 (two)."""
     if not world.options.sector_locks or count <= 0:
         return ()
+    if options_module.passes_in_keys(world.options):
+        # The key carries the passes: as many more copies as the one giving this pass, minus those the layout
+        # itself already asks (layout_requirements, added to these).
+        key = data.SHIP_KEY_NAMES[layout.ship]
+        copies = options_module.key_copies(world.options, layout.ship)
+        wanted = [position + 1 for position, entry in enumerate(copies) if entry == "pass:" + layout.blueprint]
+        return (key,) * (wanted[count - 1] - layout_requirements(world, layout).count(key))
     return (f"Sector Pass ({layout.display})",) * count
 
 

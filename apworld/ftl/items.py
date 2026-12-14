@@ -144,7 +144,7 @@ def enabled_items(options, shop_items: tuple[data.ShopItem, ...] = ()) -> tuple[
             if item.blueprint in shop_blueprints and ftl_options.bundle_size(options, item.family) == 1:
                 kept.append(item)
         elif group == data.GROUP_SECTOR_PASSES:
-            if options.sector_locks and item.blueprint in layouts:
+            if options.sector_locks and item.blueprint in layouts and not ftl_options.passes_in_keys(options):
                 kept.append(item)
         elif group == data.GROUP_FLAGSHIP:
             if options.hidden_flagship:

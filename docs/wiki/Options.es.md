@@ -526,6 +526,11 @@ siempre. Los checks del sector saltado esperan otra run.
 Cada layout necesita Sector Passes para ir más lejos: el primero para salir del sector 4, el segundo para salir
 del sector 7. Sin ellos la salida sigue cerrada, y el juego dice por qué. Dos objetos por layout.
 
+#### Sector Passes in Keys
+
+`sector_passes_in_keys` · `true` / `false` · por defecto `false`\
+Con Sector Locks, no hay objetos Sector Pass: la llave de la nave los lleva. La llave llega una vez por layout, y luego dos veces más por layout: primero los layouts (A, B, C), luego el primer pase de cada layout, luego el segundo. Layout Unlocks pasa a progressive. Sin Sector Locks no hace nada.
+
 #### Hidden Flagship
 
 `hidden_flagship` · `off` / `in_pool` / `with_hint` · por defecto `off`\

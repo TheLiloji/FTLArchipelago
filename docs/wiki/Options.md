@@ -517,6 +517,11 @@ sector's checks wait for another run.
 Each layout needs Sector Passes to go deeper: the first to leave sector 4, the second to leave sector 7. Without
 them the exit stays shut, and the game says why. Two items per layout.
 
+#### Sector Passes in Keys
+
+`sector_passes_in_keys` · `true` / `false` · default `false`\
+With Sector Locks, no Sector Pass items: the ship's key carries them. The key comes once per layout, then twice more per layout: first the layouts (A, B, C), then each layout's first pass, then its second. Layout Unlocks becomes progressive. Does nothing without Sector Locks.
+
 #### Hidden Flagship
 
 `hidden_flagship` · `off` / `in_pool` / `with_hint` · default `off`\

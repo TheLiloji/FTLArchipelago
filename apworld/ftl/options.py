@@ -399,6 +399,16 @@ class SectorLocks(Toggle):
     display_name = "Sector Locks"
 
 
+class SectorPassesInKeys(Toggle):
+    """With Sector Locks: no Sector Pass items, a ship's key carries them. The key comes once per layout, then
+    twice more per layout: the first copies give the layouts (A, then B, then C), the next round gives each layout
+    its first pass, the last round its second pass. Layout Unlocks becomes progressive. Does nothing without
+    Sector Locks.
+    """
+
+    display_name = "Sector Passes in Keys"
+
+
 class HiddenFlagship(Choice):
     """The Flagship hides until the multiworld finds its coordinates: no ship can leave sector 7 before the
     "Flagship Coordinates" item comes in. One item, for every ship.
@@ -1207,6 +1217,7 @@ class FTLOptions(PerGameCommonOptions):
     shop_deal_scrap: ShopDealScrap
     kestrel_key: KestrelKey
     sector_locks: SectorLocks
+    sector_passes_in_keys: SectorPassesInKeys
     hidden_flagship: HiddenFlagship
     archives: Archives
     archives_required: ArchivesRequired
@@ -1306,7 +1317,7 @@ ftl_option_groups = [
     ),
     OptionGroup(
         "Runs",
-        [HeadStarts, RunStartScrap, SectorSkip, SectorLocks, HiddenFlagship, EventBeacons, SectorLogic, ModLanguage],
+        [HeadStarts, RunStartScrap, SectorSkip, SectorLocks, SectorPassesInKeys, HiddenFlagship, EventBeacons, SectorLogic, ModLanguage],
         start_collapsed=True,
     ),
     OptionGroup(
@@ -1468,12 +1479,28 @@ def item_copies(options: FTLOptions, item: data.Item) -> int:
     if item.group == data.GROUP_SABOTAGE:
         return getattr(options, "flagship_sabotage_items").value
     if item.group == data.GROUP_SHIP_KEYS and item.count and progressive_ship_keys(options):
-        return max(1, len(progressive_layouts(options, item.ship)))
+        return max(1, len(key_copies(options, item.ship)))
     return item.count
 
 
 def progressive_ship_keys(options) -> bool:
     return options.layout_unlocks == options.layout_unlocks.option_progressive
+
+
+def passes_in_keys(options) -> bool:
+    """sector_passes_in_keys, and it only acts with sector_locks (generate_early made the keys progressive)."""
+    return bool(getattr(options, "sector_passes_in_keys", False)) and bool(options.sector_locks)
+
+
+def key_copies(options, ship: str) -> tuple[str, ...]:
+    """What each copy of a progressive ship key gives, in order: a layout's blueprint, or "pass:" and the
+    blueprint of the layout that copy gives a Sector Pass to (sector_passes_in_keys)."""
+    layouts = progressive_layouts(options, ship)
+    copies = [layout.blueprint for layout in layouts]
+    if passes_in_keys(options):
+        for _ in range(2):
+            copies.extend("pass:" + layout.blueprint for layout in layouts)
+    return tuple(copies)
 
 
 def progressive_layouts(options, ship: str) -> tuple[data.Layout, ...]:

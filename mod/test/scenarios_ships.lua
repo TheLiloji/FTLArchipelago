@@ -256,6 +256,34 @@ test("ships: a progressive ship key gives the A with its first copy, the B with 
     shipDone()
 end)
 
+test("ships: with the passes in the key, the copies after the layouts are Sector Passes and count in logic", function()
+    local progressive = {}
+    for name, descriptor in pairs(SHIP_ITEMS) do progressive[name] = descriptor end
+    progressive["Engi Cruiser Key"] = { k = "progressive_ship", bp = "PLAYER_SHIP_CIRCLE",
+                                        bps = { "PLAYER_SHIP_CIRCLE", "PLAYER_SHIP_CIRCLE_2",
+                                                "pass:PLAYER_SHIP_CIRCLE", "pass:PLAYER_SHIP_CIRCLE_2",
+                                                "pass:PLAYER_SHIP_CIRCLE", "pass:PLAYER_SHIP_CIRCLE_2" } }
+    progressive["Layout B - Engi Cruiser"] = nil
+    local logic = { layouts = { PLAYER_SHIP_CIRCLE = { "Engi Cruiser Key" } },
+                    passes = { PLAYER_SHIP_CIRCLE = { k = "Engi Cruiser Key", n = { 3, 5 } } },
+                    checks = { ["PLAYER_SHIP_CIRCLE:sector:5"] = { ways = { { l = "PLAYER_SHIP_CIRCLE", i = {} } },
+                                                                   bp = 0, pass = 1 } },
+                    blueprint_items = {} }
+    local seed = { items = progressive, kinds = { "ship", "filler", "progressive_ship" },
+                   kinds_required = { "ship", "progressive_ship" }, logic = logic }
+    local key = "Engi Cruiser Key"
+    shipConnect({ "Kestrel Cruiser Key", key, key }, seed)
+    check(sim.unlocked["PLAYER_SHIP_CIRCLE_2"], "two copies: both layouts")
+    equals((_G.apInventory.passes or {}).PLAYER_SHIP_CIRCLE, nil, "no pass yet")
+    equals(apInLogic("PLAYER_SHIP_CIRCLE:sector:5"), false, "sector 5 waits for the pass")
+    shipConnect({ "Kestrel Cruiser Key", key, key, key }, seed)
+    equals(_G.apInventory.passes.PLAYER_SHIP_CIRCLE, 1, "the third copy is the A's first pass")
+    equals(_G.apInventory.passes.PLAYER_SHIP_CIRCLE_2, nil, "not the B's")
+    equals(apInLogic("PLAYER_SHIP_CIRCLE:sector:5"), true, "and sector 5 is in logic")
+    _G.apInventory.passes = nil
+    shipDone()
+end)
+
 test("ships: a Type C without its ship's key is refused, and waits in the hangar for the key", function()
     shipConnect({ "Kestrel Cruiser Key", "Layout C - Mantis Cruiser" })
     check(not sim.unlocked["PLAYER_SHIP_MANTIS_3"], "the Mantis C is not unlocked without the Mantis key")
