@@ -319,6 +319,12 @@ Pakete des Ladens.
 Den Reaktor zu verbessern schickt Checks bei Leistung 10, 15, 20 und 25, in jedem Run. Die Logik erwartet sie
 etwa in den Sektoren 2, 4, 6 und 7.
 
+#### Beacon Checks
+
+`beacon_checks` · 0 bis 10 · Standard `0`\
+Beacons zu erkunden schickt Checks: Explore 25 Beacons, 50, 75... bis zu dieser Zahl. Beacons zählen über alle Runs
+des Seeds, mit jedem Schiff, also zählt auch ein verlorener Run.
+
 #### Combat Checks per Ship
 
 `combat_checks` · 0 bis 10 · Standard `0`\
@@ -621,9 +627,12 @@ Diese Optionen sind nicht im Options Creator, nur in der YAML. Fast niemand brau
 
 #### Goal
 
-`goal` · `victory_count`, `victory_selection` · Standard `victory_count`\
+`goal` · `victory_count`, `victory_selection`, `ship_victory_count` · Standard `victory_count`\
 `victory_count`: mit Victories Required verschiedenen Layouts gewinnen. `victory_selection`: mit jedem in
 **Victory Layouts** gelisteten Layout gewinnen, und nur mit diesen.
+`ship_victory_count`: mit Victories Required verschiedenen Kreuzern gewinnen (Kestrel A und B zählen als einer).
+Sektor- und Flagship-Checks teilen sich alle Layouts eines Kreuzers. Nur Grundspiel: unter Multiverse wird es zu
+`victory_count`.
 
 #### Victory Layouts
 

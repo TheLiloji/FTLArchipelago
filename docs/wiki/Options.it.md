@@ -315,6 +315,12 @@ vendono solo i pacchi del negozio.
 Potenziare il reattore manda check a potenza 10, 15, 20 e 25, in qualsiasi run. La logica se li aspetta verso i
 settori 2, 4, 6 e 7.
 
+#### Beacon Checks
+
+`beacon_checks` · da 0 a 10 · predefinito `0`\
+Esplorare i beacon manda check: Explore 25 Beacons, 50, 75... fino a questo numero. I beacon contano su tutte le
+run del seed, con qualsiasi nave, quindi anche una run persa conta.
+
 #### Combat Checks per Ship
 
 `combat_checks` · da 0 a 10 · predefinito `0`\
@@ -617,9 +623,12 @@ Queste opzioni non sono nel creatore di opzioni, solo nello YAML. Quasi nessuno 
 
 #### Goal
 
-`goal` · `victory_count`, `victory_selection` · predefinito `victory_count`\
+`goal` · `victory_count`, `victory_selection`, `ship_victory_count` · predefinito `victory_count`\
 `victory_count`: vincere con Victories Required layout diversi. `victory_selection`: vincere con ogni layout di
 **Victory Layouts**, e solo con quelli.
+`ship_victory_count`: vincere con Victories Required incrociatori diversi (Kestrel A e B contano come uno). I check
+di settore e del Flagship sono condivisi da tutti i layout di un incrociatore. Solo gioco base: con Multiverse
+diventa `victory_count`.
 
 #### Victory Layouts
 

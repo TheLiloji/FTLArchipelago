@@ -314,6 +314,12 @@ só vendem os pacotes da loja.
 Melhorar o reator envia checks com potência 10, 15, 20 e 25, em qualquer run. A lógica espera-os por volta dos
 setores 2, 4, 6 e 7.
 
+#### Beacon Checks
+
+`beacon_checks` · 0 a 10 · por omissão `0`\
+Explorar balizas envia checks: Explore 25 Beacons, 50, 75... até este número. As balizas contam em todas as runs
+da seed, com qualquer nave, por isso uma run perdida também conta.
+
 #### Combat Checks per Ship
 
 `combat_checks` · 0 a 10 · por omissão `0`\
@@ -611,9 +617,12 @@ Estas opções não estão no criador de opções, só no YAML. Quase ninguém p
 
 #### Goal
 
-`goal` · `victory_count`, `victory_selection` · por omissão `victory_count`\
+`goal` · `victory_count`, `victory_selection`, `ship_victory_count` · por omissão `victory_count`\
 `victory_count`: ganhar com Victories Required layouts diferentes. `victory_selection`: ganhar com cada layout de
 **Victory Layouts**, e só com esses.
+`ship_victory_count`: ganhar com Victories Required cruzadores diferentes (Kestrel A e B contam como um). Os checks
+de setor e do Flagship são partilhados por todos os layouts de um cruzador. Só jogo base: com Multiverse passa a
+`victory_count`.
 
 #### Victory Layouts
 
