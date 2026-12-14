@@ -7232,11 +7232,11 @@ test("screen: the panel fits in its box, even packed full", function()
     for _, page in ipairs({ "overview", "ships", "systems" }) do
         apDashboardPage(page)
         sim.renderGui()
-        -- The window is a picture of the whole screen: its box is the area a click must hit to keep it open.
+        -- The window is cut from the game's Options window: its box is the area a click must hit to keep it open.
         local box
         for _, image in ipairs(sim.images) do
-            if tostring(image.texture.name):match("^archipelago/dash/%a+/frame%.png$") then
-                box = { y = 56, h = 608 }
+            if tostring(image.texture.name) == "optionsUI_new.png" then
+                box = apDashboardAreaForTesting("window")
             end
         end
         check(box ~= nil, page .. ": the panel draws its box")
