@@ -170,6 +170,13 @@ class FTLWorld(World):
                 warn("FTL (%s): goal ship_victory_count: shop_per_ship per_layout becomes per_class.",
                      self.player_name)
                 self.options.shop_per_ship.value = self.options.shop_per_ship.option_per_class
+        if self.options.sector_passes_in_keys and self.options.sector_locks:
+            if not options.progressive_ship_keys(self.options):
+                warn("FTL (%s): sector_passes_in_keys gives the layouts with the key: layout_unlocks becomes "
+                     "progressive.", self.player_name)
+                self.options.layout_unlocks.value = options.LayoutUnlocks.option_progressive
+        elif self.options.sector_passes_in_keys:
+            warn("FTL (%s): sector_passes_in_keys does nothing without sector_locks.", self.player_name)
         if (self.options.goal == options.Goal.option_victory_count
                 and 0 < reachable < self.options.victories_required.value):
             warn("FTL (%s): victories_required (%d) is higher than the %d layouts ship_layouts and "
@@ -332,8 +339,7 @@ class FTLWorld(World):
                 descriptor["k"] = data.KIND_LAYOUT
             if item.group == data.GROUP_SHIP_KEYS and options.progressive_ship_keys(self.options):
                 descriptor["k"] = data.KIND_PROGRESSIVE_SHIP
-                descriptor["bps"] = [layout.blueprint
-                                     for layout in options.progressive_layouts(self.options, item.ship)]
+                descriptor["bps"] = list(options.key_copies(self.options, item.ship))
             if name in self.system_unlocks:
                 descriptor["ub"] = True
             if item.kind == data.KIND_BUNDLE:
@@ -387,7 +393,8 @@ class FTLWorld(World):
                                             "system_install", "run_start_scrap", "combat_check_scrap",
                                             "shop_hints", "combat_checks_mode", "flagship_sabotage",
                                             "sector_skip", "shop_deal_scrap", "sector_locks", "event_checks",
-                                            "run_start_copies", "hidden_flagship"),
+                                            "run_start_copies", "hidden_flagship",
+                                            "flagship_sabotage_items", "sector_passes_in_keys"),
             "tracker": self._tracker_data(),
             "logic": self._logic_for_the_mod(),
             "kestrel_locked": not locations.always_unlocked(self.options),
@@ -437,11 +444,20 @@ class FTLWorld(World):
                                          "pass": passes}
         return {
             "layouts": {layout.blueprint: list(rules.layout_requirements(self, layout)) for layout in layouts},
-            "passes": {layout.blueprint: f"Sector Pass ({layout.display})" for layout in layouts},
+            "passes": {layout.blueprint: self._pass_for_the_mod(layout) for layout in layouts},
             "checks": checks,
             "blueprint_items": sorted(item.name for item in data.ITEMS if item.group == data.GROUP_BLUEPRINTS),
             "unlocks": dict(sorted(self.system_unlocks.items())),
         }
+
+    def _pass_for_the_mod(self, layout: data.Layout) -> Any:
+        """The item a layout's passes are, or with sector_passes_in_keys its key and how many copies each pass asks."""
+        if not options.passes_in_keys(self.options):
+            return f"Sector Pass ({layout.display})"
+        copies = options.key_copies(self.options, layout.ship)
+        wanted = "pass:" + layout.blueprint
+        return {"k": data.SHIP_KEY_NAMES[layout.ship],
+                "n": [position + 1 for position, entry in enumerate(copies) if entry == wanted]}
 
     def _tracker_data(self) -> dict[str, Any]:
         """What Universal Tracker needs to rebuild the same locations and logic: every option, and the random draws."""

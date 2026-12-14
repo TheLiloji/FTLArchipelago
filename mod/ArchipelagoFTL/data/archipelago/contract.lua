@@ -333,8 +333,15 @@ function apInLogic(checkKey)
         local passName = (logic.passes or {})[way.l]
         local needs = (logic.layouts or {})[way.l]
         local aboard = owner == nil or way.l == owner or (perClass and way.l:gsub("_[23]$", "") == owner)
-        if needs ~= nil and aboard and hasAll(counts, needs) and hasAll(counts, way.i)
-            and ((entry.pass or 0) == 0 or (passName ~= nil and (counts[passName] or 0) >= entry.pass)) then
+        local passed = (entry.pass or 0) == 0
+        if not passed and type(passName) == "table" then
+            -- sector_passes_in_keys: the key, as many copies as the one carrying that pass.
+            local wanted = (passName.n or {})[entry.pass]
+            passed = wanted ~= nil and (counts[passName.k] or 0) >= wanted
+        elseif not passed then
+            passed = passName ~= nil and (counts[passName] or 0) >= entry.pass
+        end
+        if needs ~= nil and aboard and hasAll(counts, needs) and hasAll(counts, way.i) and passed then
             return true
         end
     end

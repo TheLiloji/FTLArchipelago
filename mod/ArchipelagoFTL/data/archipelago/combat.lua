@@ -312,9 +312,11 @@ end)
 local SABOTAGE_STEPS = { "hull", "shields", "hull", "weapons", "hull" }
 local SHIELDS, WEAPONS = 0, 3
 
+-- flagship_sabotage_items: each "Flagship Sabotage" received adds one step to the option's.
 local function sabotageLevel()
     local value = _G.apSeedOption and apSeedOption("flagship_sabotage")
-    return math.max(0, math.min(#SABOTAGE_STEPS, math.floor(tonumber(value) or 0)))
+    local received = tonumber((_G.apInventory or {}).sabotage) or 0
+    return math.max(0, math.min(#SABOTAGE_STEPS, math.floor((tonumber(value) or 0) + received)))
 end
 
 local function lowerSystem(enemy, id)

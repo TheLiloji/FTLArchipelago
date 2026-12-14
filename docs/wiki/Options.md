@@ -165,6 +165,11 @@ The multiworld weakens the Flagship. Each level adds something, and it applies t
 1 is hull -10 %, 2 adds shields -1, 3 makes it hull -20 %, 4 adds weapons -1, 5 makes it hull -30 %. A message
 tells you the level when the Flagship arrives. Good for a group that wants to finish faster.
 
+#### Flagship Sabotage Items
+
+`flagship_sabotage_items` · 0 to 5 · default `0`\
+Puts this many Flagship Sabotage items in the multiworld (0 to 5). Each one received adds a step to Flagship Sabotage, up to its 5 steps.
+
 #### Archives
 
 `archives` · 0 to 50 · default `12`\
@@ -285,6 +290,10 @@ one with Type A, B or C sends the same check.
 `general_achievements` · `disabled`, `basic`, `most`, `all` · default `most`\
 Which of the 21 general achievements send a check. `basic`: the easy ones, like reaching sector 8. `most`: also
 the harder ones earned over a run. `all`: every one, the very hard ones too.
+
+`basic` (7): Rule Ten: Greed is Eternal, Just Getting Started, Federation Base in Range, Warlord, Your Own Fleet, Federation Victory (Easy), Federation Victory (Normal). Rule Ten, Warlord and Your Own Fleet need Cross-Run Achievement Checks.\
+`most` adds (7): Living off the Land, No Redshirts Here, Technophobia, Ballistophobia, On a Wing and a Prayer, I don't need no stinkin' upgrades!, Coming in for my Pacifism run!.\
+`all` adds (7): Astronomically Low Odds, BOARDING OBJECTIVE SUCCESSFUL, Some people just like to watch ships burn, Trustworthy Auto-Pilot, They never saw it coming, Slice and Dice, Victory through Asphyxiation.
 
 #### Cross-Run Achievement Checks
 
@@ -513,6 +522,11 @@ sector's checks wait for another run.
 `sector_locks` · `true` / `false` · default `false`\
 Each layout needs Sector Passes to go deeper: the first to leave sector 4, the second to leave sector 7. Without
 them the exit stays shut, and the game says why. Two items per layout.
+
+#### Sector Passes in Keys
+
+`sector_passes_in_keys` · `true` / `false` · default `false`\
+With Sector Locks, no Sector Pass items: the ship's key carries them. The key comes once per layout, then twice more per layout: first the layouts (A, B, C), then each layout's first pass, then its second. Layout Unlocks becomes progressive. Does nothing without Sector Locks.
 
 #### Hidden Flagship
 

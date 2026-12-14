@@ -1811,6 +1811,18 @@ local function drawWindow()
     outline(switch.x, switch.y, switch.w, switch.h, "panel_edge", 1)
     textCenter(9, switch.x + switch.w / 2, switch.y + 6, switch.w - 8, "text", caption)
 
+    -- The corner button of a run, shown or hidden.
+    if _G.apHudButtonShown then
+        local label = apT(apHudButtonShown() and "dash.button.on" or "dash.button.off")
+        local buttonW = width(9, label) + 20
+        local toggle = { x = switch.x - 8 - buttonW, y = switch.y, w = buttonW, h = 22 }
+        state.areas.hudbutton = toggle
+        rect(toggle.x, toggle.y, toggle.w, toggle.h, hovered(toggle) and "hover" or "faint")
+        outline(toggle.x, toggle.y, toggle.w, toggle.h, "panel_edge", 1)
+        textCenter(9, toggle.x + toggle.w / 2, toggle.y + 6, toggle.w - 8, "text", label)
+        switch = toggle
+    end
+
     local footer = PAGES[state.page] == "chat" and "dash.footer.chat"
         or (inRun() and "dash.footer" or "dash.footer.hangar")
     local footerX = CONTENT.x + statusW + 14
@@ -2081,6 +2093,8 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
                 setOpen(false)
             elseif name == "theme" then
                 nextTheme()
+            elseif name == "hudbutton" then
+                apHudButtonToggle()
             elseif name == "deathlink" then
                 apDeathLinkToggle()
             elseif kind == "tab" then

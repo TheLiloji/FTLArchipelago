@@ -1331,6 +1331,32 @@ test("dashboard button: drawn in a run, coloured under the mouse, a click opens 
     apToggleHud()
 end)
 
+test("dashboard button: the switch in the footer hides it for good, and shows it again", function()
+    sim.startRun(true)
+    dashboardSeed()
+    openDashboard("overview")
+    check(sim.drawnText(apT("dash.button.on")), "the footer says the button is on")
+    local toggle = apDashboardAreaForTesting("hudbutton")
+    sim.click(toggle.x + 4, toggle.y + 4)
+    check(apDashboardOpen(), "the switch does not close the window")
+    equals(Hyperspace.metaVariables.ap_hud_button_off, 1, "kept in the profile")
+    sim.renderGui()
+    check(sim.drawnText(apT("dash.button.off")), "the footer says it is off")
+    closeDashboard()
+    local area = apHudButtonArea()
+    sim.images = {}
+    sim.renderGui()
+    for _, image in ipairs(sim.images) do
+        check(not (image.texture and image.texture.name == "ap_button.png"), "no button in the corner")
+    end
+    sim.click(area.x + 5, area.y + 5)
+    check(not apDashboardOpen(), "and a click there reaches the game")
+    openDashboard("overview")
+    sim.click(toggle.x + 4, toggle.y + 4)
+    equals(Hyperspace.metaVariables.ap_hud_button_off, 0, "a second click shows it again")
+    closeDashboard()
+end)
+
 test("dashboard button: not drawn outside a run", function()
     sim.startRun(true)
     sim.menuOpen = true

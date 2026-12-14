@@ -1306,6 +1306,33 @@ test("flagship sabotage: off by default, and an ordinary enemy is never touched"
     sim.enemy = nil
 end)
 
+test("flagship sabotage items: each one received adds a step, the same item sent again does not", function()
+    _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+    applySeed({ options = { flagship_sabotage = 1, flagship_sabotage_items = 2 } })
+    apQueueItem({ kind = "sabotage", index = 40, display = "Flagship Sabotage" })
+    apQueueItem({ kind = "sabotage", index = 41, display = "Flagship Sabotage" })
+    sim.startRun(true)
+    sim.tick(60)
+    apQueueItem({ kind = "sabotage", index = 41, display = "Flagship Sabotage" })
+    sim.tick(60)
+    equals(_G.apInventory.sabotage, 2, "two items, one of them sent twice: two steps")
+    local boss = sim.makeShip(1)
+    boss.myBlueprint = { blueprintName = "BOSS_3" }
+    boss.ship.hullIntegrity = { first = 30, second = 30 }
+    local capped = {}
+    boss.GetSystem = function(_, id)
+        return { GetMaxPower = function() return 4 end, SetPowerCap = function(_, cap) capped[id] = cap end }
+    end
+    sim.enemy = boss
+    sim.tick(2)
+    equals(boss.ship.hullIntegrity.first, 24, "the option's step and two items: level 3, hull -20 %")
+    equals(capped[0], 3, "and shields -1")
+    sim.enemy = nil
+    _G.apInventory.sabotage = nil
+    _G.apInventory.sabotageIndices = nil
+    applySeed({})
+end)
+
 test("reactor checks: each threshold the reactor reaches sends its check", function()
     apContractResetForTesting()
     apForgetChecksForTesting()

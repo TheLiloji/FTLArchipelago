@@ -165,6 +165,11 @@ Die Multiworld schwächt das Flaggschiff. Jede Stufe fügt etwas hinzu, und das 
 1 ist Hülle -10 %, 2 dazu Schilde -1, 3 macht Hülle -20 %, 4 dazu Waffen -1, 5 macht Hülle -30 %. Eine Meldung
 nennt die Stufe, wenn das Flaggschiff ankommt. Gut für eine Gruppe, die schneller fertig werden will.
 
+#### Flagship Sabotage Items
+
+`flagship_sabotage_items` · 0 bis 5 · Standard `0`\
+Legt so viele Flagship Sabotage Items in die Multiworld (0 bis 5). Jedes erhaltene fügt Flagship Sabotage eine Stufe hinzu, bis zu seinen 5 Stufen.
+
 #### Archives
 
 `archives` · 0 bis 50 · Standard `12`\
@@ -292,6 +297,10 @@ an das Layout: Mit Typ A, B oder C verdient, ist es derselbe Check.
 `general_achievements` · `disabled`, `basic`, `most`, `all` · Standard `most`\
 Welche der 21 allgemeinen Errungenschaften einen Check schicken. `basic`: die leichten, wie Sektor 8 erreichen.
 `most`: auch die schwereren, die man im Lauf eines Runs verdient. `all`: alle, auch die sehr schweren.
+
+`basic` (7): Rule Ten: Greed is Eternal, Just Getting Started, Federation Base in Range, Warlord, Your Own Fleet, Federation Victory (Easy), Federation Victory (Normal). Rule Ten, Warlord und Your Own Fleet brauchen Cross-Run Achievement Checks.\
+`most` fügt hinzu (7): Living off the Land, No Redshirts Here, Technophobia, Ballistophobia, On a Wing and a Prayer, I don't need no stinkin' upgrades!, Coming in for my Pacifism run!.\
+`all` fügt hinzu (7): Astronomically Low Odds, BOARDING OBJECTIVE SUCCESSFUL, Some people just like to watch ships burn, Trustworthy Auto-Pilot, They never saw it coming, Slice and Dice, Victory through Asphyxiation.
 
 #### Cross-Run Achievement Checks
 
@@ -527,6 +536,11 @@ des Runs, oder erkunde wie gewohnt. Die Checks des übersprungenen Sektors warte
 `sector_locks` · `true` / `false` · Standard `false`\
 Jedes Layout braucht Sector Passes, um tiefer zu kommen: den ersten, um Sektor 4 zu verlassen, den zweiten für
 Sektor 7. Ohne sie bleibt der Ausgang zu, und das Spiel sagt warum. Zwei Gegenstände pro Layout.
+
+#### Sector Passes in Keys
+
+`sector_passes_in_keys` · `true` / `false` · Standard `false`\
+Mit Sector Locks gibt es keine Sector Pass Items: der Schiffsschlüssel trägt sie. Der Schlüssel kommt einmal pro Layout, dann zweimal mehr pro Layout: zuerst die Layouts (A, B, C), dann der erste Pass jedes Layouts, dann der zweite. Layout Unlocks wird progressive. Ohne Sector Locks wirkungslos.
 
 #### Hidden Flagship
 

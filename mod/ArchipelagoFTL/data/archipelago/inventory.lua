@@ -287,8 +287,24 @@ function apInventoryAdd(descriptor)
         seen[descriptor.index ~= nil and descriptor.index >= 0 and descriptor.index or ("n" .. (#seen + 1))] = true
         local count = 0
         for _ in pairs(seen) do count = count + 1 end
-        local layouts = {}
-        for position = 1, math.min(count, #descriptor.bps) do layouts[#layouts + 1] = descriptor.bps[position] end
+        -- sector_passes_in_keys: a "pass:<layout>" copy is a Sector Pass for that layout, counted again each time.
+        local layouts, passes = {}, {}
+        for position = 1, math.min(count, #descriptor.bps) do
+            local entry = descriptor.bps[position]
+            local passFor = tostring(entry):match("^pass:(.+)$")
+            if passFor then
+                passes[passFor] = (passes[passFor] or 0) + 1
+            else
+                layouts[#layouts + 1] = entry
+            end
+        end
+        if next(passes) ~= nil then
+            _G.apInventory.passes = _G.apInventory.passes or {}
+            for blueprint, n in pairs(passes) do
+                _G.apInventory.passes[blueprint] = n
+                invLog("sector pass from the key: " .. blueprint .. " x" .. n)
+            end
+        end
         for _, blueprint in ipairs(layouts) do
             apInventoryAdd({ kind = "ship", bp = blueprint })
         end

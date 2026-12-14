@@ -155,10 +155,13 @@ def enabled_items(options, shop_items: tuple[data.ShopItem, ...] = ()) -> tuple[
             if locations.multiverse(options) and item.family == wanted:
                 kept.append(item)
         elif group == data.GROUP_SECTOR_PASSES:
-            if options.sector_locks and item.blueprint in layouts:
+            if options.sector_locks and item.blueprint in layouts and not ftl_options.passes_in_keys(options):
                 kept.append(item)
         elif group == data.GROUP_FLAGSHIP:
             if options.hidden_flagship:
+                kept.append(item)
+        elif group == data.GROUP_SABOTAGE:
+            if options.flagship_sabotage_items.value > 0:
                 kept.append(item)
         elif group == data.GROUP_BUNDLES:
             if int(item.name.rsplit(" ", 1)[1]) <= bundle_counts.get(item.family, 0):
