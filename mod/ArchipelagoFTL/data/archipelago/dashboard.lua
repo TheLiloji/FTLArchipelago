@@ -1938,7 +1938,7 @@ function apDashboardResetFilterForTesting()
 end
 
 function apDashboardToneForTesting(tone)
-    return THEME_COLORS[themeName()][tone]
+    return THEME_COLORS[themeName()][tone] or ui.COLOR[tone]
 end
 
 function apDashboardAreaForTesting(name)
