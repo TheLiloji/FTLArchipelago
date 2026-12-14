@@ -247,7 +247,9 @@ local function shipRows()
         end
         for key in pairs(book) do
             -- A class name can hold an underscore itself (Multiverse's PLAYER_SHIP_AUTO_FED).
+            -- Ship Victories seeds share their checks per cruiser: "cruiser:PLAYER_SHIP_HARD:sector:2".
             local prefix = tostring(key):match("^(PLAYER_SHIP_[%w_]+)")
+                or tostring(key):match("^cruiser:(PLAYER_SHIP_[%w_]-):")
             if prefix and prefix:gsub("_[23]$", "") == ship.name and not sentCheck(key) then
                 row.remaining = row.remaining + 1
             end
@@ -1755,7 +1757,19 @@ local function drawWindow()
     local footer = PAGES[state.page] == "chat" and "dash.footer.chat"
         or (inRun() and "dash.footer" or "dash.footer.hangar")
     local footerX = CONTENT.x + statusW + 14
-    text(9, footerX, FOOTER_Y + 9, switch.x - 12 - footerX, "label", apT(footer))
+    local footerW = switch.x - 12 - footerX
+    -- A long translation (French, German) loses its wide gaps first, then its last part, never a word cut in two.
+    local line = apT(footer)
+    for _, gap in ipairs({ "   ", "  " }) do
+        if width(9, line) <= footerW then break end
+        line = line:gsub("  +", gap)
+    end
+    while width(9, line) > footerW do
+        local shorter = line:match("^(.*%S)%s%s+%S.-$")
+        if not shorter then break end
+        line = shorter
+    end
+    text(9, footerX, FOOTER_Y + 9, footerW, "label", line)
 
     state.areas.close = CLOSE
     local closePic = themeImage(hovered(CLOSE) and "close_hover" or "close")

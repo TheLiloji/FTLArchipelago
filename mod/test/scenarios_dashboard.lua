@@ -168,6 +168,22 @@ test("dashboard: the ships page shows the unlocked layouts and the checks left p
     closeDashboard()
 end)
 
+test("dashboard: with Ship Victories, a cruiser card counts the checks its layouts share", function()
+    sim.startRun(true)
+    applySeed({
+        goal = { kind = "victories", count = 2, by_ship = true },
+        items = {},
+        loc = {
+            ["cruiser:PLAYER_SHIP_HARD:sector:2"] = "Kestrel Cruiser: Reach sector 2",
+            ["cruiser:PLAYER_SHIP_HARD:victory"] = "Kestrel Cruiser: Defeat the Flagship",
+        },
+    })
+    _G.apInventory.ships = { "PLAYER_SHIP_HARD" }
+    openDashboard("ships")
+    check(sim.drawnText(apT("dash.ships.remaining", { n = 2 })), "the Kestrel still has its two cruiser checks")
+    closeDashboard()
+end)
+
 test("dashboard: with sector locks, each ship card counts the Sector Passes of its layouts", function()
     sim.startRun(true)
     dashboardSeed()
@@ -1288,8 +1304,39 @@ test("dashboard theme: its colours stay in the dashboard", function()
     Hyperspace.metaVariables.ap_dash_theme = 0
 end)
 
+test("dashboard: a long footer drops its wide gaps, then its last part, instead of cutting a word", function()
+    sim.startRun(true)
+    dashboardSeed()
+    -- FTL's size 9 font is wider than the simulator's: about 6 pixels a letter.
+    local measure = Graphics.freetype.easy_measureWidth
+    Graphics.freetype.easy_measureWidth = function(size, value) return #tostring(value) * 6 end
+    for _, code in ipairs({ "fr", "de" }) do
+        apLangSet(code, "test")
+        openDashboard("ships")
+        local footer
+        for _, draw in ipairs(sim.draws) do
+            if tostring(draw.text):find(apT("dash.footer"):match("^(.-)%s%s"), 1, true) then footer = draw end
+        end
+        check(footer ~= nil, code .. ": the footer is drawn")
+        if footer then
+            check(Graphics.freetype.easy_measureWidth(9, footer.text) <= footer.maxWidth,
+                code .. ": the footer fits its room (" .. tostring(footer.text) .. ")")
+            check(not footer.text:find("%.%.%.$"), code .. ": no word is cut")
+        end
+    end
+    Graphics.freetype.easy_measureWidth = measure
+    apLangSet("en", "test")
+    closeDashboard()
+end)
+
 test("dashboard: tabs and buttons write capitals the way FTL does, accented letters too", function()
     equals(apUi.upper("Übersicht"), "ÜBERSICHT", "German")
     equals(apUi.upper("Systèmes"), "SYSTÈMES", "French")
     equals(apUi.upper("Diário"), "DIÁRIO", "Portuguese")
+    -- Windows under a cp1252 locale: string.upper turns byte 0x9C (oe) into 0x8C, the second byte of Ü becomes Ì.
+    local upper = string.upper
+    string.upper = function(value) return (upper(value):gsub("\156", "\140")) end
+    local ok, result = pcall(apUi.upper, "Übersicht")
+    string.upper = upper
+    equals(result, "ÜBERSICHT", "a code page locale does not change the bytes of accented letters")
 end)
