@@ -7048,6 +7048,51 @@ test("a whole crew teleporting to the enemy is not a lost run, and the victory s
     check(sim.logged("RUN END: victory"), "and the flagship destroyed after that is a victory")
 end)
 
+test("a ship lost while the flagship goes down still wins", function()
+    sim.startRun(true)
+    apVictoriesResetForTesting()
+    apForgetChecksForTesting()
+    applySeed({ loc = { ["PLAYER_SHIP_HARD:victory"] = "Kestrel A victory" } })
+    sim.tick(30)
+    sim.clearLog()
+
+    -- Lost elsewhere first, the flagship's end arriving after all the same.
+    sim.player.bDestroyed = true
+    sim.tick(30)
+    check(sim.logged("RUN END: destroyed"), "away from the flagship, a lost ship is a lost run at once")
+    local before = apCheckCount().sent
+    sim.gameEvent("BOSS_DESTROYED")
+    check(sim.logged("RUN END: victory"), "the flagship destroyed after that is still a victory")
+    check(apCheckCount().sent > before, "and its check is sent")
+
+    -- At the flagship, with the flagship going down: no loss is called while its end may come.
+    sim.startRun(true)
+    sim.tick(30)
+    sim.clearLog()
+    sim.starMap.currentLoc.boss = true
+    sim.enemy = sim.makeShip(1)
+    sim.enemy.ship.hullIntegrity.first = 0
+    sim.player.bDestroyed = true
+    sim.tick(150)
+    check(not sim.logged("RUN END: destroyed"), "no loss called while the flagship explodes")
+    sim.gameEvent("BOSS_DESTROYED")
+    check(sim.logged("RUN END: victory"), "the victory comes")
+    sim.tick(900)
+    check(not sim.logged("RUN END: destroyed"), "and no loss after it")
+
+    -- A flagship that never goes down: the loss is only late.
+    sim.startRun(true)
+    sim.tick(30)
+    sim.clearLog()
+    sim.starMap.currentLoc.boss = true
+    sim.enemy.ship.hullIntegrity.first = 0
+    sim.player.bDestroyed = true
+    sim.tick(900)
+    check(sim.logged("RUN END: destroyed"), "ten seconds without the flagship's end: the run is lost")
+    sim.enemy = nil
+    sim.starMap.currentLoc.boss = false
+end)
+
 test("the run end is declared only once", function()
     sim.startRun(true)
     sim.player.bDestroyed = true

@@ -64,7 +64,11 @@ class TestIdentifiersAreWellFormed(unittest.TestCase):
 
     def test_check_keys_follow_the_formats_the_mod_emits(self) -> None:
         for location in data.LOCATIONS:
-            if location.group == data.GROUP_SECTORS:
+            if location.group == data.GROUP_SECTORS and location.layout is None:
+                expected = f"cruiser:{location.ship}:sector:{location.sector}"
+            elif location.group == data.GROUP_VICTORIES and location.layout is None:
+                expected = f"cruiser:{location.ship}:victory"
+            elif location.group == data.GROUP_SECTORS:
                 expected = data.SECTOR_CHECK_FORMAT.format(
                     layout=location.layout, sector=location.sector
                 )

@@ -43,6 +43,13 @@ end
 
 local function declareEnd(cause, detail)
     if run.ended then
+        -- The flagship explodes a few seconds after its last hit: a ship or crew lost in that time still wins,
+        -- as in FTL itself.
+        if cause == "victory" and (run.cause == "destroyed" or run.cause == "crew") then
+            endLog("flagship destroyed after the run was lost (" .. run.cause .. "): it counts as a victory")
+            run.cause = cause
+            apOnRunEnd(cause, detail)
+        end
         return
     end
     run.ended = true
@@ -133,6 +140,19 @@ for _, ending in ipairs(MULTIVERSE_ENDINGS) do
     end)
 end
 
+-- About ten seconds (15 ticks between two looks).
+local BOSS_WAIT_POLLS = 40
+
+local function flagshipGoingDown()
+    local ok, down = pcall(function()
+        local loc = Hyperspace.App.world.starMap.currentLoc
+        local enemy = Hyperspace.ships.enemy
+        return loc ~= nil and loc.boss and enemy ~= nil
+            and (enemy.bDestroyed or enemy.ship.hullIntegrity.first <= 0)
+    end)
+    return ok and down == true
+end
+
 local pollDivider = 0
 
 script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
@@ -172,6 +192,14 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
         end
 
         if player.bDestroyed then
+            -- Lost with the flagship going down at the boss beacon: its BOSS_DESTROYED may still come, wait a little.
+            if flagshipGoingDown() and (run.bossWait or 0) < BOSS_WAIT_POLLS then
+                if (run.bossWait or 0) == 0 then
+                    endLog("ship lost while the flagship goes down: waiting for its end before calling it")
+                end
+                run.bossWait = (run.bossWait or 0) + 1
+                return
+            end
             apEndSnapshot("state at destruction:")
             declareEnd("destroyed", "hull destroyed")
             return
@@ -205,6 +233,7 @@ script.on_init(function(newGame)
     run.ended = false
     run.cause = nil
     run.crewZero = 0
+    run.bossWait = 0
     run.crewSeen = false
     run.cloneLogged = false
     endLog("run started (newGame=" .. tostring(newGame) .. "), detection armed")

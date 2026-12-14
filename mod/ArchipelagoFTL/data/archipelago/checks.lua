@@ -454,6 +454,25 @@ function apForgetChecksForTesting()
     checkLog("checks forgotten (tests)")
 end
 
+local function progressionShip(layout)
+    local goal = _G.apGoal and apGoal()
+    if goal and goal.by_ship then
+        return (layout:gsub("_[23]$", ""))
+    end
+    return layout
+end
+
+local function progressionKey(layout, suffix)
+    local goal = _G.apGoal and apGoal()
+    return (goal and goal.by_ship and "cruiser:" or "") .. progressionShip(layout) .. suffix
+end
+
+local function achievementAllowed(achievement, layout)
+    local goal = _G.apGoal and apGoal()
+    local required = goal and (goal.achievement_layouts or {})[achievement]
+    return required == nil or required == layout
+end
+
 local function watchedAchievements(layout)
     local data = _G.apGameData
     if data == nil then
@@ -538,7 +557,7 @@ local function pollAchievements(layout)
         if ach == CRYSTAL_ACH and crystalKill then
             status = math.max(status, 0)
         end
-        if status >= 0 then
+        if status >= 0 and achievementAllowed(ach, layout) then
             apSendCheck("ach:" .. ach,
                 apT("check.label.achievement", { name = apAchievementLabel(ach) }))
         end
@@ -748,9 +767,9 @@ script.on_internal_event(Defines.InternalEvents.JUMP_ARRIVE, function(shipManage
 
         if layout and sector ~= lastSector then
             lastSector = sector
-            apSendCheck(layout .. ":sector:" .. sector,
+            apSendCheck(progressionKey(layout, ":sector:" .. sector),
                 apT("check.label.sector",
-                    { n = sector, ship = (_G.apShipLabel and _G.apShipLabel(layout)) or layout }))
+                    { n = sector, ship = apShipLabel(progressionShip(layout)) }))
         end
 
         pollAchievements(layout)
@@ -768,7 +787,7 @@ local function collectShipChecks(layout)
     local data = _G.apGameData or {}
     for _, achievement in ipairs((data.shipAchievements or {})[ship] or {}) do
         local key = "ach:" .. achievement
-        if _G.apLocationNameFor and apLocationNameFor(key) ~= nil then
+        if achievementAllowed(achievement, layout) and _G.apLocationNameFor and apLocationNameFor(key) ~= nil then
             apSendCheck(key, apT("check.label.achievement", {
                 name = (_G.apAchievementLabel and apAchievementLabel(achievement)) or achievement }))
         end
@@ -794,9 +813,9 @@ function apOnRunEnd(cause, detail)
         local layout = currentLayout()
         local collect = tonumber(apSeedOption("victory_collects_layout") or 0) or 0
         if layout and collect >= 1 then
-            local ship = (_G.apShipLabel and _G.apShipLabel(layout)) or layout
+            local ship = apShipLabel(progressionShip(layout))
             for sector = 1, 8 do
-                local key = layout .. ":sector:" .. sector
+                local key = progressionKey(layout, ":sector:" .. sector)
                 if _G.apLocationNameFor and apLocationNameFor(key) ~= nil then
                     apSendCheck(key, apT("check.label.sector", { n = sector, ship = ship }))
                 end
@@ -806,9 +825,9 @@ function apOnRunEnd(cause, detail)
             collectShipChecks(layout)
         end
         if layout then
-            apSendCheck(layout .. ":victory",
+            apSendCheck(progressionKey(layout, ":victory"),
                 apT("check.label.victory",
-                    { ship = (_G.apShipLabel and _G.apShipLabel(layout)) or layout }))
+                    { ship = apShipLabel(progressionShip(layout)) }))
             apVictoryWith(layout)
         else
             checkLog("victory detected but unknown ship")
@@ -891,8 +910,9 @@ local function loadVictories()
     end
     victoriesFor = seed
     for _, layout in ipairs(allLayouts()) do
-        if apNetRecall(victoryKey(layout)) == 1 then
-            victories[layout] = true
+        local ship = progressionShip(layout)
+        if apNetRecall(victoryKey(ship)) == 1 then
+            victories[ship] = true
         end
     end
 end
@@ -1033,7 +1053,7 @@ end
 
 function apVictoryWith(layout)
     loadVictories()
-    if layout == nil or victories[layout] then
+    if layout == nil or victories[progressionShip(layout)] then
         return
     end
     local counts, refusal = apRunCounts()
@@ -1061,8 +1081,9 @@ function apVictoryWith(layout)
         return
     end
 
-    victories[layout] = true
-    if _G.apNetRemember then apNetRemember(victoryKey(layout), 1) end
+    local ship = progressionShip(layout)
+    victories[ship] = true
+    if _G.apNetRemember then apNetRemember(victoryKey(ship), 1) end
     apAwardAchievement("ACH_AP_VICTORY")
 
     local reached, counted = goalIsReached()
@@ -1177,7 +1198,7 @@ function apNextLeads(limit)
 
         if layout then
             for ahead = 0, 3 do
-                add(layout .. ":sector:" .. (sector + ahead))
+                add(progressionKey(layout, ":sector:" .. (sector + ahead)))
             end
         end
 
@@ -1186,7 +1207,7 @@ function apNextLeads(limit)
         end
 
         if layout then
-            add(layout .. ":victory")
+            add(progressionKey(layout, ":victory"))
         end
     end)
 

@@ -146,6 +146,28 @@ class FTLWorld(World):
                  self.player_name)
             self.options.goal.value = options.Goal.option_victory_count
         reachable = len(locations.allowed_layouts(self.options))
+        if self.options.goal == options.Goal.option_ship_victory_count and locations.multiverse(self.options):
+            # Its shared checks exist for the ten base cruisers only.
+            warn("FTL (%s): goal ship_victory_count is for the base game only: victory_count instead.",
+                 self.player_name)
+            self.options.goal.value = options.Goal.option_victory_count
+        if self.options.goal == options.Goal.option_ship_victory_count:
+            cruisers = sum(layout.variant == 0 for layout in locations.allowed_layouts(self.options))
+            if 0 < cruisers < self.options.victories_required.value:
+                warn("FTL (%s): victories_required (%d) is higher than the %d cruisers ship_layouts and "
+                     "excluded_layouts allow: lowered to %d.",
+                     self.player_name, self.options.victories_required.value, cruisers, cruisers)
+                self.options.victories_required.value = cruisers
+            # Sector Passes and the sector skip go by layout, the shared sector checks by cruiser.
+            if self.options.sector_locks or self.options.sector_skip:
+                warn("FTL (%s): goal ship_victory_count shares sector checks between a cruiser's layouts: "
+                     "sector_locks and sector_skip turned off.", self.player_name)
+                self.options.sector_locks.value = 0
+                self.options.sector_skip.value = 0
+            if self.options.shop_per_ship == self.options.shop_per_ship.option_per_layout:
+                warn("FTL (%s): goal ship_victory_count: shop_per_ship per_layout becomes per_class.",
+                     self.player_name)
+                self.options.shop_per_ship.value = self.options.shop_per_ship.option_per_class
         if (self.options.goal == options.Goal.option_victory_count
                 and 0 < reachable < self.options.victories_required.value):
             warn("FTL (%s): victories_required (%d) is higher than the %d layouts ship_layouts and "
@@ -236,6 +258,8 @@ class FTLWorld(World):
         menu = regions[locations.MENU_REGION]
         for layout in self.selected_layouts:
             menu.connect(regions[locations.region_name(layout)], locations.entrance_name(layout))
+            if self.options.goal == options.Goal.option_ship_victory_count:
+                regions[locations.region_name(layout)].connect(regions[locations.cruiser_region(layout.ship)])
 
         menu.add_event(
             self.goal_location_name,
@@ -329,6 +353,9 @@ class FTLWorld(World):
         if self.options.beacon_checks.value > 0:
             kinds.add(data.KIND_BEACON_CHECKS)
             required_kinds.add(data.KIND_BEACON_CHECKS)
+        if self.options.goal == options.Goal.option_ship_victory_count:
+            kinds.add(data.KIND_SHIP_PROGRESSION)
+            required_kinds.add(data.KIND_SHIP_PROGRESSION)
 
         slot_data: dict[str, Any] = {
             "contract": data.CONTRACT_VERSION,
@@ -566,6 +593,9 @@ class FTLWorld(World):
         }
         if chosen is not None:
             goal["layouts"] = list(chosen)
+        if self.options.goal == options.Goal.option_ship_victory_count:
+            goal["by_ship"] = True
+            goal["achievement_layouts"] = dict(data.ACHIEVEMENT_LAYOUT)
         return goal
 
     def _player_item_names(self) -> Iterator[str]:
