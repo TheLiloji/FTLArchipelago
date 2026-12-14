@@ -220,6 +220,7 @@
     "hud.goal.one": "Objectif : battre le vaisseau amiral",
     "hud.goal.progress": "Vaisseau amiral battu : {done} sur {total}",
     "hud.goal.rule": "Une disposition différente à chaque victoire",
+    "hud.goal.rule.cruisers": "Une victoire par croiseur, avec la configuration de votre choix",
     "hud.goal.rule.layouts": "Une victoire avec chacun de ces vaisseaux : {ships}",
     "hud.goal.won": "Déjà gagné avec : {ships}",
     "hud.hint.mine": "{item} : {location} ({finder})",

@@ -957,6 +957,8 @@ _G.apSupportedKinds = {
     cap_unlock = true,
     -- Not an item either: the seed counts explored beacons (checks.lua).
     beacon_checks = true,
+    -- Nor this: sector and Flagship checks shared by a cruiser's layouts (checks.lua).
+    ship_progression = true,
 }
 
 _G.apSupportedResources = {}

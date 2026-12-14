@@ -221,6 +221,7 @@
     "hud.goal.one": "Obiettivo: sconfiggere l'ammiraglia",
     "hud.goal.progress": "Ammiraglia sconfitta: {done} su {total}",
     "hud.goal.rule": "Una configurazione diversa per ogni vittoria",
+    "hud.goal.rule.cruisers": "Una vittoria per incrociatore, con qualsiasi configurazione",
     "hud.goal.rule.layouts": "Una vittoria con ciascuna di queste navi: {ships}",
     "hud.goal.won": "Già vinto con: {ships}",
     "hud.hint.mine": "{item}: {location} ({finder})",

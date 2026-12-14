@@ -122,6 +122,65 @@ test("ships: a received ship counts", function()
     shipDone()
 end)
 
+test("ship progression: sectors and qualified victories are shared across layouts", function()
+    local sector = "Engi Cruiser: Reach sector 2"
+    local victory = "Engi Cruiser: Defeat the Flagship"
+    shipConnect({ "Rock Cruiser Key", "Engi Cruiser Key", "Layout B - Engi Cruiser" }, {
+        loc = {
+            ["cruiser:PLAYER_SHIP_CIRCLE:sector:2"] = sector,
+            ["cruiser:PLAYER_SHIP_CIRCLE:victory"] = victory,
+        },
+        goal = { kind = "victories", count = 3, by_ship = true, difficulty = "normal" },
+    })
+    local difficulty = Hyperspace.Settings.difficulty
+    Hyperspace.Settings.difficulty = 0
+    startRunWith("PLAYER_SHIP_CIRCLE")
+    reachSector(2)
+    apOnRunEnd("victory")
+    equals(sentChecks(), sector .. "," .. victory, "the cruiser checks leave")
+    equals(apGoalProgress().done, 0, "Easy can send the check but cannot advance the Normal goal")
+    Hyperspace.Settings.difficulty = 1
+    startRunWith("PLAYER_SHIP_CIRCLE_2")
+    reachSector(2)
+    apOnRunEnd("victory")
+    equals(sentChecks(), sector .. "," .. victory, "the second layout has the same checks")
+    equals(apGoalProgress().done, 1, "Normal advances the goal")
+    apVictoriesResetForTesting()
+    startRunWith("PLAYER_SHIP_CIRCLE")
+    apOnRunEnd("victory")
+    equals(apGoalProgress().done, 1, "saved credit survives a reset and another layout does not add credit")
+    Hyperspace.Settings.difficulty = difficulty
+    shipDone()
+end)
+
+test("ship progression: victory cleanup respects layout-specific achievements", function()
+    local items = {}
+    for name, item in pairs(SHIP_ITEMS) do items[name] = item end
+    items["Rock C"] = { k = "ship", bp = "PLAYER_SHIP_ROCK_3" }
+    shipConnect({ "Rock Cruiser Key", "Rock C" }, {
+        items = items,
+        layouts = { "PLAYER_SHIP_ROCK", "PLAYER_SHIP_ROCK_3" },
+        loc = {
+            ["ach:ACH_ROCK_CRYSTAL"] = "Rock Cruiser: Ancestry",
+            ["cruiser:PLAYER_SHIP_ROCK:sector:2"] = "Rock Cruiser: Reach sector 2",
+            ["cruiser:PLAYER_SHIP_ROCK:victory"] = "Rock Cruiser: Defeat the Flagship",
+        },
+        goal = {
+            kind = "victories", count = 3, by_ship = true,
+            achievement_layouts = { ACH_ROCK_CRYSTAL = "PLAYER_SHIP_ROCK_3" },
+        },
+        options = { victory_collects_layout = 2 },
+    })
+    startRunWith("PLAYER_SHIP_ROCK")
+    apOnRunEnd("victory")
+    local shared = "Rock Cruiser: Reach sector 2,Rock Cruiser: Defeat the Flagship"
+    equals(sentChecks(), shared, "Rock A sweeps shared locations")
+    startRunWith("PLAYER_SHIP_ROCK_3")
+    apOnRunEnd("victory")
+    equals(sentChecks(), shared .. ",Rock Cruiser: Ancestry", "Rock C is eligible to sweep Ancestry")
+    shipDone()
+end)
+
 test("ships: a ship already judged fine stays fine while a key received waits in the queue", function()
     shipConnect({ "Kestrel Cruiser Key", "Rock Cruiser Key" })
     startRunWith("PLAYER_SHIP_ROCK")

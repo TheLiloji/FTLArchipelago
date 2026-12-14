@@ -130,7 +130,7 @@ function apGoalText()
     if goal.layouts ~= nil then
         lines[#lines + 1] = { text = apT("hud.goal.rule.layouts", { ships = shipList(goal.layouts) }), tone = "dim" }
     elseif total > 1 then
-        lines[#lines + 1] = { text = apT("hud.goal.rule"), tone = "dim" }
+        lines[#lines + 1] = { text = apT(goal.by_ship and "hud.goal.rule.cruisers" or "hud.goal.rule"), tone = "dim" }
     end
 
     local difficulty = _G.apGoalDifficulty and _G.apGoalDifficulty() or nil
