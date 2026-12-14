@@ -253,6 +253,103 @@ function ui.blitNine(texture, x, y, w, h, cap, alpha, color)
     end
 end
 
+-- Part of a picture (sx, sy, sw, sh in its pixels) drawn in a box, mirrored when flipX or flipY.
+function ui.blitPart(texture, sx, sy, sw, sh, x, y, w, h, flipX, flipY, alpha)
+    local tw, th = texture.width or 1, texture.height or 1
+    local u1, u2, v1, v2 = sx / tw, (sx + sw) / tw, sy / th, (sy + sh) / th
+    if flipX then u1, u2 = u2, u1 end
+    if flipY then v1, v2 = v2, v1 end
+    ui.blit(texture, x, y, w, h, alpha, u1, u2, v1, v2)
+end
+
+-- A box filled with copies of part of a picture side by side, so a pattern keeps its pixels.
+function ui.tilePart(texture, sx, sy, sw, sh, x, y, w, h, flipX, flipY, alpha)
+    local dy = 0
+    while dy < h do
+        local ph = math.min(sh, h - dy)
+        local dx = 0
+        while dx < w do
+            local pw = math.min(sw, w - dx)
+            ui.blitPart(texture, sx, sy, pw, ph, x + dx, y + dy, pw, ph, flipX, flipY, alpha)
+            dx = dx + pw
+        end
+        dy = dy + ph
+    end
+end
+
+-- A framed box cut from part of a picture (src = { x, y, w, h }): its corners kept as drawn, its edges and its
+-- middle tiled, so a patterned inside keeps its pixels. caps = { left, top, right, bottom } in pixels; a box
+-- smaller than the caps takes each corner's outer part. opts:
+--   flipTop: the top edge is the bottom one turned over (the picture has a header on top);
+--   mirrorRight: the right edge is the left one mirrored (the picture has something else on its right);
+--   centre: the part of the picture tiled in the middle, chosen so its pattern repeats;
+--   run: the columns (x, w) and rows (y, h) tiled along the edges, the centre's when not given.
+function ui.slice(texture, src, caps, x, y, w, h, opts)
+    opts = opts or {}
+    local flipTop = opts.flipTop == true
+    local sl, sr, sb = caps[1], caps[3], caps[4]
+    local st = flipTop and sb or caps[2]
+    local l, r = math.min(sl, math.floor(w / 2)), math.min(sr, math.floor(w / 2))
+    local t, b = math.min(st, math.floor(h / 2)), math.min(sb, math.floor(h / 2))
+    local mw, mh = w - l - r, h - t - b
+    local c = opts.centre or { x = src.x + sl, y = src.y + st, w = src.w - sl - sr, h = src.h - st - sb }
+    local run = opts.run or c
+    local topY = flipTop and (src.y + src.h - t) or src.y
+    local bottomY = src.y + src.h - b
+    local rx, rflip = src.x + src.w - r, false
+    if opts.mirrorRight then rx, rflip = src.x, true end
+    local part, tile = ui.blitPart, ui.tilePart
+    part(texture, src.x, topY, l, t, x, y, l, t, false, flipTop)
+    part(texture, rx, topY, r, t, x + w - r, y, r, t, rflip, flipTop)
+    part(texture, src.x, bottomY, l, b, x, y + h - b, l, b, false, false)
+    part(texture, rx, bottomY, r, b, x + w - r, y + h - b, r, b, rflip, false)
+    if mw > 0 then
+        tile(texture, run.x, topY, run.w, t, x + l, y, mw, t, false, flipTop)
+        tile(texture, run.x, bottomY, run.w, b, x + l, y + h - b, mw, b, false, false)
+    end
+    if mh > 0 then
+        tile(texture, src.x, run.y, l, run.h, x, y + t, l, mh, false, false)
+        tile(texture, rx, run.y, r, run.h, x + w - r, y + t, r, mh, rflip, false)
+        if mw > 0 then tile(texture, c.x, c.y, c.w, c.h, x + l, y + t, mw, mh, false, false) end
+    end
+end
+
+-- FTL's own button, as its menus draw it: hover, selected (yellow) and greyed out come from the game, and so do
+-- Multiverse's colours. One button is kept for each key and rebuilt when its place or text changes.
+-- Without the game's buttons (an old Hyperspace, the tests' simulator), a plain button is drawn instead.
+local gameButtons = {}
+function ui.gameButton(key, area, label, selected, disabled, font)
+    font = font or ui.FONT_BUTTON
+    local word = ui.upper(label)
+    local kept = gameButtons[key]
+    if kept == nil or kept.word ~= word or kept.font ~= font or kept.x ~= area.x or kept.y ~= area.y
+        or kept.w ~= area.w or kept.h ~= area.h then
+        local ok, button = pcall(function()
+            local made = Hyperspace.TextButton()
+            made:OnInit(Hyperspace.Point(area.x, area.y), Hyperspace.Point(area.w, area.h), 4,
+                Hyperspace.TextString(word, true), font)
+            return made
+        end)
+        kept = { word = word, font = font, x = area.x, y = area.y, w = area.w, h = area.h, button = ok and button or false }
+        gameButtons[key] = kept
+    end
+    local button = kept.button
+    local drawn = button and pcall(function()
+        local mx, my = ui.mouse()
+        button.bActive = not disabled
+        button.bSelected = selected == true
+        button:MouseMove(mx, my, false)
+        button:OnRender()
+    end)
+    if not drawn then
+        ui.rect(area.x, area.y, area.w, area.h, selected and "warn" or (ui.hovered(area) and not disabled and "hover" or "card"))
+        ui.outline(area.x, area.y, area.w, area.h, "border", 1)
+        ui.textCenter(10, area.x + area.w / 2, area.y + math.floor((area.h - 12) / 2), area.w - 12,
+            disabled and "dim" or "text", word)
+    end
+    return drawn == true
+end
+
 -- A race as the ship shows it: the first frame of its sprite sheet, facing down. Works for Multiverse races too.
 local CREW_FRAME = 35
 function ui.raceSprite(race, x, y, size, alpha)

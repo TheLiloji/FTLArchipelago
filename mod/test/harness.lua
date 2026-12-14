@@ -567,7 +567,12 @@ local function resetWorld()
                     sim.missingPicture = sim.missingPicture or { name = "missing", width = 25, height = 22 }
                     return sim.missingPicture
                 end
-                return { name = name, width = 460, height = 460 }
+                -- The game's pictures the dashboard cuts up have their own sizes.
+                local size = ({
+                    ["optionsUI_new.png"] = { 826, 450 }, ["optionsUI/info_achievements.png"] = { 293, 129 },
+                    ["optionsUI/escape_main.png"] = { 162, 295 }, ["optionsUI/defaults_base.png"] = { 210, 54 },
+                })[name] or { 460, 460 }
+                return { name = name, width = size[1], height = size[2] }
             end,
         },
 
@@ -1012,7 +1017,9 @@ _G.Graphics = {
             return drawing
         end,
         easy_measureWidth = function(size, text)
-            return #tostring(text) * math.max(4, math.floor((tonumber(size) or 10) / 2))
+            -- FTL's outlined button fonts are 14 and 19 pixels a letter, not half their number.
+            local perLetter = ({ [62] = 14, [63] = 19 })[tonumber(size)]
+            return #tostring(text) * (perLetter or math.max(4, math.floor((tonumber(size) or 10) / 2)))
         end,
     },
     GL_Color = function(r, g, b, a) return { r = r, g = g, b = b, a = a } end,

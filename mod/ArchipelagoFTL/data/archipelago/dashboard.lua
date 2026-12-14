@@ -1,16 +1,20 @@
 local TAG = "[AP-dash] "
 
 
--- The window's body runs from y 100 to 644; its tabs stick out above it and the CLOSE button below it.
--- WINDOW is what a click must hit for the window to stay open. The pictures come from mod/tools/gen_dash_theme.py.
-local WINDOW = { x = 140, y = 56, w = 1000, h = 608 }
-local BODY_TOP = 100
-local TAB_TOP, TAB_PIC_H, TAB_CAP, TAB_GAP = 58, 50, 20, 2
-local TABS_X, TABS_RIGHT = 152, 912
-local BLOCK_X = 914
-local CONTENT = { x = 160, y = 114, w = 960, h = 476 }
-local FOOTER_Y = 600
-local CLOSE = { x = 984, y = 608, w = 154, h = 56 }
+-- The window copies FTL's Options window, its pictures read from the game (and so from Multiverse under it):
+-- a light body (BODY, its glow outside), a tab above it holding the title and the page buttons, a brown panel
+-- under the page, and CLOSE in a tab hanging below the body like the game's. WINDOW is what a click must hit for
+-- the window to stay open.
+local BODY = { x = 136, y = 96, w = 1008, h = 540 }
+local TAB_RIGHT = 1110
+local BUTTONS_Y, BUTTON_H = BODY.y - 26, 28
+local TAB_GAP = 6
+local PANEL = { x = 146, y = 112, w = 988, h = 484 }
+local CONTENT = { x = 160, y = 122, w = 960, h = 466 }
+local FOOTER_Y = 603
+local HANG = { x = 930, y = BODY.y + BODY.h - 4, w = 210, h = 54 }
+local CLOSE = { x = HANG.x + 22, y = HANG.y + 6, w = HANG.w - 44, h = 32 }
+local WINDOW = { x = BODY.x - 10, y = BODY.y - 45, w = BODY.w + 20, h = HANG.y + 44 - (BODY.y - 45) }
 local PAD = 20
 local GAP = 12
 
@@ -53,76 +57,93 @@ local color, rect, outline, width = ui.color, ui.rect, ui.outline, ui.width
 local text, textRight, textCenter, bar = ui.text, ui.textRight, ui.textCenter, ui.bar
 local inside, mouse, hovered = ui.inside, ui.mouse, ui.hovered
 
--- The dashboard's looks. Each has its own pictures (img/archipelago/dash/<theme>/) and colours.
-local THEMES = { "vanilla", "multiverse", "archipelago" }
-local THEME_NAME = {
-    vanilla = "dash.theme.vanilla", multiverse = "dash.theme.multiverse", archipelago = "dash.theme.archipelago",
-}
--- Text on the light tabs, the light block and the button is dark; the panels are dark with light text.
+-- The window takes FTL's own pictures, so it looks like the game it runs in: Multiverse replaces them with its
+-- blue ones. The colours of the mod's own drawing follow: the panels are dark, the body and the tabs light.
 local THEME_COLORS = {
     vanilla = {
         border = { 0.47, 0.78, 0.75, 1.0 }, accent = { 0.18, 0.35, 0.36, 1.0 }, title = { 0.93, 0.95, 0.93, 1.0 },
-        hover = { 0.31, 0.27, 0.27, 1.0 }, faint = { 0.13, 0.11, 0.11, 1.0 }, card = { 0.22, 0.18, 0.18, 1.0 },
-        panel_edge = { 0.93, 0.95, 0.93, 1.0 },
-        label = { 0.93, 0.95, 0.93, 1.0 }, tab_text = { 0.08, 0.08, 0.08, 1.0 }, close_ink = { 0.15, 0.29, 0.30, 1.0 },
-        select = { 0.47, 0.78, 0.75, 1.0 },
+        hover = { 0.31, 0.27, 0.27, 1.0 }, faint = { 0.16, 0.14, 0.14, 1.0 }, card = { 0.10, 0.09, 0.09, 1.0 },
+        panel_edge = { 0.92, 0.96, 0.90, 1.0 }, label = { 0.92, 0.96, 0.90, 1.0 }, header = { 1.0, 1.0, 1.0, 1.0 },
+        ink = { 0.11, 0.11, 0.11, 1.0 }, select = { 1.0, 0.86, 0.30, 1.0 },
     },
     multiverse = {
         border = { 0.35, 0.67, 1.0, 1.0 }, accent = { 0.20, 0.43, 0.78, 1.0 }, title = { 0.78, 0.87, 1.0, 1.0 },
-        hover = { 0.12, 0.20, 0.38, 1.0 }, faint = { 0.04, 0.07, 0.15, 1.0 }, card = { 0.06, 0.12, 0.23, 1.0 },
-        window = { 0.05, 0.09, 0.17, 0.97 }, panel_edge = { 0.59, 0.75, 1.0, 1.0 },
-        label = { 0.87, 0.90, 1.0, 1.0 }, tab_text = { 0.05, 0.09, 0.17, 1.0 }, close_ink = { 0.05, 0.09, 0.17, 1.0 },
-    },
-    -- The mod's own purple, the one of its other screens.
-    archipelago = {
-        card = { 0.12, 0.11, 0.18, 1.0 }, faint = { 0.07, 0.07, 0.11, 1.0 }, panel_edge = { 0.59, 0.55, 0.86, 1.0 },
-        tab_text = { 0.11, 0.09, 0.18, 1.0 }, close_ink = { 0.11, 0.09, 0.18, 1.0 },
+        hover = { 0.12, 0.20, 0.38, 1.0 }, faint = { 0.06, 0.12, 0.20, 1.0 }, card = { 0.09, 0.17, 0.24, 1.0 },
+        window = { 0.05, 0.09, 0.17, 0.97 }, panel_edge = { 1.0, 1.0, 1.0, 1.0 }, label = { 0.87, 0.90, 1.0, 1.0 },
+        header = { 1.0, 1.0, 1.0, 1.0 }, ink = { 0.05, 0.09, 0.17, 1.0 }, select = { 0.35, 0.67, 1.0, 1.0 },
     },
 }
 
--- Kept in the profile: 0 = the build's own look (Multiverse for the Multiverse build), 1 to 3 = THEMES.
 local function themeName()
-    local ok, chosen = pcall(function() return Hyperspace.metaVariables.ap_dash_theme end)
-    chosen = ok and tonumber(chosen) or 0
-    if THEMES[chosen] then return THEMES[chosen] end
     return _G.apGameName == "FTL Multiverse" and "multiverse" or "vanilla"
 end
 
-local function nextTheme()
-    local index = 1
-    for i, name in ipairs(THEMES) do
-        if name == themeName() then index = i end
-    end
-    pcall(function() Hyperspace.metaVariables.ap_dash_theme = index % #THEMES + 1 end)
+-- The game's pictures used here, with the size the cutting below is measured on. A picture of another size
+-- (a mod that redraws it) is not cut, and the window is drawn flat instead.
+local GAME_PICTURES = {
+    options = { "optionsUI_new.png", 826, 450 },
+    info = { "optionsUI/info_achievements.png", 293, 129 },
+    escape = { "optionsUI/escape_main.png", 162, 295 },
+    hang = { "optionsUI/defaults_base.png", 210, 54 },
+}
+
+local function gamePicture(name)
+    local wanted = GAME_PICTURES[name]
+    local texture = ui.image(wanted[1])
+    if texture and texture.width == wanted[2] and texture.height == wanted[3] then return texture end
+    return nil
 end
 
--- A piece of the current theme, or nil when its file is missing (the window is then drawn flat).
-local function themeImage(name)
-    return ui.image("archipelago/dash/" .. themeName() .. "/" .. name .. ".png")
-end
+-- Panels are the game's information boxes (the ones beside the pause menu): a light rim and a dark inside,
+-- their glow outside the box. info_achievements.png has a header bar on top, so a plain panel takes its bottom
+-- edge turned over. edge, when given, colours the rim (a ship still to play, a system complete, the selected
+-- category); tone fills the inside.
+-- Its left 230 columns: the picture splits its inside in two further right, so the right edge is the left one
+-- mirrored. The middle repeats every 5 pixels under Multiverse.
+local INFO_SRC, INFO_CAPS, INFO_GLOW = { x = 0, y = 0, w = 230, h = 129 }, { 20, 44, 20, 20 }, 7
+local INFO_OPTS = { flipTop = true, mirrorRight = true, centre = { x = 20, y = 45, w = 200, h = 60 } }
+local lastCard = nil
 
--- Panels are the theme's panel picture stretched to the box, its corners kept as drawn.
-local PANEL_CAP = 8
--- edge, when given, colours the panel's whole outline (a ship still to play, a system complete, the selected
--- category): panel_ring.png is that outline in white, tinted by the mod.
 local function card(x, y, w, h, tone, edge)
-    local texture = themeImage("panel")
+    lastCard = { x = x, y = y, w = w, h = h, edge = edge }
+    local texture = gamePicture("info")
     if texture then
-        ui.blitNine(texture, x, y, w, h, PANEL_CAP)
-        if tone and tone ~= "card" then rect(x + 3, y + 3, w - 6, h - 6, tone, 0.8) end
-        local ring = edge and themeImage("panel_ring")
-        if ring then
-            ui.blitNine(ring, x, y, w, h, PANEL_CAP, 1, color(edge))
-        elseif edge then
-            outline(x, y, w, h, edge, 2)
-        end
+        ui.slice(texture, INFO_SRC, INFO_CAPS, x - INFO_GLOW, y - INFO_GLOW, w + INFO_GLOW * 2, h + INFO_GLOW * 2,
+            INFO_OPTS)
+        if tone and tone ~= "card" then rect(x + 7, y + 7, w - 14, h - 14, tone, 0.8) end
+        if edge then outline(x + 1, y + 1, w - 2, h - 2, edge, 4) end
     else
         rect(x, y, w, h, tone or "card")
         outline(x, y, w, h, edge or "panel_edge", edge and 2 or 1)
     end
 end
 
+-- A panel's title sits in its header bar, as "Current Ship Achievements" does in the game: the bar is the top of
+-- info_achievements.png, a little shorter than the game's so the panels keep their room.
+local HEADER_SRC_H, HEADER_H = 39, 31
+
+local function header(box)
+    local texture = gamePicture("info")
+    if not texture then return end
+    local x, y, w = box.x - INFO_GLOW, box.y - INFO_GLOW, box.w + INFO_GLOW * 2
+    local cap = math.min(20, math.floor(w / 2))
+    ui.blitPart(texture, 0, 0, cap, HEADER_SRC_H, x, y, cap, HEADER_H)
+    ui.blitPart(texture, 20, 0, 200, HEADER_SRC_H, x + cap, y, w - cap * 2, HEADER_H)
+    ui.blitPart(texture, 0, 0, cap, HEADER_SRC_H, x + w - cap, y, cap, HEADER_H, true)
+    if box.edge then
+        rect(box.x + 1, box.y + 1, box.w - 2, 4, box.edge)
+        rect(box.x + 1, box.y + 1, 4, HEADER_H - INFO_GLOW, box.edge)
+        rect(box.x + box.w - 5, box.y + 1, 4, HEADER_H - INFO_GLOW, box.edge)
+    end
+end
+
 local function label(x, y, w, key, params)
+    local box = lastCard
+    if box and x >= box.x and x <= box.x + box.w and y >= box.y and y - box.y <= 14 and gamePicture("info") then
+        header(box)
+        text(9, x, box.y + 6, w, "header", apT(key, params))
+        return
+    end
     text(9, x, y, w, "label", apT(key, params))
 end
 
@@ -1303,7 +1324,7 @@ local function drawCrewCards(x, y, w, bottom, rows)
     local columns = #cards > 8 and 6 or 4
     local cardW = math.floor((w - GAP * (columns - 1)) / columns)
     local narrow = columns == 6
-    local cardH = narrow and 110 or 128
+    local cardH = narrow and 106 or 128
     local lines = {}
     for index, box in ipairs(cards) do
         local line = lines[math.floor((index - 1) / columns) + 1] or {}
@@ -1703,114 +1724,166 @@ local function tabTitle(index)
     return unread > 0 and (title .. " (" .. unread .. ")") or title
 end
 
--- The tabs share the room left of the ARCHIPELAGO block: each gets its name's width (in FTL's button font when
--- every name fits in it, a plain bold one otherwise) plus an equal part of what is left.
+-- The tab above the body holds the logo and the title, then one game button for each page, each in its dark
+-- slot as in the pause menu. The buttons get their names' width plus an equal part of what is left; the title
+-- goes when a language's names need its room.
+local TITLE_X = BODY.x + 40
+local BUTTONS_RIGHT = TAB_RIGHT - 42
+
 local function tabLayout()
     local count = #PAGES
-    local room = TABS_RIGHT - TABS_X - TAB_GAP * (count - 1)
-    local font
-    local needs, total
-    for _, candidate in ipairs({ ui.FONT_BUTTON, 12 }) do
-        font, needs, total = candidate, {}, 0
-        for index = 1, count do
-            needs[index] = width(font, ui.upper(tabTitle(index))) + 36
-            total = total + needs[index]
-        end
-        if total <= room then break end
+    local needs, total = {}, 0
+    for index = 1, count do
+        needs[index] = width(ui.FONT_BUTTON, ui.upper(tabTitle(index))) + 16
+        total = total + needs[index]
     end
-    local extra = math.max(0, math.floor((room - total) / count))
+    local gaps = TAB_GAP * (count - 1)
+    local title = apT("hud.title")
+    local titleFont
+    for _, font in ipairs({ ui.FONT_BUTTON }) do
+        local left = TITLE_X + 40 + width(font, ui.upper(title)) + 16
+        if BUTTONS_RIGHT - left >= total + gaps then
+            titleFont = font
+            break
+        end
+    end
+    local left = titleFont and (TITLE_X + 40 + width(titleFont, ui.upper(title)) + 16) or (TITLE_X + 40)
+    local room = BUTTONS_RIGHT - left - gaps
+    local extra = math.max(0, math.min(24, math.floor((room - total) / count)))
     local scale = math.min(1, room / total)
-    local tabs, x = {}, TABS_X
+    local used = 0
+    for index = 1, count do used = used + math.floor(needs[index] * scale) + extra end
+    local tabs, x = {}, BUTTONS_RIGHT - used - gaps
     for index = 1, count do
         local w = math.floor(needs[index] * scale) + extra
         tabs[index] = { x = x, w = w }
         x = x + w + TAB_GAP
     end
-    return tabs, font
+    return tabs, titleFont
 end
 
-local function drawTab(index, tab, font, selected)
-    local area = { x = tab.x + 8, y = TAB_TOP + 2, w = tab.w - 16, h = BODY_TOP - TAB_TOP }
-    state.areas["tab:" .. index] = area
-    local over = not selected and hovered(area)
-    local texture = themeImage(selected and "tab_on" or (over and "tab_hover" or "tab_off"))
+-- The dark slot of the pause menu around a button (escape_main.png's first row), 2 pixels round it.
+local function buttonSlot(area)
+    local texture = gamePicture("escape")
     if texture then
-        ui.blitStretched(texture, tab.x, TAB_TOP, tab.w, TAB_PIC_H, TAB_CAP)
+        ui.slice(texture, { x = 13, y = 14, w = 136, h = 32 }, { 8, 8, 8, 8 }, area.x - 2, area.y - 2, area.w + 4,
+            area.h + 4, { centre = { x = 21, y = 22, w = 120, h = 15 } })
     else
-        rect(tab.x + 8, TAB_TOP + 4, tab.w - 16, BODY_TOP - TAB_TOP, selected and "window" or (over and "hover" or "card"))
+        rect(area.x - 2, area.y - 2, area.w + 4, area.h + 4, "card")
     end
-    textCenter(font, tab.x + tab.w / 2, TAB_TOP + (font == ui.FONT_BUTTON and 15 or 17), tab.w - 28, "tab_text",
-        ui.upper(tabTitle(index)))
+end
+
+local function gameButton(key, area, word, selected)
+    buttonSlot(area)
+    ui.gameButton(key, area, word, selected)
+end
+
+local function drawTab(index, tab, selected)
+    local area = { x = tab.x, y = BUTTONS_Y, w = tab.w, h = BUTTON_H }
+    state.areas["tab:" .. index] = area
+    gameButton("dash.tab." .. index, area, tabTitle(index), selected)
+end
+
+-- The body and its tab, cut from optionsUI_new.png: its light middle, the tab's ends with the middle stretched
+-- between, the top edge, the corners (the top right one turned over for the bottom) and the sides, glow included.
+local function drawFrame()
+    local pic = gamePicture("options")
+    local bx, by, bw, bh = BODY.x, BODY.y, BODY.w, BODY.h
+    if not pic then
+        rect(bx, by, bw, bh, "window")
+        outline(bx, by, bw, bh, "border", 2)
+        rect(bx, by - 35, TAB_RIGHT - bx, 35, "window")
+        return
+    end
+    local part = ui.blitPart
+    part(pic, 100, 30, 1, 1, bx + 4, by + 16, bw - 8, bh - 32)
+    local tabX = bx - 10
+    local middle = TAB_RIGHT - tabX - 115
+    part(pic, 0, 0, 60, 61, tabX, by - 45, 60, 61)
+    part(pic, 60, 0, 130, 61, tabX + 60, by - 45, middle, 61)
+    part(pic, 190, 0, 55, 61, tabX + 60 + middle, by - 45, 55, 61)
+    local right = bx + bw + 10 - 36
+    part(pic, 300, 35, 100, 26, TAB_RIGHT, by - 10, right - TAB_RIGHT, 26)
+    part(pic, 790, 35, 36, 26, right, by - 10, 36, 26)
+    part(pic, 0, 100, 14, 10, bx - 10, by + 16, 14, bh - 32)
+    part(pic, 812, 100, 14, 10, bx + bw - 4, by + 16, 14, bh - 32)
+    part(pic, 790, 35, 36, 26, right, by + bh - 16, 36, 26, false, true)
+    part(pic, 790, 35, 36, 26, bx - 10, by + bh - 16, 36, 26, true, true)
+    part(pic, 300, 35, 100, 26, bx + 26, by + bh - 16, bw - 52, 26, false, true)
+end
+
+-- The brown panel of the Options window (its right one) under the page. Its middle repeats a pattern every
+-- 7 pixels under Multiverse and about every 19 by 14 in the base game: a tile of 133 by 98 suits both, taken
+-- from the bottom panel, the one with the fewest marks left in the base game's picture.
+local PANEL_OPTS = { centre = { x = 300, y = 330, w = 133, h = 98 }, run = { x = 520, y = 120, w = 133, h = 98 } }
+local function drawPanel()
+    local pic = gamePicture("options")
+    if pic then
+        ui.slice(pic, { x = 418, y = 69, w = 394, h = 222 }, { 14, 14, 14, 14 }, PANEL.x, PANEL.y, PANEL.w, PANEL.h,
+            PANEL_OPTS)
+    else
+        rect(PANEL.x, PANEL.y, PANEL.w, PANEL.h, "faint")
+    end
+end
+
+-- CLOSE hangs below the body in the game's tab (defaults_base.png), as in the Options window.
+local function drawClose()
+    local pic = gamePicture("hang")
+    if pic then
+        ui.blit(pic, HANG.x, HANG.y, HANG.w, HANG.h)
+    else
+        rect(HANG.x, HANG.y, HANG.w, HANG.h - 10, "window")
+    end
+    state.areas.close = CLOSE
+    ui.gameButton("dash.close", CLOSE, apT("dash.close"), false, false,
+        width(ui.FONT_BUTTON_BIG, ui.upper(apT("dash.close"))) <= CLOSE.w - 20 and ui.FONT_BUTTON_BIG or ui.FONT_BUTTON)
 end
 
 local function drawWindow()
     state.areas = {}
+    lastCard = nil
     loadJournal()
     ui.hideGameTooltip()
-    -- Darker than other windows: the game's own top bar must not show between the tabs.
+    -- Darker than the pause menu: the game's own top bar must not show around the tab.
     rect(0, 0, 1280, 720, "shade", 0.86)
 
-    -- Back to front: the glow, the tabs behind the window, the window, the tab in front, then the content.
-    local glow = themeImage("glow")
-    if glow then ui.blit(glow, 0, 0, 1280, 720) end
-    local tabs, tabFont = tabLayout()
+    drawFrame()
+    local tabs, titleFont = tabLayout()
+    if logo() then
+        Graphics.CSurface.GL_BlitPixelImage(logo(), TITLE_X, BUTTONS_Y - 2, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
+    end
+    if titleFont then
+        text(titleFont, TITLE_X + 40, BUTTONS_Y + (titleFont == ui.FONT_BUTTON_BIG and 3 or 6), BUTTONS_RIGHT - TITLE_X,
+            "ink", ui.upper(apT("hud.title")))
+    end
     for index, tab in ipairs(tabs) do
-        if index ~= state.page then drawTab(index, tab, tabFont, false) end
+        drawTab(index, tab, index == state.page)
     end
-    local frame = themeImage("frame")
-    if frame then
-        ui.blit(frame, 0, 0, 1280, 720)
-    else
-        rect(WINDOW.x, BODY_TOP, WINDOW.w, CLOSE.y + 36 - BODY_TOP, "window")
-        outline(WINDOW.x, BODY_TOP, WINDOW.w, CLOSE.y + 36 - BODY_TOP, "border", 2)
-        rect(BLOCK_X, TAB_TOP + 4, WINDOW.x + WINDOW.w - BLOCK_X, BODY_TOP - TAB_TOP, "window")
-    end
-    drawTab(state.page, tabs[state.page], tabFont, true)
-
-    -- The logo sits on the theme's dark disc (logo.png, 40x40); without it, the plain logo.
-    local badge = themeImage("logo")
-    if badge then
-        ui.blit(badge, BLOCK_X + 18, TAB_TOP + 5, 40, 40)
-    elseif logo() then
-        Graphics.CSurface.GL_BlitPixelImage(logo(), BLOCK_X + 24, TAB_TOP + 9, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
-    end
-    local titleW = WINDOW.x + WINDOW.w - BLOCK_X - 70
-    local titleFont = ui.fittingFont({ ui.FONT_BUTTON_BIG, ui.FONT_BUTTON, 24 }, titleW, apT("hud.title"))
-    local titleY = ({ [ui.FONT_BUTTON_BIG] = 11, [ui.FONT_BUTTON] = 15 })[titleFont] or -1
-    text(titleFont, BLOCK_X + 66, TAB_TOP + titleY, titleW, "tab_text", apT("hud.title"))
+    drawPanel()
 
     DRAW_PAGE[PAGES[state.page]](CONTENT.x, CONTENT.y, CONTENT.w, CONTENT.h)
 
-    -- Footer: where the player stands, the keys, the theme switch, and a CLOSE button for those who know no key.
+    -- Footer, on the body under the panel: where the player stands, the keys, and the corner button's switch.
     local status, tone = statusLine()
-    local statusW = math.min(width(10, status) + 24, 300)
-    card(CONTENT.x, FOOTER_Y, statusW, 26, nil, tone)
-    text(10, CONTENT.x + 14, FOOTER_Y + 7, statusW - 20, "text", status)
+    local statusW = math.min(width(10, status) + 34, 300)
+    buttonSlot({ x = PANEL.x + 8, y = FOOTER_Y + 1, w = statusW, h = 24 })
+    if tone then rect(PANEL.x + 16, FOOTER_Y + 10, 6, 6, tone) end
+    text(10, PANEL.x + 28, FOOTER_Y + 7, statusW - 26, "text", status)
 
-    local caption = apT("dash.theme", { name = apT(THEME_NAME[themeName()]) })
-    local themeW = width(9, caption) + 20
-    local switch = { x = CLOSE.x - 14 - themeW, y = FOOTER_Y + 2, w = themeW, h = 22 }
-    state.areas.theme = switch
-    rect(switch.x, switch.y, switch.w, switch.h, hovered(switch) and "hover" or "faint")
-    outline(switch.x, switch.y, switch.w, switch.h, "panel_edge", 1)
-    textCenter(9, switch.x + switch.w / 2, switch.y + 6, switch.w - 8, "text", caption)
-
-    -- The corner button of a run, shown or hidden.
+    local rightEdge = HANG.x - 12
     if _G.apHudButtonShown then
-        local label = apT(apHudButtonShown() and "dash.button.on" or "dash.button.off")
-        local buttonW = width(9, label) + 20
-        local toggle = { x = switch.x - 8 - buttonW, y = switch.y, w = buttonW, h = 22 }
+        local word = apT(apHudButtonShown() and "dash.button.on" or "dash.button.off")
+        local buttonW = width(ui.FONT_BUTTON, ui.upper(word)) + 24
+        local toggle = { x = rightEdge - buttonW, y = FOOTER_Y + 1, w = buttonW, h = 24 }
         state.areas.hudbutton = toggle
-        rect(toggle.x, toggle.y, toggle.w, toggle.h, hovered(toggle) and "hover" or "faint")
-        outline(toggle.x, toggle.y, toggle.w, toggle.h, "panel_edge", 1)
-        textCenter(9, toggle.x + toggle.w / 2, toggle.y + 6, toggle.w - 8, "text", label)
-        switch = toggle
+        gameButton("dash.hudbutton", toggle, word, false)
+        rightEdge = toggle.x - 12
     end
 
     local footer = PAGES[state.page] == "chat" and "dash.footer.chat"
         or (inRun() and "dash.footer" or "dash.footer.hangar")
-    local footerX = CONTENT.x + statusW + 14
-    local footerW = switch.x - 12 - footerX
+    local footerX = PANEL.x + 8 + statusW + 16
+    local footerW = rightEdge - footerX
     -- A long translation (French, German) loses its wide gaps first, then its last part, never a word cut in two.
     local line = apT(footer)
     for _, gap in ipairs({ "   ", "  " }) do
@@ -1822,22 +1895,9 @@ local function drawWindow()
         if not shorter then break end
         line = shorter
     end
-    text(9, footerX, FOOTER_Y + 9, footerW, "label", line)
+    text(9, footerX, FOOTER_Y + 9, footerW, "ink", line)
 
-    state.areas.close = CLOSE
-    local closePic = themeImage(hovered(CLOSE) and "close_hover" or "close")
-    if closePic then
-        ui.blit(closePic, CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h)
-    else
-        rect(CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h, hovered(CLOSE) and "title" or "border")
-    end
-    -- In FTL's button font, like JUMP; a word too long for it falls back to a plain bold font.
-    local word = ui.upper(apT("dash.close"))
-    if width(ui.FONT_BUTTON, word) <= CLOSE.w - 24 then
-        textCenter(ui.FONT_BUTTON, CLOSE.x + CLOSE.w / 2, CLOSE.y + 19, CLOSE.w - 24, "close_ink", word)
-    else
-        textCenter(13, CLOSE.x + CLOSE.w / 2, CLOSE.y + 21, CLOSE.w - 16, "close_ink", word)
-    end
+    drawClose()
 end
 
 
@@ -1894,6 +1954,7 @@ function apDashboardResetFilterForTesting()
 end
 
 function apDashboardAreaForTesting(name)
+    if name == "window" then return WINDOW end
     return state.areas[name]
 end
 
@@ -2075,8 +2136,6 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
             local kind, index = name:match("^(%a+):(%d+)$")
             if name == "close" then
                 setOpen(false)
-            elseif name == "theme" then
-                nextTheme()
             elseif name == "hudbutton" then
                 apHudButtonToggle()
             elseif name == "deathlink" then
