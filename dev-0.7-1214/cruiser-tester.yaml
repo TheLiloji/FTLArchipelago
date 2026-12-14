@@ -1,0 +1,10 @@
+name: Tester
+game: "FTL: Faster Than Light"
+"FTL: Faster Than Light":
+  trap_chance: 0
+  goal: ship_victory_count
+  victories_required: 2
+  layout_count: 6
+  layout_unlocks: progressive
+  start_inventory:
+    Kestrel Cruiser Key: 1
