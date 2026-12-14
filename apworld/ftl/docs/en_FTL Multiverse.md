@@ -86,6 +86,10 @@ Bundle 3 augments, drawn at random for each seed. A bundle does what each of its
 It means fewer items for the same content, so the Archipelago shop stays reasonable. There a bundle shows as
 an important package: it starts at 45 scrap and gets dearer faster than a useful item. Set a bundle size to 1 to get every item on its own.
 
+Multiverse sells far more than the base game: by default a seed draws 37 of its 120 weapons, 14 of its 25 drones
+and all 22 augments, so 13 Weapon Bundles, 7 Drone Bundles and 8 Augment Bundles. The rest stays in ordinary
+stores. Shop Weapons, Shop Drones and Shop Augments set how many are drawn.
+
 **Crew members** are progressive items too (Crew Members, on by default), one per race. The first copy puts a
 crew member of that race aboard your current run; the second adds the race to the Archipelago menu; the third
 turns that menu entry into an expert with one skill mastered - a Human pilot, an Engi engineer, a Zoltan on

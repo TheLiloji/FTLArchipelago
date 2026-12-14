@@ -440,6 +440,8 @@ Lo stesso per i droni.
 `augment_bundle_size` · da 1 a 5 · predefinito `3`\
 Lo stesso per i potenziamenti.
 
+Con Multiverse i tre numeri pescano dal suo catalogo: di base 37 delle sue 120 armi, 14 dei suoi 25 droni e tutti i 22 potenziamenti, scelti a caso per ogni seed. Con le dimensioni di bundle predefinite sono 13 Weapon Bundle, 7 Drone Bundle e 8 Augment Bundle. Le armi e i droni non scelti restano nei negozi normali.
+
 #### Shop Unlock Mode
 
 `shop_unlock_mode` · `rarity_boost`, `locked` · predefinito `rarity_boost`\

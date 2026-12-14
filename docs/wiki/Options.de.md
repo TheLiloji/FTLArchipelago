@@ -444,6 +444,8 @@ Dasselbe für Drohnen.
 `augment_bundle_size` · 1 bis 5 · Standard `3`\
 Dasselbe für Erweiterungen.
 
+Unter Multiverse ziehen die drei Zahlen aus dessen eigenem Katalog: standardmäßig 37 seiner 120 Waffen, 14 seiner 25 Drohnen und alle 22 Augmentierungen, für jeden Seed zufällig gewählt. Mit den Standard-Bundlegrößen sind das 13 Weapon Bundles, 7 Drone Bundles und 8 Augment Bundles. Nicht gezogene Waffen und Drohnen bleiben normale Ladenware.
+
 #### Shop Unlock Mode
 
 `shop_unlock_mode` · `rarity_boost`, `locked` · Standard `rarity_boost`\

@@ -445,6 +445,8 @@ Pareil pour les drones.
 `augment_bundle_size` · 1 à 5 · défaut `3`\
 Pareil pour les augmentations.
 
+Sous Multiverse, les trois nombres puisent dans son propre catalogue : par défaut 37 de ses 120 armes, 14 de ses 25 drones et ses 22 augmentations, tirés au hasard pour chaque seed. Avec les tailles de bundles par défaut, ça fait 13 Weapon Bundles, 7 Drone Bundles et 8 Augment Bundles. Les armes et drones non tirés restent dans les magasins normaux.
+
 #### Shop Unlock Mode
 
 `shop_unlock_mode` · `rarity_boost`, `locked` · défaut `rarity_boost`\

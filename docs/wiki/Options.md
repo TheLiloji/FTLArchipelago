@@ -433,6 +433,8 @@ The same for drones.
 `augment_bundle_size` · 1 to 5 · default `3`\
 The same for augments.
 
+Under Multiverse the three counts draw from its own catalogue: by default 37 of its 120 weapons, 14 of its 25 drones and all 22 augments, picked at random for each seed. With the default bundle sizes that makes 13 Weapon Bundles, 7 Drone Bundles and 8 Augment Bundles. The weapons and drones not drawn stay in ordinary stores.
+
 #### Shop Unlock Mode
 
 `shop_unlock_mode` · `rarity_boost`, `locked` · default `rarity_boost`\
