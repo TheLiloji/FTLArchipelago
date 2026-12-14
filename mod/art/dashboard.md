@@ -6,9 +6,8 @@ are used, so the window always matches the game it runs in.
 
 | picture | what the dashboard takes from it |
 |---|---|
-| `optionsUI_new.png` (826x450) | the light body and its glow, the tab above it (title and page buttons), the brown panel under the page |
-| `optionsUI/info_achievements.png` (293x129) | every panel: light rim, dark inside, the header bar of a panel with a title |
-| `optionsUI/escape_main.png` (162x295) | the dark slot around each button, as in the pause menu |
+| `optionsUI_new.png` (826x450) | the light body and its glow, the tab above it (title and page buttons), and every panel of a page: the window's brown panel |
+| `optionsUI/escape_main.png` (162x295) | the dark slot around each button, as in the pause menu, and the dark well the page lies in |
 | `optionsUI/defaults_base.png` (210x54) | the tab hanging under the body that holds CLOSE |
 
 The buttons themselves are FTL's (`Hyperspace.TextButton`, in the game's button font): normal, hover and
