@@ -506,6 +506,9 @@
     "crew.link.moved": "{old} devient {who} : sa mort part chez {who}.",
     "loadout.times.1": "une fois",
     "loadout.times.2": "deux fois",
-    "loadout.times.3": "trois fois"
+    "loadout.times.3": "trois fois",
+    "hangar.needs_type_a": "TYPE A D'ABORD",
+    "hangar.refused.needs_type_a": "{ship} : cette configuration est à vous, mais la clé du vaisseau (son type A) doit arriver d'abord. Choisissez un autre vaisseau.",
+    "dash.ships.needs_a": "{letter} : A d'abord"
   }
 }

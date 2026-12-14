@@ -118,6 +118,9 @@ More ideas and every option on the [options page](docs/wiki/Options.md).
 2. Make your YAML, or take a [preset](presets). The host needs `ftl.apworld` and Archipelago 0.6.7.
 3. Start FTL, fill in the panel at the bottom left and connect. No server? Try **Demo mode**.
 
+Other mods: the save is separate, so your usual saves are safe, but what another mod adds (ships, gear, sectors,
+races) is not in the seed. Try them on a short seed first, and see the [FAQ](docs/wiki/FAQ.md#can-i-use-other-mods-with-it).
+
 ## FTL: Multiverse <sup>beta</sup>
 
 Archipelago also runs on top of **FTL: Multiverse 5.5** as its own game, **FTL Multiverse** (`ftl_mv.apworld` and

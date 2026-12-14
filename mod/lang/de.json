@@ -507,6 +507,9 @@
     "crew.link.moved": "{old} ist jetzt {who}: sein Tod geht an {who}.",
     "loadout.times.1": "einmal",
     "loadout.times.2": "zweimal",
-    "loadout.times.3": "dreimal"
+    "loadout.times.3": "dreimal",
+    "hangar.needs_type_a": "ERST TYP A",
+    "hangar.refused.needs_type_a": "{ship}: Dieses Layout gehört dir, aber zuerst muss der Schlüssel des Schiffs (sein Typ A) kommen. Wähle ein anderes Schiff.",
+    "dash.ships.needs_a": "{letter}: erst A"
   }
 }

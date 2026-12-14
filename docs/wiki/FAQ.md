@@ -117,3 +117,11 @@ Steam Cloud is still on, or the mods were applied without Hyperspace.
 Yes: English, French, Spanish, German, Italian and Portuguese. The mod follows FTL's language, or the
 `mod_language` option of your YAML. Item and location names stay in English, because every player and tracker
 shares them.
+
+## Can I use other mods with it?
+
+Often yes, and the Archipelago save is separate, so your usual saves are safe. Keep in mind what another mod adds is
+not in the seed: its ships send no check and their wins do not count, its weapons and drones are not locked in stores,
+and a mod that adds crew races makes the first crew checks rarer (a random recruit is less often the race you need).
+A mod that changes events or stores can clash with the AP STORE, and some custom sectors break. Try a mod on a short
+seed first, and if something explodes, remove that mod and start a new run: `FTL_HS.log` usually names the culprit.

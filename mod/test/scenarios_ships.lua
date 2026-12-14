@@ -988,3 +988,16 @@ test("Sweet Revenge: with an older library, the Crystal Cruiser's check goes out
     check(sim.logged("CHECK ach:ACH_CRYSTAL_SHARD"), "the check is sent")
     sim.player.myBlueprint.blueprintName = "PLAYER_SHIP_HARD"
 end)
+
+test("ships: a Type C received before its ship's key says it needs the Type A first", function()
+    shipConnect({ "Layout C - Mantis Cruiser" })
+    check(apLayoutWaitsForKey("PLAYER_SHIP_MANTIS_3"), "the layout waits for its key")
+    equals(apHangarRefusal("PLAYER_SHIP_MANTIS_3"), "needs_type_a", "the hangar says the Type A comes first")
+    check(not apLayoutWaitsForKey("PLAYER_SHIP_CIRCLE_2"), "a layout not received waits for nothing")
+    equals(apHangarRefusal("PLAYER_SHIP_CIRCLE_2"), "not_received", "it is simply not received")
+
+    shipConnect({ "Layout C - Mantis Cruiser", "Mantis Cruiser Key" })
+    check(not apLayoutWaitsForKey("PLAYER_SHIP_MANTIS_3"), "with the key it waits no more")
+    equals(apHangarRefusal("PLAYER_SHIP_MANTIS_3"), nil, "and the hangar lets it start")
+    shipDone()
+end)

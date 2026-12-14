@@ -118,7 +118,10 @@ Más ideas y todas las opciones en la [página de opciones](docs/wiki/Options.es
    [release](https://github.com/TheLiloji/FTLArchipelago/releases) y sigue la página de instalación para
    [Windows](docs/wiki/Setup-Windows.es.md) o [Linux](docs/wiki/Setup-Linux.es.md).
 2. Haz tu YAML, o usa un [preset](presets). El anfitrión necesita `ftl.apworld` y Archipelago 0.6.7.
-3. Abre FTL, rellena el panel de abajo a la izquierda y conéctate. ¿Sin servidor? Prueba el **modo solo**.
+3. Abre FTL, rellena el panel de abajo a la izquierda y conéctate. ¿Sin servidor? Prueba el **modo demo**.
+
+Otros mods: la partida guardada es aparte, así que tus partidas normales no corren peligro, pero lo que añade otro mod
+(naves, equipo, sectores, razas) no está en la seed. Pruébalos antes con una seed corta.
 
 ## FTL: Multiverse <sup>beta</sup>
 
