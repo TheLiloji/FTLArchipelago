@@ -146,7 +146,7 @@ All off by default, and all in the `solo_game` preset.
 - **Crew.** The first time a Human, Engi, Zoltan, Mantis, Rock, Slug or Lanius joins your crew, from an
   event, a store or a rescue. The crew you start a run with does not count. Seven checks, on by default
   (Crew Checks).
-- **Victories.** Destroying the Flagship gives one check per layout, or one per cruiser in the opt-in Ship Victories mode.
+- **Victories.** Destroying the Flagship gives one check per layout, or one per cruiser in the opt-in Ship Victories mode (base game only).
   The victory also sends that layout's sector checks still due (Victory Collects the Layout, `sectors` by
   default; `everything` also sends its ship's achievements, system checks and fight checks).
 - **Ship achievements.** The three achievements of each ship. FTL awards them to the ship and not to the
@@ -172,8 +172,9 @@ All off by default, and all in the `solo_game` preset.
 
 ### Ship Victories
 
-Add these settings under `'FTL: Faster Than Light'` in your player YAML for a seed that asks for one win
-with each of the ten cruisers. Use a mod build that supports Ship Victories.
+Ship Victories is for the base game only: under FTL Multiverse, `goal: ship_victory_count` turns back into
+`victory_count` with a warning when the seed is generated. For a base game seed that asks for one win with each
+of the ten cruisers, add these settings under `'FTL: Faster Than Light'` in your player YAML. Use a mod build that supports Ship Victories.
 
 ```yaml
 goal: ship_victory_count
