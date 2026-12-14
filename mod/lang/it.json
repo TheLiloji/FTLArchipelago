@@ -504,6 +504,9 @@
     "crew.link.moved": "{old} ora è {who}: la sua morte va a {who}.",
     "loadout.times.1": "una volta",
     "loadout.times.2": "due volte",
-    "loadout.times.3": "tre volte"
+    "loadout.times.3": "tre volte",
+    "hangar.needs_type_a": "PRIMA TIPO A",
+    "hangar.refused.needs_type_a": "{ship}: questa configurazione è tua, ma prima deve arrivare la chiave della nave (il suo tipo A). Scegli un'altra nave.",
+    "dash.ships.needs_a": "{letter}: serve A"
   }
 }

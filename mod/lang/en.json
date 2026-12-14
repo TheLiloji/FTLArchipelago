@@ -504,6 +504,9 @@
     "crew.link.moved": "{old} is now {who}: their death goes to {who}.",
     "loadout.times.1": "once",
     "loadout.times.2": "twice",
-    "loadout.times.3": "three times"
+    "loadout.times.3": "three times",
+    "hangar.needs_type_a": "NEEDS TYPE A",
+    "hangar.refused.needs_type_a": "{ship}: this layout is yours, but the ship's key (its Type A) must come first. Pick another ship.",
+    "dash.ships.needs_a": "{letter}: needs A"
   }
 }

@@ -181,6 +181,19 @@ local function hasKey(ship)
     return always or ship == (_G.apSeedStartShip and apSeedStartShip()) or owned(ship)
 end
 
+-- A Type B or C received while its ship's key (the Type A) is not: FTL's hangar opens a ship by its Type A, so
+-- that layout waits for the key. Never with independent layouts, which need no key.
+function apLayoutWaitsForKey(layout)
+    if type(layout) ~= "string" then
+        return false
+    end
+    local ship = layout:gsub("_[23]$", "")
+    if layout == ship or (_G.apSeedLayoutsIndependent and apSeedLayoutsIndependent()) then
+        return false
+    end
+    return owned(layout) and not hasKey(ship)
+end
+
 -- Whether a run may count with this layout: "ok", "not_in_seed" or "not_received". FTL unlocks ships on its
 -- own and cannot lock them again, so the hangar alone proves nothing. The start ship and the Kestrel A are
 -- given by the seed even when the item is missing (solo does not hand out the starting items).

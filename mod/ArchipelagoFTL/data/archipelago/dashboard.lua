@@ -233,10 +233,13 @@ local function shipRows()
         for index = 0, (ship.layouts or 1) - 1 do
             local name = layoutName(ship.name, index)
             if not _G.apLayoutInSeed or apLayoutInSeed(name) then
+                -- Received, but its ship's key (Type A) is not yet: the hangar cannot open it.
+                local waiting = unlocked[name] == true and _G.apLayoutWaitsForKey ~= nil and apLayoutWaitsForKey(name)
                 row.layouts[#row.layouts + 1] = { name = name, letter = string.char(65 + index),
-                                                  unlocked = unlocked[name] == true }
+                                                  unlocked = unlocked[name] == true and not waiting,
+                                                  waiting = waiting }
                 total = total + 1
-                if unlocked[name] then
+                if unlocked[name] and not waiting then
                     open = open + 1
                     row.playable = true
                 end
@@ -799,6 +802,9 @@ local function drawShipCard(row, cx, cy, cardW, cardH)
         rect(mx, my + miniH + 2, miniW, 3, layout.unlocked and "good" or "faint")
         local typeLabel = passes == nil and apT("dash.ships.type", { letter = layout.letter })
             or apT("dash.ships.type.passes", { letter = layout.letter, n = math.min(2, passes[layout.name] or 0) })
+        if layout.waiting then
+            typeLabel = apT("dash.ships.needs_a", { letter = layout.letter })
+        end
         textCenter(9, mx + miniW / 2, my + miniH + 7, miniW, layout.unlocked and "text" or "dim", typeLabel)
         mx = mx + miniW + miniGap
     end

@@ -154,17 +154,18 @@ function apHangarRefusal(layout)
     if status == "not_in_seed" then
         return "out_of_seed"
     elseif status ~= "ok" then
-        return "not_received"
+        return (_G.apLayoutWaitsForKey and apLayoutWaitsForKey(layout)) and "needs_type_a" or "not_received"
     end
     return nil
 end
 
 local REFUSAL_MARK = {
     needs_key = "hangar.needs_key", out_of_seed = "hangar.out_of_seed", not_received = "hangar.not_received",
+    needs_type_a = "hangar.needs_type_a",
 }
 local REFUSAL_TEXT = {
     needs_key = "hangar.kestrel_locked", out_of_seed = "hangar.refused.out_of_seed",
-    not_received = "hangar.refused.not_received",
+    not_received = "hangar.refused.not_received", needs_type_a = "hangar.refused.needs_type_a",
 }
 
 local START_BUTTON = { x = 1080, y = 10, w = 158, h = 58 }
