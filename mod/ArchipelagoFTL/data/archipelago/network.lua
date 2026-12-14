@@ -831,6 +831,7 @@ local function onItem(event)
     state.itemsInBatch = true
     if event.index == 0 then
         state.replayClean = true
+        state.fullListBatch = true
     end
     if tostring(event.name) == UNKNOWN then
         state.replayClean = false
@@ -865,6 +866,11 @@ local function onItem(event)
         end
         _G.apReceiveItem(event.name, sender, isReplay, event.index)
     end
+end
+
+-- The list the server sends again at each connection: a new item in it came while the player was away.
+function apNetItemFromFullList()
+    return state.fullListBatch == true
 end
 
 function apNetItemDelivered(index)
@@ -1053,6 +1059,7 @@ local function drain()
     end
 
     state.itemsInBatch = false
+    state.fullListBatch = false
     state.batch = {}
     for i = 0, count - 1 do
         state.batch[i + 1] = events[i]
@@ -1072,6 +1079,7 @@ local function drain()
         and _G.apInventoryMarkSynced then
         apInventoryMarkSynced()
     end
+    state.fullListBatch = false
 
     if state.scoutsPending and #state.scouted > 0 then
         state.scoutsPending = false

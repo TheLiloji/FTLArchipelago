@@ -510,6 +510,10 @@
     "loadout.times.3": "tre volte",
     "hangar.needs_type_a": "PRIMA TIPO A",
     "hangar.refused.needs_type_a": "{ship}: questa configurazione è tua, ma prima deve arrivare la chiave della nave (il suo tipo A). Scegli un'altra nave.",
-    "dash.ships.needs_a": "{letter}: serve A"
+    "dash.ships.needs_a": "{letter}: serve A",
+    "dash.journal.live": "Questa sessione",
+    "dash.journal.away": "Dall'ultima sessione",
+    "dash.journal.earlier": "Prima",
+    "dash.ships.victory_counts": "Una vittoria conta"
   }
 }

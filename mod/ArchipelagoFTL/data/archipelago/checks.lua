@@ -1014,6 +1014,28 @@ local function goalIsReached()
     return counted >= (goal.count or 1), counted
 end
 
+-- Would a victory with this layout move the goal on? Not once its ship or layout has counted, nor when the goal
+-- names other layouts, nor when enough victories are in (the Archives may still be missing).
+function apVictoryStillCounts(layout)
+    loadVictories()
+    local goal = _G.apGoal and _G.apGoal() or nil
+    if type(goal) ~= "table" or goal.kind ~= "victories" or layout == nil then
+        return false
+    end
+    if victories[progressionShip(layout)] then
+        return false
+    end
+    if goal.layouts ~= nil then
+        for _, blueprint in ipairs(goal.layouts) do
+            if blueprint == layout then return true end
+        end
+        return false
+    end
+    local counted = 0
+    for _ in pairs(victories) do counted = counted + 1 end
+    return counted < (goal.count or 1)
+end
+
 function apGoalWonWith()
     loadVictories()
     local won = {}

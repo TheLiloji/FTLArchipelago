@@ -510,6 +510,10 @@
     "loadout.times.3": "dreimal",
     "hangar.needs_type_a": "ERST TYP A",
     "hangar.refused.needs_type_a": "{ship}: Dieses Layout gehört dir, aber zuerst muss der Schlüssel des Schiffs (sein Typ A) kommen. Wähle ein anderes Schiff.",
-    "dash.ships.needs_a": "{letter}: erst A"
+    "dash.ships.needs_a": "{letter}: erst A",
+    "dash.journal.live": "Diese Sitzung",
+    "dash.journal.away": "Seit der letzten Sitzung",
+    "dash.journal.earlier": "Früher",
+    "dash.ships.victory_counts": "Ein Sieg zählt"
   }
 }

@@ -510,6 +510,10 @@
     "loadout.times.3": "tres veces",
     "hangar.needs_type_a": "PRIMERO TIPO A",
     "hangar.refused.needs_type_a": "{ship}: esta configuración es tuya, pero antes debe llegar la llave de la nave (su tipo A). Elige otra nave.",
-    "dash.ships.needs_a": "{letter}: falta A"
+    "dash.ships.needs_a": "{letter}: falta A",
+    "dash.journal.live": "Esta sesión",
+    "dash.journal.away": "Desde tu última sesión",
+    "dash.journal.earlier": "Antes",
+    "dash.ships.victory_counts": "Una victoria cuenta"
   }
 }

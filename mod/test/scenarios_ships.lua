@@ -269,6 +269,42 @@ test("ships: a Type C without its ship's key is refused, and waits in the hangar
     shipDone()
 end)
 
+test("ships: a layout that has not won yet still counts for the goal, and the ships page says so", function()
+    shipConnect({ "Kestrel Cruiser Key", "Engi Cruiser Key" }, { goal = { kind = "victories", count = 2 } })
+    check(apVictoryStillCounts("PLAYER_SHIP_CIRCLE"), "the Engi A has not won")
+    startRunWith("PLAYER_SHIP_CIRCLE")
+    apOnRunEnd("victory")
+    check(not apVictoryStillCounts("PLAYER_SHIP_CIRCLE"), "once won, it adds nothing")
+    check(apVictoryStillCounts("PLAYER_SHIP_HARD"), "the Kestrel still does")
+    apToggleHud()
+    apDashboardPage("ships")
+    sim.renderGui()
+    local counts = 0
+    for _, draw in ipairs(sim.draws) do
+        if draw.text == apT("dash.ships.victory_counts") then counts = counts + 1 end
+    end
+    apToggleHud()
+    check(counts >= 1, "a ship card says a victory counts")
+    startRunWith("PLAYER_SHIP_HARD")
+    apOnRunEnd("victory")
+    check(not apVictoryStillCounts("PLAYER_SHIP_ROCK"), "two victories reach the goal: nothing more counts")
+    shipDone()
+end)
+
+test("journal: the items of the list sent at connection came while away, a later one during the session", function()
+    sim.durable = {}
+    apJournalNewLaunchForTesting()
+    _G.apReceivedHistory = {}
+    shipConnect({ "Kestrel Cruiser Key", "Layout C - Mantis Cruiser" })
+    sim.netEvent("item", { name = "Mantis Cruiser Key", sender = "Nina", index = 2 })
+    sim.tick(1)
+    local byName = {}
+    for _, entry in ipairs(_G.apReceivedHistory) do byName[entry.item] = entry end
+    check(byName["Layout C - Mantis Cruiser"] and byName["Layout C - Mantis Cruiser"].away, "in the list: away")
+    check(byName["Mantis Cruiser Key"] and not byName["Mantis Cruiser Key"].away, "sent later: this session")
+    shipDone()
+end)
+
 test("ships: with vanilla layout unlocks, the ship's key is enough for its Type B", function()
     local vanilla = {}
     for name, descriptor in pairs(SHIP_ITEMS) do
