@@ -395,21 +395,28 @@ end
 -- can't be seen, in a slot on a dark well it leaves four small light triangles. They are painted over with the slot's
 -- own dark, read from the same picture so Multiverse's blue matches.
 local CORNER = 6
-local function maskCorners(area)
-    local pic = ui.gamePicture("escape")
+-- paint(x, y, w, h) redraws what lies under the button there.
+function ui.buttonCorners(area, paint)
     local left, top = area.x - 4, area.y - 4
     local right, bottom = area.x + area.w + 4, area.y + area.h + 4
     for row = 0, CORNER - 1 do
         local w = CORNER - row
-        for _, spot in ipairs({ { left, top + row }, { right - w, top + row },
-                                { left, bottom - 1 - row }, { right - w, bottom - 1 - row } }) do
-            if pic then
-                ui.blitPart(pic, 21, 22, 1, 1, spot[1], spot[2], w, 1)
-            else
-                ui.rect(spot[1], spot[2], w, 1, "card")
-            end
-        end
+        paint(left, top + row, w, 1)
+        paint(right - w, top + row, w, 1)
+        paint(left, bottom - 1 - row, w, 1)
+        paint(right - w, bottom - 1 - row, w, 1)
     end
+end
+
+local function maskCorners(area)
+    local pic = ui.gamePicture("escape")
+    ui.buttonCorners(area, function(x, y, w, h)
+        if pic then
+            ui.blitPart(pic, 21, 22, 1, 1, x, y, w, h)
+        else
+            ui.rect(x, y, w, h, "card")
+        end
+    end)
 end
 
 -- A tick box drawn in the colours of FTL's top bar buttons: light rim, dark inside, yellow when ticked or under

@@ -1,4 +1,4 @@
-local DASH = { x = 140, y = 56, w = 1000, h = 608 }
+local DASH = { x = 126, y = 1, w = 1028, h = 657 }
 -- Where the pages draw, under the tabs.
 local CONTENT_Y = 114
 local DASH_PAGES = { "overview", "ships", "systems", "checks", "journal" }
@@ -1409,8 +1409,9 @@ test("dashboard look: the game's own pictures and buttons, the way its Options w
     sim.images = {}
     openDashboard("overview")
     local seen = gamePictures()
-    check((seen["optionsUI_new.png"] or 0) > 0, "the window and its tab are cut from the Options window")
-    check((seen["optionsUI_new.png"] or 0) < 40, "its panels are not cut from the Options window, no texture under the text")
+    check((seen["dash_frame.png"] or 0) > 0, "the window and its tab are Trapper's frame")
+    check((seen["dash_hex.png"] or 0) > 0, "on Trapper's honeycomb ground")
+    check((seen["optionsUI_new.png"] or 0) == 0, "the game's Options window is only the fallback")
     local rim, corners = apDashboardToneForTesting("panel_edge"), 0
     for _, dot in ipairs(sim.rects) do
         local tint = dot.color
