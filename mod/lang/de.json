@@ -510,8 +510,6 @@
     "dash.ships.victory_counts": "Ein Sieg zählt",
     "deathlink.effect.ship_kill": "dein Schiff wurde zerstört",
     "flagship.hidden": "Dieser Ausgang ist zu: das Flagship bleibt versteckt, bis die Multiworld die Flagship Coordinates findet.",
-    "flagship.found": "Flagship Coordinates erhalten: der Weg zum Flagship ist offen.",
-    "dash.button.on": "AP-Knopf: an",
-    "dash.button.off": "AP-Knopf: aus"
+    "flagship.found": "Flagship Coordinates erhalten: der Weg zum Flagship ist offen."
   }
 }

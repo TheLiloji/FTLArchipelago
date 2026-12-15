@@ -510,8 +510,6 @@
     "dash.ships.victory_counts": "Una vittoria conta",
     "deathlink.effect.ship_kill": "la tua nave è stata distrutta",
     "flagship.hidden": "Questa uscita è chiusa: il Flagship resta nascosto finché il multiworld non trova le Flagship Coordinates.",
-    "flagship.found": "Flagship Coordinates ricevute: l'uscita verso il Flagship è aperta.",
-    "dash.button.on": "Pulsante AP: sì",
-    "dash.button.off": "Pulsante AP: no"
+    "flagship.found": "Flagship Coordinates ricevute: l'uscita verso il Flagship è aperta."
   }
 }

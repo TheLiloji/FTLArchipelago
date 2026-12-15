@@ -1844,7 +1844,7 @@ local function drawWindow()
 
     DRAW_PAGE[PAGES[state.page]](CONTENT.x, CONTENT.y, CONTENT.w, CONTENT.h)
 
-    -- Footer, on the body under the panel: where the player stands, the keys, and the corner button's switch.
+    -- Footer, on the body under the panel: where the player stands and the keys.
     local status, tone = statusLine()
     local statusW = math.min(width(10, status) + 34, 300)
     buttonSlot({ x = PANEL.x + 8, y = FOOTER_Y + 1, w = statusW, h = 24 })
@@ -1852,15 +1852,6 @@ local function drawWindow()
     text(10, PANEL.x + 28, FOOTER_Y + 7, statusW - 26, "text", status)
 
     local rightEdge = closeArea().x - 14
-    if _G.apHudButtonShown then
-        local word = apT(apHudButtonShown() and "dash.button.on" or "dash.button.off")
-        local buttonW = width(ui.FONT_BUTTON, ui.upper(word)) + 24
-        local toggle = { x = rightEdge - buttonW, y = FOOTER_Y + 1, w = buttonW, h = 24 }
-        state.areas.hudbutton = toggle
-        gameButton("dash.hudbutton", toggle, word, false)
-        rightEdge = toggle.x - 12
-    end
-
     local footer = PAGES[state.page] == "chat" and "dash.footer.chat"
         or (inRun() and "dash.footer" or "dash.footer.hangar")
     local footerX = PANEL.x + 8 + statusW + 16
@@ -2121,8 +2112,6 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
             local kind, index = name:match("^(%a+):(%d+)$")
             if name == "close" then
                 setOpen(false)
-            elseif name == "hudbutton" then
-                apHudButtonToggle()
             elseif name == "deathlink" then
                 apDeathLinkToggle()
             elseif kind == "tab" then
