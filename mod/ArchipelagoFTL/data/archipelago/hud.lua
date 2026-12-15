@@ -188,15 +188,14 @@ script.on_render_event(
 
 local SCREEN_H = 720
 local SCREEN_W = 1280
-local GOAL_FONT = 24
-local GOAL_X = 62
-local GOAL_Y = 182
-local GOAL_MAX_RIGHT = 850
-local GOAL_H = 52
-local GOAL_BASELINE = 0
-local GOAL_PADDING = 28
+-- The goal sits in the left column too, under the title and above the connection panel: a window of the game
+-- (light frame, dark well) as wide as the panel.
+local GOAL = { x = 12, y = 176, w = 396 }
+local GOAL_HEADER = 34
+local GOAL_PAD = 12
+local GOAL_FONTS = { 18, 12, 10 }
 local GOAL_SUB_FONT = 10
-local GOAL_SUB_H = 22
+local GOAL_SUB_H = 16
 
 -- The home screen's title answers FTL's own: the game's logo and buttons on the right, Archipelago's logo and
 -- name on the left, centred over the connection panel (x 12 to 408), the name under the logo.
@@ -268,29 +267,28 @@ script.on_render_event(
                     if _G.apAdvancedEditionOff and _G.apAdvancedEditionOff() then
                         subLines[#subLines + 1] = { text = apT("hud.advanced_off"), tone = "warn" }
                     end
-                    local goalFont = apUi.fittingFont({ GOAL_FONT, 18, 12 },
-                        GOAL_MAX_RIGHT - GOAL_X - GOAL_PADDING * 2, goal)
-                    local width = Graphics.freetype.easy_measureWidth(goalFont, goal)
+                    local ui = apUi
+                    local inner = GOAL.w - 20 - GOAL_PAD * 2 - 8
+                    local goalFont = ui.fittingFont(GOAL_FONTS, inner, goal)
+                    local lines = {}
                     for _, item in ipairs(subLines) do
-                        width = math.max(width,
-                            Graphics.freetype.easy_measureWidth(GOAL_SUB_FONT, item.text))
+                        for _, line in ipairs(ui.lines(GOAL_SUB_FONT, item.text, inner, 3)) do
+                            lines[#lines + 1] = { text = line, tone = item.tone }
+                        end
                     end
-                    local frame = math.min(width + GOAL_PADDING * 2, GOAL_MAX_RIGHT - GOAL_X)
-                    local left = GOAL_X
-                    local center = left + frame / 2
-                    local height = GOAL_H + #subLines * GOAL_SUB_H
-                    _G.apGoalBoxBottom = GOAL_Y + height
-                    Graphics.CSurface.GL_DrawRect(left, GOAL_Y, frame, height, color("panel"))
-                    Graphics.CSurface.GL_DrawRect(left, GOAL_Y, frame, 2, color("border"))
-                    Graphics.CSurface.GL_DrawRect(left, GOAL_Y + height - 2, frame, 2,
-                        color("border"))
-                    Graphics.CSurface.GL_SetColor(color(reached and "good" or "title"))
-                    Graphics.freetype.easy_printCenter(goalFont, center,
-                        GOAL_Y + GOAL_BASELINE + (GOAL_FONT - goalFont) // 2, goal)
-                    for index, item in ipairs(subLines) do
-                        Graphics.CSurface.GL_SetColor(color(item.tone))
-                        Graphics.freetype.easy_printCenter(GOAL_SUB_FONT, center,
-                            GOAL_Y + GOAL_H - 4 + (index - 1) * GOAL_SUB_H, item.text)
+                    local wellH = GOAL_PAD + 24 + #lines * GOAL_SUB_H + GOAL_PAD
+                    local height = GOAL_HEADER + wellH + 12
+                    _G.apGoalBoxBottom = GOAL.y + height
+                    ui.gameWindow(GOAL.x, GOAL.y, GOAL.w, height)
+                    ui.gameHeader({ x = GOAL.x, y = GOAL.y, w = GOAL.w }, apT("dash.goal.title"))
+                    local well = { x = GOAL.x + 10, y = GOAL.y + GOAL_HEADER, w = GOAL.w - 20, h = wellH }
+                    ui.gameWell(well.x, well.y, well.w, well.h)
+                    local centre = well.x + well.w / 2
+                    ui.textCenter(goalFont, centre, well.y + GOAL_PAD + (18 - goalFont) // 2, inner,
+                        reached and "good" or "game_light", goal)
+                    for index, item in ipairs(lines) do
+                        ui.textCenter(GOAL_SUB_FONT, centre, well.y + GOAL_PAD + 26 + (index - 1) * GOAL_SUB_H,
+                            inner, item.tone, item.text)
                     end
                 end
             end

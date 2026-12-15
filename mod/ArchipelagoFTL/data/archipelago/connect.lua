@@ -403,15 +403,8 @@ local function displayValue(field)
     return field.value
 end
 
--- The window's title, in dark ink on its light frame: the game's button font when it fits, a plain one if not.
 local function header(box, value)
-    local word = ui.upper(value)
-    local room = box.w - 40
-    if ui.width(ui.FONT_BUTTON, word) <= room then
-        ui.text(ui.FONT_BUTTON, box.x + 20, box.y + 12, room, "ink", word)
-    else
-        ui.text(12, box.x + 20, box.y + 14, room, "ink", word)
-    end
+    ui.gameHeader(box, value)
 end
 
 local function drawQuestion(question)

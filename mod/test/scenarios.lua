@@ -6723,8 +6723,8 @@ test("the requested difficulty is written under the goal, in small text", functi
 
     local big, small = nil, nil
     for _, draw in ipairs(sim.draws) do
-        if draw.text:find("5", 1, true) and draw.size >= 20 then big = draw end
-        if draw.text:find(apT("difficulty.hard"), 1, true) and draw.size < 20 then small = draw end
+        if draw.text:find("5", 1, true) and draw.size >= 18 then big = draw end
+        if draw.text:find(apT("difficulty.hard"), 1, true) and draw.size < 18 then small = draw end
     end
     check(big ~= nil, "the goal stays big")
     check(small ~= nil, "and the difficulty is written small")
@@ -6749,18 +6749,19 @@ test("the main menu shows the goal and progress at the top", function()
 
     local line = nil
     for _, draw in ipairs(sim.draws) do
-        if draw.centered and draw.text:find("5", 1, true) then line = draw end
+        if draw.text:find("5", 1, true) and draw.size >= 18 then line = draw end
     end
-    check(line ~= nil, "it's centered in its frame")
+    -- The left column: the connection panel's width, from 12 to 408, its middle at 210.
+    check(line ~= nil and math.abs(line.x + (line.maxWidth or 0) / 2 - 210) <= 2, "it's centred in the left column")
     check(line and line.x < 640, "on the Archipelago side of the screen, under its logo")
-    check(line and line.size >= 20, "and written large")
+    check(line and line.size >= 18, "and written large")
 
     local frame = nil
-    for _, rect in ipairs(sim.rects) do
-        if rect.y < 240 and rect.w > 100 then frame = rect end
+    for _, image in ipairs(sim.images) do
+        if image.texture and image.texture.name == "optionsUI_new.png" and image.y < 240 then frame = image end
     end
-    check(frame ~= nil, "inside a frame, at the top of the screen")
-    check(frame and frame.x + frame.w <= 850, "clear of FTL's logo on the right")
+    check(frame ~= nil, "inside a window of the game, at the top of the screen")
+    check(frame and frame.x >= 12 and frame.x + frame.w <= 408, "as wide as the connection panel, clear of FTL's logo")
 
     local title, image = false, false
     for _, draw in ipairs(sim.draws) do

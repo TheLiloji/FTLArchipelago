@@ -352,6 +352,17 @@ function ui.gameWindow(x, y, w, h)
     return true
 end
 
+-- A window's title, in dark ink on its light frame: the game's button font when it fits, a plain one if not.
+function ui.gameHeader(box, value)
+    local word = ui.upper(value)
+    local room = box.w - 40
+    if ui.width(ui.FONT_BUTTON, word) <= room then
+        ui.text(ui.FONT_BUTTON, box.x + 20, box.y + 12, room, "ink", word)
+    else
+        ui.text(12, box.x + 20, box.y + 14, room, "ink", word)
+    end
+end
+
 -- A dark well in a window: the slot of the pause menu's buttons (escape_main.png) stretched to the box.
 function ui.gameWell(x, y, w, h)
     local pic = ui.gamePicture("escape")
