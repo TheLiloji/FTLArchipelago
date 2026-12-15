@@ -385,13 +385,14 @@ end
 
 -- The same slot 4 pixels around a button or a line, as the pause menu lays its buttons.
 local slotted = nil
-function ui.gameSlot(area)
+-- onLight: the slot stands on a window's light rim, where the button's light corners can't be seen.
+function ui.gameSlot(area, onLight)
     ui.gameWell(area.x - 4, area.y - 4, area.w + 8, area.h + 8)
-    slotted = { x = area.x, y = area.y, w = area.w, h = area.h }
+    slotted = (not onLight) and { x = area.x, y = area.y, w = area.w, h = area.h } or nil
 end
 
 -- FTL's button fills its whole box, 4 pixels around the area given, corners included: on a light frame that
--- can't be seen, in a dark slot it leaves four small light triangles. They are painted over with the slot's
+-- can't be seen, in a slot on a dark well it leaves four small light triangles. They are painted over with the slot's
 -- own dark, read from the same picture so Multiverse's blue matches.
 local CORNER = 6
 local function maskCorners(area)

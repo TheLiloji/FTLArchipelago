@@ -1702,7 +1702,15 @@ end
 -- The tab above the body holds the logo and the title, then one game button for each page, each in its dark
 -- slot as in the pause menu. The buttons get their names' width plus an equal part of what is left; the title
 -- goes when a language's names need its room.
-local TITLE_X = BODY.x + 40
+-- The title has a dark slot of its own, as tall as the buttons' and lined up with the well's left edge: the logo
+-- and the name sit on the buttons' middle line.
+local TITLE_X = PANEL.x + 4
+local LOGO_SIZE = 28
+local function titleArea(titleFont)
+    local w = LOGO_SIZE + 12
+    if titleFont then w = w + 8 + width(titleFont, ui.upper(apT("hud.title"))) end
+    return { x = TITLE_X, y = BUTTONS_Y, w = w, h = BUTTON_H }
+end
 local BUTTONS_RIGHT = BODY.x + BODY.w - 14
 
 local function tabLayout()
@@ -1716,13 +1724,13 @@ local function tabLayout()
     local title = apT("hud.title")
     local titleFont
     for _, font in ipairs({ ui.FONT_BUTTON }) do
-        local left = TITLE_X + 40 + width(font, ui.upper(title)) + 16
+        local left = TITLE_X + titleArea(font).w + 8 + TAB_GAP
         if BUTTONS_RIGHT - left >= total + gaps then
             titleFont = font
             break
         end
     end
-    local left = titleFont and (TITLE_X + 40 + width(titleFont, ui.upper(title)) + 16) or (TITLE_X + 46)
+    local left = TITLE_X + titleArea(titleFont).w + 8 + TAB_GAP
     local room = BUTTONS_RIGHT - left - gaps
     local extra = math.max(0, math.min(24, math.floor((room - total) / count)))
     local scale = math.min(1, room / total)
@@ -1739,7 +1747,7 @@ end
 
 -- The dark slot of the pause menu around a button (escape_main.png's first row), 4 pixels round it, its dark rim showing as in the game.
 local function buttonSlot(area)
-    ui.gameSlot(area)
+    ui.gameSlot(area, true)
 end
 
 local function gameButton(key, area, word, selected)
@@ -1786,12 +1794,15 @@ local function drawWindow()
 
     drawFrame()
     local tabs, titleFont = tabLayout()
+    local title = titleArea(titleFont)
+    buttonSlot(title)
     if logo() then
-        Graphics.CSurface.GL_BlitPixelImage(logo(), TITLE_X, BUTTONS_Y - 2, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
+        Graphics.CSurface.GL_BlitPixelImage(logo(), title.x + 6, title.y + (title.h - LOGO_SIZE) // 2, LOGO_SIZE,
+            LOGO_SIZE, 0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
     if titleFont then
-        text(titleFont, TITLE_X + 40, BUTTONS_Y + (titleFont == ui.FONT_BUTTON_BIG and 3 or 6), tabs[1].x - TITLE_X - 48,
-            "ink", ui.upper(apT("hud.title")))
+        text(titleFont, title.x + 6 + LOGO_SIZE + 8, title.y + 3, title.w - LOGO_SIZE - 20, "game_light",
+            ui.upper(apT("hud.title")))
     end
     for index, tab in ipairs(tabs) do
         drawTab(index, tab, index == state.page)
