@@ -7,7 +7,7 @@ local TAG = "[AP-dash] "
 -- the window to stay open.
 local BODY = { x = 136, y = 96, w = 1008, h = 540 }
 local TAB_RIGHT = 1110
-local BUTTONS_Y, BUTTON_H = BODY.y - 27, 24
+local BUTTONS_Y, BUTTON_H = BODY.y - 26, 24
 local TAB_GAP = 10
 local PANEL = { x = 146, y = 112, w = 988, h = 484 }
 local CONTENT = { x = 160, y = 122, w = 960, h = 466 }
@@ -1735,7 +1735,7 @@ end
 -- slot as in the pause menu. The buttons get their names' width plus an equal part of what is left; the title
 -- goes when a language's names need its room.
 local TITLE_X = BODY.x + 40
-local BUTTONS_RIGHT = TAB_RIGHT - 42
+local BUTTONS_RIGHT = TAB_RIGHT - 50
 
 local function tabLayout()
     local count = #PAGES
