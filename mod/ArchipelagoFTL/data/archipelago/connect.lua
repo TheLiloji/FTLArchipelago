@@ -491,7 +491,7 @@ local function drawStatus()
     end
     local x, w = well.x + INSET, well.w - INSET * 2
     local y = well.y + PAD
-    ui.rect(x, y + 5, 8, 8, (solo or online) and "good" or "warn")
+    ui.rect(x, y + 3, 8, 8, (solo or online) and "good" or "warn")
     ui.text(12, x + 16, y, w - 16, "title", status)
 
     local counts = _G.apCheckCount and apCheckCount() or { sent = 0, total = 0 }
