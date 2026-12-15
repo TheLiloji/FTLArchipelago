@@ -571,6 +571,8 @@ local function resetWorld()
                 local size = ({
                     ["optionsUI_new.png"] = { 826, 450 }, ["optionsUI/info_achievements.png"] = { 293, 129 },
                     ["optionsUI/escape_main.png"] = { 162, 295 }, ["optionsUI/defaults_base.png"] = { 210, 54 },
+                    ["statusUI/top_optionswrench_on.png"] = { 55, 55 },
+                    ["statusUI/top_optionswrench_select2.png"] = { 55, 55 }, ["ap_button_icon.png"] = { 25, 26 },
                 })[name] or { 460, 460 }
                 return { name = name, width = size[1], height = size[2] }
             end,
