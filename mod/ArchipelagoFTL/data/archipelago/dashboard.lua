@@ -1821,12 +1821,15 @@ local function gameFrame()
     ui.gameWindow(wx, wy, ww, wh)
     local pic = ui.gamePicture("options")
     if not pic then return end
-    local top = wy + 11 - 46
-    -- The slope of the Options tab starts 8 pixels into its right piece.
+    -- The Options tab is lower than Trapper's: stretched to the same height (its light from FRAME.y - 38 down to
+    -- the window's rim), its left side straight on the window's own, its slope on the right.
+    local joins, lightTop = wy + 11, FRAME.y - 38
+    local scale = (joins - lightTop) / 36
+    local h = math.floor(47 * scale + 0.5)
+    local top = joins - math.floor(46 * scale + 0.5)
     local rightPiece = FRAME.x + tabSlope() - 8
-    ui.blitPart(pic, 0, 0, 60, 47, wx, top, 60, 47)
-    ui.blitPart(pic, 100, 0, 40, 47, wx + 60, top, rightPiece - wx - 60, 47)
-    ui.blitPart(pic, 190, 0, 55, 47, rightPiece, top, 55, 47)
+    ui.blitPart(pic, 100, 0, 40, 47, wx + 10, top, rightPiece - wx - 10, h)
+    ui.blitPart(pic, 190, 0, 55, 47, rightPiece, top, 55, h)
 end
 
 -- The honeycomb ground under the page buttons, the page and the footer. Trapper's frame is empty inside and goes
