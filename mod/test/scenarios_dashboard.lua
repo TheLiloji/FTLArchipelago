@@ -1298,7 +1298,7 @@ test("dashboard look: the game's own pictures and buttons, the way its Options w
     end
     check(corners >= 8 * 5, "they are plain cards whose thin dull rim cuts each corner")
     check((seen["optionsUI/escape_main.png"] or 0) >= 7, "each page button sits in a slot of the pause menu, the page in a dark well")
-    check((seen["optionsUI/defaults_base.png"] or 0) == 1, "and CLOSE hangs in the game's tab under the window")
+    check((seen["optionsUI/defaults_base.png"] or 0) == 0, "CLOSE no longer hangs in a tab under the window")
     for name in pairs(seen) do
         check(not name:find("^archipelago/dash/"), "no picture of the mod's old look: " .. name)
     end
