@@ -5,15 +5,15 @@ local TAG = "[AP-dash] "
 -- that holds the title, and inside it a dark honeycomb ground under the page buttons, the page and the footer.
 -- FRAME is the body's outside, glow included; INSIDE is the honeycomb. Under Multiverse the same shapes come from
 -- the game's own (blue) pictures. WINDOW is what a click must hit for the window to stay open.
-local FRAME = { x = 126, y = 51, w = 1028, h = 607 }
+local FRAME = { x = 132, y = 44, w = 1016, h = 624 }
 local INSIDE = { x = FRAME.x + 14, y = FRAME.y + 18, w = FRAME.w - 28, h = FRAME.h - 40 }
 local TAB = { w = 410, h = 58 }
-local BUTTONS_Y, BUTTON_H = INSIDE.y + 8, 24
+local BUTTONS_Y, BUTTON_H = INSIDE.y + 18, 24
 local TAB_GAP = 10
 local PANEL = { x = 146, y = 112, w = 988, h = 484 }
 local CONTENT = { x = 160, y = 122, w = 960, h = 466 }
 local FOOTER_Y = 603
-local WINDOW = { x = FRAME.x, y = FRAME.y - 50, w = FRAME.w, h = FRAME.h + 50 }
+local WINDOW = { x = FRAME.x, y = FRAME.y - 44, w = FRAME.w, h = FRAME.h + 44 }
 local PAD = 20
 local GAP = 12
 
@@ -1736,13 +1736,13 @@ end
 -- The page buttons share the row under the frame's top edge, from the page's left edge to its right one, each
 -- as wide as its name plus an equal part of what is left. The title has the tab on the top right to itself: the
 -- logo and the name in a dark slot.
-local TITLE_X = PANEL.x + 4
+local TITLE_X = CONTENT.x + 4
 local LOGO_SIZE = 28
 local function titleArea()
     local w = LOGO_SIZE + 20 + width(ui.FONT_BUTTON, ui.upper(apT("hud.title")))
-    return { x = FRAME.x + FRAME.w - 34 - w, y = FRAME.y - 27, w = w, h = BUTTON_H }
+    return { x = TITLE_X, y = FRAME.y - 27, w = w, h = BUTTON_H }
 end
-local BUTTONS_RIGHT = PANEL.x + PANEL.w - 4
+local BUTTONS_RIGHT = CONTENT.x + CONTENT.w - 4
 
 local function tabLayout()
     local count = #PAGES
@@ -1765,10 +1765,6 @@ local function tabLayout()
     return tabs
 end
 
-local function buttonSlot(area)
-    ui.gameSlot(area, true)
-end
-
 -- FTL's buttons fill their corners: on the dark ground those are painted back with the ground.
 local function groundButton(key, area, label, selected)
     ui.gameButton(key, area, label, selected)
@@ -1781,32 +1777,43 @@ local function drawTab(index, tab, selected)
     groundButton("dash.tab." .. index, area, tabTitle(index), selected)
 end
 
--- Trapper's frame (dash_frame.png, a whole screen): its body cut in nine (the middle is empty) and stretched to
--- FRAME, then its tab, as it is, on the top right.
+-- Trapper's frame (dash_frame.png, a whole screen), turned over so its tab stands on the top left like the
+-- game's Options window: the body cut in nine (its middle is empty) and stretched to FRAME, then the tab.
 local FRAME_PICTURE = "dash_frame.png"
 local function trapperFrame()
     local pic = ui.image(FRAME_PICTURE)
     if not (pic and pic.width == 1280 and pic.height == 720) then return false end
-    ui.slice(pic, { x = 0, y = 50, w = 1280, h = 670 }, { 40, 40, 40, 40 }, FRAME.x, FRAME.y, FRAME.w, FRAME.h,
-        nil)
-    ui.blitPart(pic, 1280 - TAB.w - 10, 0, TAB.w + 10, 60, FRAME.x + FRAME.w - TAB.w - 10, FRAME.y - 50,
-        TAB.w + 10, 60)
+    -- sx, sy in the turned over picture, whose tab is on the left.
+    local function part(sx, sy, sw, sh, dx, dy, dw, dh)
+        ui.blitPart(pic, 1280 - sx - sw, sy, sw, sh, dx, dy, dw, dh, true, false)
+    end
+    local x, y, w, h, c = FRAME.x, FRAME.y, FRAME.w, FRAME.h, 40
+    local right, bottom = x + w - c, y + h - c
+    part(0, 50, c, c, x, y, c, c)
+    part(1280 - c, 50, c, c, right, y, c, c)
+    part(0, 720 - c, c, c, x, bottom, c, c)
+    part(1280 - c, 720 - c, c, c, right, bottom, c, c)
+    part(500, 50, 700, c, x + c, y, w - 2 * c, c)
+    part(500, 720 - c, 700, c, x + c, bottom, w - 2 * c, c)
+    part(0, 100, c, 500, x, y + c, c, h - 2 * c)
+    part(1280 - c, 100, c, 500, right, y + c, c, h - 2 * c)
+    part(0, 0, TAB.w + 10, 60, x, y - 50, TAB.w + 10, 60)
     return true
 end
 
--- Under Multiverse the frame is the game's own window, blue, and its tab the Options window's one turned over and
--- widened: right slope, a stretched middle, left slope.
+-- Under Multiverse the frame is the game's own window, blue, and its tab the Options window's own, on the left,
+-- widened: left slope, a stretched middle, right slope.
 local function gameFrame()
-    local wx, wy = FRAME.x - 6, 43
+    local wx, wy = FRAME.x - 6, FRAME.y - 7
     local ww, wh = FRAME.w + 12, FRAME.y + FRAME.h - 2 - wy
     ui.gameWindow(wx, wy, ww, wh)
     local pic = ui.gamePicture("options")
     if not pic then return end
-    local right, top = wx + ww, wy + 11 - 46
+    local top = wy + 11 - 46
     local middle = TAB.w - 60 - 55
-    ui.blitPart(pic, 0, 0, 60, 47, right - 60, top, 60, 47, true, false)
-    ui.blitPart(pic, 100, 0, 40, 47, right - 60 - middle, top, middle, 47)
-    ui.blitPart(pic, 190, 0, 55, 47, right - 60 - middle - 55, top, 55, 47, true, false)
+    ui.blitPart(pic, 0, 0, 60, 47, wx, top, 60, 47)
+    ui.blitPart(pic, 100, 0, 40, 47, wx + 60, top, middle, 47)
+    ui.blitPart(pic, 190, 0, 55, 47, wx + 60 + middle, top, 55, 47)
 end
 
 -- The honeycomb ground under the page buttons, the page and the footer. Trapper's frame is empty inside and goes
@@ -1824,7 +1831,7 @@ end
 -- CLOSE ends the footer row: a game button in its slot, as wide as its word.
 local function closeArea()
     local w = width(ui.FONT_BUTTON, ui.upper(apT("dash.close"))) + 24
-    return { x = PANEL.x + PANEL.w - 4 - w, y = FOOTER_Y + 1, w = w, h = 24 }
+    return { x = BUTTONS_RIGHT - w, y = FOOTER_Y + 1, w = w, h = 24 }
 end
 
 local function drawClose()
@@ -1859,11 +1866,9 @@ local function drawWindow()
     local status, tone = statusLine()
     local statusW = math.min(width(10, status) + 36, 300)
     -- The slot lines up with the well above and with CLOSE: the window's rim stays as wide on every side.
-    local statusX = PANEL.x + 4
-    local statusArea = { x = statusX, y = FOOTER_Y + 5, w = statusW, h = 16 }
-    buttonSlot(statusArea)
-    -- The slot's picture keeps the pause menu's light around its cut corners: the ground goes back there.
-    ui.buttonCorners(statusArea, ground)
+    local statusX = TITLE_X
+    -- A dark panel like the page's, its rim and cut corners the same.
+    card(statusX - 4, FOOTER_Y + 1, statusW + 8, 24, "faint")
     if tone then rect(statusX + 8, FOOTER_Y + 9, 8, 8, tone) end
     text(10, statusX + 22, FOOTER_Y + 6, statusW - 28, "text", status)
 
