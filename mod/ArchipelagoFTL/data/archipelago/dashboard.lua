@@ -1818,10 +1818,10 @@ local function drawWindow()
 
     -- Footer, on the body under the panel: where the player stands and the keys.
     local status, tone = statusLine()
-    local statusW = math.min(width(10, status) + 34, 300)
+    local statusW = math.min(width(10, status) + 36, 300)
     buttonSlot({ x = PANEL.x + 8, y = FOOTER_Y + 1, w = statusW, h = 24 })
-    if tone then rect(PANEL.x + 16, FOOTER_Y + 10, 6, 6, tone) end
-    text(10, PANEL.x + 28, FOOTER_Y + 7, statusW - 26, "text", status)
+    if tone then rect(PANEL.x + 16, FOOTER_Y + 9, 8, 8, tone) end
+    text(10, PANEL.x + 30, FOOTER_Y + 6, statusW - 28, "text", status)
 
     local rightEdge = closeArea().x - 14
     local footer = PAGES[state.page] == "chat" and "dash.footer.chat"
@@ -1839,7 +1839,7 @@ local function drawWindow()
         if not shorter then break end
         line = shorter
     end
-    text(9, footerX, FOOTER_Y + 9, footerW, "ink", line)
+    text(9, footerX, FOOTER_Y + 5, footerW, "ink", line)
 
     drawClose()
 end
