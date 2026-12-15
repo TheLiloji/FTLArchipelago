@@ -11,13 +11,13 @@ local TOAST = {
     max = 4,
     keptLife = 15,
     readingSpeed = 15,
-    width = { run = 300, menu = 368 },
+    width = { run = 300, menu = 356 },
     gap = 6,
 }
 
 local AREA = {
     run = { x = 12, bottom = 588 },
-    menu = { x = 26, top = 262 },
+    menu = { x = 32, top = 156 },
 }
 
 local toasts = {}
