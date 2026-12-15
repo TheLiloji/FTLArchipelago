@@ -1,17 +1,19 @@
 local TAG = "[AP-dash] "
 
 
--- The window copies FTL's pause menu, its pictures read from the game (and so from Multiverse under it): a light
--- body (BODY, its glow outside) whose top row holds the title and the page buttons, a dark well under the page,
--- and a footer row ending with CLOSE, a button like the others. WINDOW is what a click must hit for the window
--- to stay open.
-local BODY = { x = 136, y = 96, w = 1008, h = 540 }
-local BUTTONS_Y, BUTTON_H = BODY.y - 26, 24
+-- The window is Trapper444's frame (mod/art/trapper): a thin light rim with its glow, a tab on the top right
+-- that holds the title, and inside it a dark honeycomb ground under the page buttons, the page and the footer.
+-- FRAME is the body's outside, glow included; INSIDE is the honeycomb. Under Multiverse the same shapes come from
+-- the game's own (blue) pictures. WINDOW is what a click must hit for the window to stay open.
+local FRAME = { x = 126, y = 51, w = 1028, h = 607 }
+local INSIDE = { x = FRAME.x + 14, y = FRAME.y + 18, w = FRAME.w - 28, h = FRAME.h - 40 }
+local TAB = { w = 410, h = 58 }
+local BUTTONS_Y, BUTTON_H = INSIDE.y + 8, 24
 local TAB_GAP = 10
 local PANEL = { x = 146, y = 112, w = 988, h = 484 }
 local CONTENT = { x = 160, y = 122, w = 960, h = 466 }
 local FOOTER_Y = 603
-local WINDOW = { x = BODY.x - 10, y = BODY.y - 45, w = BODY.w + 20, h = BODY.h + 55 }
+local WINDOW = { x = FRAME.x, y = FRAME.y - 50, w = FRAME.w, h = FRAME.h + 50 }
 local PAD = 20
 local GAP = 12
 
@@ -84,12 +86,44 @@ end
 -- category); tone fills it.
 local CUT = 3
 
+-- Trapper's honeycomb, laid from INSIDE's corner so every piece of it lines up with the rest. Under Multiverse
+-- it lies over the game's blue, thinner, so the blue shows through.
+local HEX = "dash_hex.png"
+local function hexAlpha()
+    return themeName() == "multiverse" and 0.55 or 1
+end
+
+local function hexPart(x, y, w, h, alpha)
+    local texture = ui.image(HEX)
+    if not texture then return false end
+    local sx, sy = math.max(0, x - INSIDE.x), math.max(0, y - INSIDE.y)
+    ui.blitPart(texture, sx, sy, math.min(w, texture.width - sx), math.min(h, texture.height - sy), x, y, w, h,
+        false, false, alpha)
+    return true
+end
+
+-- The window's dark ground at one place: the game's dark, then the honeycomb.
+local function ground(x, y, w, h)
+    local well = ui.gamePicture("escape")
+    if well then
+        ui.blitPart(well, 21, 22, 1, 1, x, y, w, h)
+    else
+        rect(x, y, w, h, "faint")
+    end
+    hexPart(x, y, w, h, hexAlpha())
+end
+
 local function cutFill(x, y, w, h, tone, alpha)
-    rect(x, y + CUT, w, h - 2 * CUT, tone, alpha)
+    -- A plain panel gets the honeycomb over its colour, faint, as Trapper's panels do.
+    local paint = function(px, py, pw, ph)
+        rect(px, py, pw, ph, tone, alpha)
+        if tone == "card" and (alpha or 1) >= 1 then hexPart(px, py, pw, ph, 0.35) end
+    end
+    paint(x, y + CUT, w, h - 2 * CUT)
     for i = 0, CUT - 1 do
         local inset = CUT - i
-        rect(x + inset, y + i, w - 2 * inset, 1, tone, alpha)
-        rect(x + inset, y + h - 1 - i, w - 2 * inset, 1, tone, alpha)
+        paint(x + inset, y + i, w - 2 * inset, 1)
+        paint(x + inset, y + h - 1 - i, w - 2 * inset, 1)
     end
 end
 
@@ -1275,7 +1309,7 @@ local function drawPointed(x, y, w, complete)
 end
 
 -- First crew members get a card each, with the race's own sprite: facing down, first frame.
-local FRAME = 35
+local SPRITE = 35
 local crewTextures = {}
 
 local function crewTexture(race)
@@ -1283,7 +1317,7 @@ local function crewTexture(race)
         local ok, texture = pcall(function()
             return Hyperspace.Resources:GetImageId("people/" .. race .. "_base.png")
         end)
-        crewTextures[race] = (ok and texture and (texture.width or 0) >= FRAME) and texture or false
+        crewTextures[race] = (ok and texture and (texture.width or 0) >= SPRITE) and texture or false
     end
     return crewTextures[race] or nil
 end
@@ -1317,11 +1351,11 @@ local function drawCrewCards(x, y, w, bottom, rows)
                 local texture = race and crewTexture(race)
                 -- Three times its size (twice in narrow cards, where big races would cover the name); the
                 -- frame's empty border lets it overflow the card's top a little.
-                local size = FRAME * (narrow and 2 or 3)
+                local size = SPRITE * (narrow and 2 or 3)
                 local sx = cx + math.floor((cardW - size) / 2)
                 if texture then
                     Graphics.CSurface.GL_BlitImagePartial(texture, sx, narrow and ry - 6 or ry - 12, size, size,
-                        0, FRAME / texture.width, 0, FRAME / texture.height,
+                        0, SPRITE / texture.width, 0, SPRITE / texture.height,
                         done and 1 or 0.45, Graphics.GL_Color(1, 1, 1, 1), false)
                 end
                 ui.textCenterTwoLines(10, cx + cardW / 2, ry + cardH - 46, cardW - 12, 13,
@@ -1699,19 +1733,16 @@ local function tabTitle(index)
     return unread ~= 0 and (title .. " (" .. unread .. ")") or title
 end
 
--- The tab above the body holds the logo and the title, then one game button for each page, each in its dark
--- slot as in the pause menu. The buttons get their names' width plus an equal part of what is left; the title
--- goes when a language's names need its room.
--- The title has a dark slot of its own, as tall as the buttons' and lined up with the well's left edge: the logo
--- and the name sit on the buttons' middle line.
+-- The page buttons share the row under the frame's top edge, from the page's left edge to its right one, each
+-- as wide as its name plus an equal part of what is left. The title has the tab on the top right to itself: the
+-- logo and the name in a dark slot.
 local TITLE_X = PANEL.x + 4
 local LOGO_SIZE = 28
-local function titleArea(titleFont)
-    local w = LOGO_SIZE + 12
-    if titleFont then w = w + 8 + width(titleFont, ui.upper(apT("hud.title"))) end
-    return { x = TITLE_X, y = BUTTONS_Y, w = w, h = BUTTON_H }
+local function titleArea()
+    local w = LOGO_SIZE + 20 + width(ui.FONT_BUTTON, ui.upper(apT("hud.title")))
+    return { x = FRAME.x + FRAME.w - 34 - w, y = FRAME.y - 27, w = w, h = BUTTON_H }
 end
-local BUTTONS_RIGHT = BODY.x + BODY.w - 14
+local BUTTONS_RIGHT = PANEL.x + PANEL.w - 4
 
 local function tabLayout()
     local count = #PAGES
@@ -1720,57 +1751,72 @@ local function tabLayout()
         needs[index] = width(ui.FONT_BUTTON, ui.upper(tabTitle(index))) + 16
         total = total + needs[index]
     end
-    local gaps = TAB_GAP * (count - 1)
-    local title = apT("hud.title")
-    local titleFont
-    for _, font in ipairs({ ui.FONT_BUTTON }) do
-        local left = TITLE_X + titleArea(font).w + 8 + TAB_GAP
-        if BUTTONS_RIGHT - left >= total + gaps then
-            titleFont = font
-            break
-        end
-    end
-    local left = TITLE_X + titleArea(titleFont).w + 8 + TAB_GAP
-    local room = BUTTONS_RIGHT - left - gaps
-    local extra = math.max(0, math.min(24, math.floor((room - total) / count)))
+    local gaps = (TAB_GAP + 8) * (count - 1)
+    local room = BUTTONS_RIGHT - TITLE_X - gaps
+    local extra = math.max(0, math.floor((room - total) / count))
     local scale = math.min(1, room / total)
-    local used = 0
-    for index = 1, count do used = used + math.floor(needs[index] * scale) + extra end
-    local tabs, x = {}, BUTTONS_RIGHT - used - gaps
+    local tabs, x = {}, TITLE_X
     for index = 1, count do
         local w = math.floor(needs[index] * scale) + extra
+        if index == count then w = BUTTONS_RIGHT - x end
         tabs[index] = { x = x, w = w }
-        x = x + w + TAB_GAP
+        x = x + w + TAB_GAP + 8
     end
-    return tabs, titleFont
+    return tabs
 end
 
--- The dark slot of the pause menu around a button (escape_main.png's first row), 4 pixels round it, its dark rim showing as in the game.
 local function buttonSlot(area)
     ui.gameSlot(area, true)
 end
 
-local function gameButton(key, area, word, selected)
-    buttonSlot(area)
-    ui.gameButton(key, area, word, selected)
+-- FTL's buttons fill their corners: on the dark ground those are painted back with the ground.
+local function groundButton(key, area, label, selected)
+    ui.gameButton(key, area, label, selected)
+    ui.buttonCorners(area, ground)
 end
 
 local function drawTab(index, tab, selected)
     local area = { x = tab.x, y = BUTTONS_Y, w = tab.w, h = BUTTON_H }
     state.areas["tab:" .. index] = area
-    gameButton("dash.tab." .. index, area, tabTitle(index), selected)
+    groundButton("dash.tab." .. index, area, tabTitle(index), selected)
 end
 
--- The window, cut from optionsUI_new.png: its light middle, the top edge, the corners (the top right one turned
--- over for the others) and the sides, glow included. Like the pause menu, its edge simply wraps the page buttons
--- and the page: no tab with a slope.
+-- Trapper's frame (dash_frame.png, a whole screen): its body cut in nine (the middle is empty) and stretched to
+-- FRAME, then its tab, as it is, on the top right.
+local FRAME_PICTURE = "dash_frame.png"
+local function trapperFrame()
+    local pic = ui.image(FRAME_PICTURE)
+    if not (pic and pic.width == 1280 and pic.height == 720) then return false end
+    ui.slice(pic, { x = 0, y = 50, w = 1280, h = 670 }, { 40, 40, 40, 40 }, FRAME.x, FRAME.y, FRAME.w, FRAME.h,
+        nil)
+    ui.blitPart(pic, 1280 - TAB.w - 10, 0, TAB.w + 10, 60, FRAME.x + FRAME.w - TAB.w - 10, FRAME.y - 50,
+        TAB.w + 10, 60)
+    return true
+end
+
+-- Under Multiverse the frame is the game's own window, blue, and its tab the Options window's one turned over and
+-- widened: right slope, a stretched middle, left slope.
+local function gameFrame()
+    local wx, wy = FRAME.x - 6, 43
+    local ww, wh = FRAME.w + 12, FRAME.y + FRAME.h - 2 - wy
+    ui.gameWindow(wx, wy, ww, wh)
+    local pic = ui.gamePicture("options")
+    if not pic then return end
+    local right, top = wx + ww, wy + 11 - 46
+    local middle = TAB.w - 60 - 55
+    ui.blitPart(pic, 0, 0, 60, 47, right - 60, top, 60, 47, true, false)
+    ui.blitPart(pic, 100, 0, 40, 47, right - 60 - middle, top, middle, 47)
+    ui.blitPart(pic, 190, 0, 55, 47, right - 60 - middle - 55, top, 55, 47, true, false)
+end
+
 local function drawFrame()
-    ui.gameWindow(BODY.x - 10, BODY.y - 45, BODY.w + 20, BODY.h + 55)
+    if themeName() == "multiverse" or not trapperFrame() then gameFrame() end
 end
 
--- The page lies in a dark well, the slot of the pause menu's buttons stretched to its size.
+-- The honeycomb ground under the page buttons, the page and the footer: drawn before the frame, whose rim covers
+-- its edges.
 local function drawPanel()
-    ui.gameWell(PANEL.x, PANEL.y, PANEL.w, PANEL.h)
+    ground(FRAME.x + 10, FRAME.y + 14, FRAME.w - 20, FRAME.h - 30)
 end
 
 -- CLOSE ends the footer row: a game button in its slot, as wide as its word.
@@ -1782,7 +1828,7 @@ end
 local function drawClose()
     local area = closeArea()
     state.areas.close = area
-    gameButton("dash.close", area, apT("dash.close"), false)
+    groundButton("dash.close", area, apT("dash.close"), false)
 end
 
 local function drawWindow()
@@ -1792,22 +1838,19 @@ local function drawWindow()
     -- Darker than the pause menu: the game's own top bar must not show around the tab.
     rect(0, 0, 1280, 720, "shade", 0.86)
 
+    drawPanel()
     drawFrame()
-    local tabs, titleFont = tabLayout()
-    local title = titleArea(titleFont)
-    buttonSlot(title)
+    local title = titleArea()
+    ui.gameSlot(title, true)
     if logo() then
         Graphics.CSurface.GL_BlitPixelImage(logo(), title.x + 6, title.y + (title.h - LOGO_SIZE) // 2, LOGO_SIZE,
             LOGO_SIZE, 0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
-    if titleFont then
-        text(titleFont, title.x + 6 + LOGO_SIZE + 8, title.y + 3, title.w - LOGO_SIZE - 20, "game_light",
-            ui.upper(apT("hud.title")))
-    end
-    for index, tab in ipairs(tabs) do
+    text(ui.FONT_BUTTON, title.x + 6 + LOGO_SIZE + 8, title.y + 3, title.w - LOGO_SIZE - 14, "game_light",
+        ui.upper(apT("hud.title")))
+    for index, tab in ipairs(tabLayout()) do
         drawTab(index, tab, index == state.page)
     end
-    drawPanel()
 
     DRAW_PAGE[PAGES[state.page]](CONTENT.x, CONTENT.y, CONTENT.w, CONTENT.h)
 
@@ -1816,7 +1859,10 @@ local function drawWindow()
     local statusW = math.min(width(10, status) + 36, 300)
     -- The slot lines up with the well above and with CLOSE: the window's rim stays as wide on every side.
     local statusX = PANEL.x + 4
-    buttonSlot({ x = statusX, y = FOOTER_Y + 5, w = statusW, h = 16 })
+    local statusArea = { x = statusX, y = FOOTER_Y + 5, w = statusW, h = 16 }
+    buttonSlot(statusArea)
+    -- The slot's picture keeps the pause menu's light around its cut corners: the ground goes back there.
+    ui.buttonCorners(statusArea, ground)
     if tone then rect(statusX + 8, FOOTER_Y + 9, 8, 8, tone) end
     text(10, statusX + 22, FOOTER_Y + 6, statusW - 28, "text", status)
 
@@ -1836,7 +1882,7 @@ local function drawWindow()
         if not shorter then break end
         line = shorter
     end
-    text(9, footerX, FOOTER_Y + 5, footerW, "ink", line)
+    text(9, footerX, FOOTER_Y + 5, footerW, "dim", line)
 
     drawClose()
 end
