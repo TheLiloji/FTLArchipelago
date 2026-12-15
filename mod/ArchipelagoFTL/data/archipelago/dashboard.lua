@@ -5,7 +5,7 @@ local TAG = "[AP-dash] "
 -- that holds the title, and inside it a dark honeycomb ground under the page buttons, the page and the footer.
 -- FRAME is the body's outside, glow included; INSIDE is the honeycomb. Under Multiverse the same shapes come from
 -- the game's own (blue) pictures. WINDOW is what a click must hit for the window to stay open.
-local FRAME = { x = 132, y = 44, w = 1016, h = 624 }
+local FRAME = { x = 132, y = 44, w = 1016, h = 614 }
 local INSIDE = { x = FRAME.x + 14, y = FRAME.y + 18, w = FRAME.w - 28, h = FRAME.h - 40 }
 local BUTTONS_Y, BUTTON_H = INSIDE.y + 18, 24
 local TAB_GAP = 10
@@ -1750,7 +1750,9 @@ local function tabSlope()
     local area = titleArea()
     return area.x + area.w + 4 + TAB_PAD - FRAME.x
 end
-local BUTTONS_RIGHT = CONTENT.x + CONTENT.w - 4
+-- A button shows its light exactly over its area; a slot's dark starts 4 pixels outside its area.
+local BUTTONS_LEFT = CONTENT.x
+local BUTTONS_RIGHT = CONTENT.x + CONTENT.w
 
 local function tabLayout()
     local count = #PAGES
@@ -1760,10 +1762,10 @@ local function tabLayout()
         total = total + needs[index]
     end
     local gaps = (TAB_GAP + 8) * (count - 1)
-    local room = BUTTONS_RIGHT - TITLE_X - gaps
+    local room = BUTTONS_RIGHT - BUTTONS_LEFT - gaps
     local extra = math.max(0, math.floor((room - total) / count))
     local scale = math.min(1, room / total)
-    local tabs, x = {}, TITLE_X
+    local tabs, x = {}, BUTTONS_LEFT
     for index = 1, count do
         local w = math.floor(needs[index] * scale) + extra
         if index == count then w = BUTTONS_RIGHT - x end
@@ -1835,13 +1837,32 @@ end
 -- The honeycomb ground under the page buttons, the page and the footer. Trapper's frame is empty inside and goes
 -- over it, its rim covering the ground's edges; the game's window is filled, so the ground goes over it, inside
 -- its rim.
+-- The footer stands on a light band, the window's own colour, under the honeycomb, whose bottom corners are cut.
+local FOOTER_BAND = 596
+local function light(x, y, w, h)
+    local pic = ui.gamePicture("options")
+    if pic then ui.blitPart(pic, 100, 30, 1, 1, x, y, w, h) else rect(x, y, w, h, "game_light") end
+end
+
+local function footerBand()
+    local left, right = INSIDE.x, INSIDE.x + INSIDE.w
+    light(left - 2, FOOTER_BAND, INSIDE.w + 4, INSIDE.y + INSIDE.h - FOOTER_BAND + 2)
+    for row = 0, 5 do
+        local w = 6 - row
+        light(left, FOOTER_BAND - 1 - row, w, 1)
+        light(right - w, FOOTER_BAND - 1 - row, w, 1)
+    end
+end
+
 local function drawFrame()
     if themeName() ~= "multiverse" then
         ground(FRAME.x + 10, FRAME.y + 14, FRAME.w - 20, FRAME.h - 30)
+        footerBand()
         if trapperFrame() then return end
     end
     gameFrame()
-    ground(INSIDE.x, INSIDE.y, INSIDE.w, INSIDE.h)
+    ground(INSIDE.x, INSIDE.y, INSIDE.w, FOOTER_BAND - INSIDE.y)
+    footerBand()
 end
 
 -- CLOSE ends the footer row: a game button in its slot, as wide as its word.
@@ -1853,7 +1874,8 @@ end
 local function drawClose()
     local area = closeArea()
     state.areas.close = area
-    groundButton("dash.close", area, apT("dash.close"), false)
+    ui.gameSlot(area, true)
+    ui.gameButton("dash.close", area, apT("dash.close"), false)
 end
 
 local function drawWindow()
@@ -1883,8 +1905,7 @@ local function drawWindow()
     local statusW = math.min(width(10, status) + 36, 300)
     -- The slot lines up with the well above and with CLOSE: the window's rim stays as wide on every side.
     local statusX = TITLE_X
-    -- A dark panel like the page's, its rim and cut corners the same.
-    card(statusX - 4, FOOTER_Y + 1, statusW + 8, 24, "faint")
+    ui.gameSlot({ x = statusX, y = FOOTER_Y + 5, w = statusW, h = 16 }, true)
     if tone then rect(statusX + 8, FOOTER_Y + 9, 8, 8, tone) end
     text(10, statusX + 22, FOOTER_Y + 6, statusW - 28, "text", status)
 
@@ -1904,7 +1925,7 @@ local function drawWindow()
         if not shorter then break end
         line = shorter
     end
-    text(9, footerX, FOOTER_Y + 5, footerW, "dim", line)
+    text(9, footerX, FOOTER_Y + 5, footerW, "ink", line)
 
     drawClose()
 end
