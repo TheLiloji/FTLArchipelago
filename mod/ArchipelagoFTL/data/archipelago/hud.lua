@@ -198,14 +198,15 @@ local GOAL_PADDING = 28
 local GOAL_SUB_FONT = 10
 local GOAL_SUB_H = 22
 
+-- The home screen's title answers FTL's own: the game's logo and buttons on the right, Archipelago's logo and
+-- name on the left, centred over the connection panel (x 12 to 408), the name under the logo.
 local TITLE_FONT = 63
-local TITLE_Y = 92
+local COLUMN_CENTRE = 210
 local LOGO = "ap_logo.png"
-local LOGO_SIZE = 120
-local LOGO_X = 62
-local LOGO_Y = 40
+local LOGO_SIZE = 112
+local LOGO_Y = 18
 local LOGO_ALPHA = 1
-local TITLE_X = 196
+local TITLE_Y = LOGO_Y + LOGO_SIZE + 10
 
 local function atMainMenuHome()
     local ok, shown = pcall(function()
@@ -232,11 +233,13 @@ end
 local function drawTitle()
     local texture = logo()
     if texture then
-        Graphics.CSurface.GL_BlitPixelImage(texture, LOGO_X, LOGO_Y, LOGO_SIZE, LOGO_SIZE,
+        Graphics.CSurface.GL_BlitPixelImage(texture, COLUMN_CENTRE - LOGO_SIZE / 2, LOGO_Y, LOGO_SIZE, LOGO_SIZE,
             0, Graphics.GL_Color(1, 1, 1, LOGO_ALPHA), false)
     end
-    Graphics.CSurface.GL_SetColor(color("title"))
-    Graphics.freetype.easy_print(TITLE_FONT, TITLE_X, TITLE_Y, apT("hud.title"))
+    local title = apT("hud.title")
+    local width = Graphics.freetype.easy_measureWidth(TITLE_FONT, title)
+    Graphics.CSurface.GL_SetColor(Graphics.GL_Color(1, 1, 1, 1))
+    Graphics.freetype.easy_print(TITLE_FONT, math.floor(COLUMN_CENTRE - width / 2), TITLE_Y, title)
 end
 local WELCOME_MARGIN = 10
 local BANNER_STEP = 14
