@@ -1279,6 +1279,23 @@ test("chat: the server's lines are listed newest first, and the tab counts the u
     closeDashboard()
 end)
 
+test("chat: past 99 unread lines the tab shows 99+, and its name still fits its button", function()
+    connectForChat()
+    sim.startRun(true)
+    for i = 1, 200 do sim.netEvent("chat", { name = "Chat", extra = "Axel: line " .. i }) end
+    sim.tick(1)
+    for _, lang in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(lang, "test")
+        openDashboard("overview")
+        local word = apUi.upper(apT("dash.tab.chat", { n = "" }):gsub("^%s+", "")) .. " (99+)"
+        check(sim.drawnText(word), lang .. ": the Chat tab shows 99+")
+        local area = apDashboardAreaForTesting("tab:6")
+        check(area ~= nil and apUi.width(apUi.FONT_BUTTON, word) <= area.w, lang .. ": and its name fits its button")
+        closeDashboard()
+    end
+    apLangSet("en", "test")
+end)
+
 test("chat: offline, nothing is sent and the page says why", function()
     connectForChat()
     sim.net.connected = false

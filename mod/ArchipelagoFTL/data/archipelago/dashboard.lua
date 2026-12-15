@@ -1723,12 +1723,14 @@ local function logo()
     return logoTexture or nil
 end
 
--- The tab names leave out their page number: the footer says which keys turn the pages.
+-- The tab names leave out their page number: the footer says which keys turn the pages. Unread chat lines past 99
+-- show as 99+, so the tab keeps its width.
 local function tabTitle(index)
     local page = PAGES[index]
     local title = apT(PAGE_TITLE[page], { n = "" }):gsub("^%s+", "")
     local unread = page == "chat" and index ~= state.page and _G.apChatUnread and apChatUnread() or 0
-    return unread > 0 and (title .. " (" .. unread .. ")") or title
+    if unread > 99 then unread = "99+" end
+    return unread ~= 0 and (title .. " (" .. unread .. ")") or title
 end
 
 -- The tab above the body holds the logo and the title, then one game button for each page, each in its dark
