@@ -7,8 +7,8 @@ local TAG = "[AP-dash] "
 -- the window to stay open.
 local BODY = { x = 136, y = 96, w = 1008, h = 540 }
 local TAB_RIGHT = 1110
-local BUTTONS_Y, BUTTON_H = BODY.y - 26, 28
-local TAB_GAP = 6
+local BUTTONS_Y, BUTTON_H = BODY.y - 27, 24
+local TAB_GAP = 10
 local PANEL = { x = 146, y = 112, w = 988, h = 484 }
 local CONTENT = { x = 160, y = 122, w = 960, h = 466 }
 local FOOTER_Y = 603
@@ -1753,14 +1753,14 @@ local function tabLayout()
     return tabs, titleFont
 end
 
--- The dark slot of the pause menu around a button (escape_main.png's first row), 2 pixels round it.
+-- The dark slot of the pause menu around a button (escape_main.png's first row), 4 pixels round it, its dark rim showing as in the game.
 local function buttonSlot(area)
     local texture = gamePicture("escape")
     if texture then
-        ui.slice(texture, { x = 13, y = 14, w = 136, h = 32 }, { 8, 8, 8, 8 }, area.x - 2, area.y - 2, area.w + 4,
-            area.h + 4, { centre = { x = 21, y = 22, w = 120, h = 15 } })
+        ui.slice(texture, { x = 13, y = 14, w = 136, h = 32 }, { 8, 8, 8, 8 }, area.x - 4, area.y - 4, area.w + 8,
+            area.h + 8, { centre = { x = 21, y = 22, w = 120, h = 15 } })
     else
-        rect(area.x - 2, area.y - 2, area.w + 4, area.h + 4, "card")
+        rect(area.x - 4, area.y - 4, area.w + 8, area.h + 8, "card")
     end
 end
 
