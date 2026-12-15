@@ -1277,9 +1277,11 @@ test("dashboard look: the game's own pictures and buttons, the way its Options w
     sim.images = {}
     openDashboard("overview")
     local seen = gamePictures()
-    check((seen["dash_frame.png"] or 0) > 0, "the window and its tab are Trapper's frame")
+    -- Vanilla: Trapper's frame. Multiverse: the game's own (blue) Options window and its tab.
+    local multiverse = _G.apGameName == "FTL Multiverse"
+    check((seen[multiverse and "optionsUI_new.png" or "dash_frame.png"] or 0) > 0, "the window and its tab")
+    check((seen[multiverse and "dash_frame.png" or "optionsUI_new.png"] or 0) == 0, "and not the other build's")
     check((seen["dash_hex.png"] or 0) > 0, "on Trapper's honeycomb ground")
-    check((seen["optionsUI_new.png"] or 0) == 0, "the game's Options window is only the fallback")
     local rim, corners = apDashboardToneForTesting("panel_edge"), 0
     for _, dot in ipairs(sim.rects) do
         local tint = dot.color
