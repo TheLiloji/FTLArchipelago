@@ -11,13 +11,13 @@ local TOAST = {
     max = 4,
     keptLife = 15,
     readingSpeed = 15,
-    width = { run = 300, menu = 460 },
+    width = { run = 300, menu = 368 },
     gap = 6,
 }
 
 local AREA = {
     run = { x = 12, bottom = 588 },
-    menu = { x = 62, top = 262 },
+    menu = { x = 26, top = 262 },
 }
 
 local toasts = {}
@@ -113,8 +113,14 @@ function apDrawToasts()
         local alpha = left < TOAST.fade and math.max(0, left / TOAST.fade) or 1
         local top = area == "menu" and y or (y - h)
         local x = AREA[area].x
-        ui.rect(x, top, w, h, "window", 0.92 * alpha)
-        ui.rect(x, top, 3, h, toast.tone, alpha)
+        -- On the home screen, a slot of the pause menu under the goal, like the rest of the left column.
+        if area == "menu" and alpha >= 1 then
+            ui.gameWell(x, top, w, h)
+        else
+            ui.rect(x, top, w, h, "window", 0.92 * alpha)
+        end
+        ui.rect(x + (area == "menu" and 5 or 0), top + (area == "menu" and 5 or 0), 3,
+            h - (area == "menu" and 10 or 0), toast.tone, alpha)
         ui.wrapped(10, x + 14, top + 6, w - 24, "text", toast.text, alpha)
         if area == "menu" then
             y = y + h + TOAST.gap
