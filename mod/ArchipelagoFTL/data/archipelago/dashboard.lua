@@ -1819,14 +1819,16 @@ local function drawWindow()
     -- Footer, on the body under the panel: where the player stands and the keys.
     local status, tone = statusLine()
     local statusW = math.min(width(10, status) + 36, 300)
-    buttonSlot({ x = PANEL.x + 8, y = FOOTER_Y + 1, w = statusW, h = 24 })
-    if tone then rect(PANEL.x + 16, FOOTER_Y + 9, 8, 8, tone) end
-    text(10, PANEL.x + 30, FOOTER_Y + 6, statusW - 28, "text", status)
+    -- The slot lines up with the well above and with CLOSE: the window's rim stays as wide on every side.
+    local statusX = PANEL.x + 4
+    buttonSlot({ x = statusX, y = FOOTER_Y + 5, w = statusW, h = 16 })
+    if tone then rect(statusX + 8, FOOTER_Y + 9, 8, 8, tone) end
+    text(10, statusX + 22, FOOTER_Y + 6, statusW - 28, "text", status)
 
     local rightEdge = closeArea().x - 14
     local footer = PAGES[state.page] == "chat" and "dash.footer.chat"
         or (inRun() and "dash.footer" or "dash.footer.hangar")
-    local footerX = PANEL.x + 8 + statusW + 16
+    local footerX = statusX + statusW + 16
     local footerW = rightEdge - footerX
     -- A long translation (French, German) loses its wide gaps first, then its last part, never a word cut in two.
     local line = apT(footer)
