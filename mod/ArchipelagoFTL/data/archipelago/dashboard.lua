@@ -1,19 +1,17 @@
 local TAG = "[AP-dash] "
 
 
--- The window copies FTL's Options window, its pictures read from the game (and so from Multiverse under it):
--- a light body (BODY, its glow outside), a tab above it holding the title and the page buttons, a brown panel
--- under the page, and CLOSE in a tab hanging below the body like the game's. WINDOW is what a click must hit for
--- the window to stay open.
+-- The window copies FTL's pause menu, its pictures read from the game (and so from Multiverse under it): a light
+-- body (BODY, its glow outside) whose top row holds the title and the page buttons, a dark well under the page,
+-- and a footer row ending with CLOSE, a button like the others. WINDOW is what a click must hit for the window
+-- to stay open.
 local BODY = { x = 136, y = 96, w = 1008, h = 540 }
 local BUTTONS_Y, BUTTON_H = BODY.y - 26, 24
 local TAB_GAP = 10
 local PANEL = { x = 146, y = 112, w = 988, h = 484 }
 local CONTENT = { x = 160, y = 122, w = 960, h = 466 }
 local FOOTER_Y = 603
-local HANG = { x = 930, y = BODY.y + BODY.h - 4, w = 210, h = 54 }
-local CLOSE = { x = HANG.x + 22, y = HANG.y + 6, w = HANG.w - 44, h = 32 }
-local WINDOW = { x = BODY.x - 10, y = BODY.y - 45, w = BODY.w + 20, h = HANG.y + 44 - (BODY.y - 45) }
+local WINDOW = { x = BODY.x - 10, y = BODY.y - 45, w = BODY.w + 20, h = BODY.h + 55 }
 local PAD = 20
 local GAP = 12
 
@@ -85,7 +83,6 @@ end
 local GAME_PICTURES = {
     options = { "optionsUI_new.png", 826, 450 },
     escape = { "optionsUI/escape_main.png", 162, 295 },
-    hang = { "optionsUI/defaults_base.png", 210, 54 },
 }
 
 local function gamePicture(name)
@@ -1828,17 +1825,16 @@ local function drawPanel()
     end
 end
 
--- CLOSE hangs below the body in the game's tab (defaults_base.png), as in the Options window.
+-- CLOSE ends the footer row: a game button in its slot, as wide as its word.
+local function closeArea()
+    local w = width(ui.FONT_BUTTON, ui.upper(apT("dash.close"))) + 24
+    return { x = PANEL.x + PANEL.w - 4 - w, y = FOOTER_Y + 1, w = w, h = 24 }
+end
+
 local function drawClose()
-    local pic = gamePicture("hang")
-    if pic then
-        ui.blit(pic, HANG.x, HANG.y, HANG.w, HANG.h)
-    else
-        rect(HANG.x, HANG.y, HANG.w, HANG.h - 10, "window")
-    end
-    state.areas.close = CLOSE
-    ui.gameButton("dash.close", CLOSE, apT("dash.close"), false, false,
-        width(ui.FONT_BUTTON_BIG, ui.upper(apT("dash.close"))) <= CLOSE.w - 20 and ui.FONT_BUTTON_BIG or ui.FONT_BUTTON)
+    local area = closeArea()
+    state.areas.close = area
+    gameButton("dash.close", area, apT("dash.close"), false)
 end
 
 local function drawWindow()
@@ -1871,7 +1867,7 @@ local function drawWindow()
     if tone then rect(PANEL.x + 16, FOOTER_Y + 10, 6, 6, tone) end
     text(10, PANEL.x + 28, FOOTER_Y + 7, statusW - 26, "text", status)
 
-    local rightEdge = HANG.x - 12
+    local rightEdge = closeArea().x - 14
     if _G.apHudButtonShown then
         local word = apT(apHudButtonShown() and "dash.button.on" or "dash.button.off")
         local buttonW = width(ui.FONT_BUTTON, ui.upper(word)) + 24
