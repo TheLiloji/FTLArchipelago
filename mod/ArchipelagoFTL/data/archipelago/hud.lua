@@ -190,22 +190,22 @@ local SCREEN_H = 720
 local SCREEN_W = 1280
 -- The goal sits in the left column too, under the title and above the connection panel: a window of the game
 -- (light frame, dark well) as wide as the panel.
-local GOAL = { x = 12, y = 176, w = 396 }
-local GOAL_HEADER = 34
+local GOAL = { x = 12, y = 144, w = 396 }
+local GOAL_HEADER = 38
 local GOAL_PAD = 12
 local GOAL_FONTS = { 18, 12, 10 }
 local GOAL_SUB_FONT = 10
 local GOAL_SUB_H = 16
 
--- The home screen's title answers FTL's own: the game's logo and buttons on the right, Archipelago's logo and
--- name on the left, centred over the connection panel (x 12 to 408), the name under the logo.
+-- The home screen's title answers FTL's own: the game's logo and buttons on the right, Archipelago's on the
+-- left, at the top of the left column (x 12 to 408). Logo and name side by side, on the same middle line, in a
+-- window of the game like the goal and the connection panel under them, so they stand on a dark ground.
 local TITLE_FONT = 63
-local COLUMN_CENTRE = 210
+local TITLE_SMALL_FONT = 62
+local TITLE_WINDOW = { x = 12, y = 12, w = 396, h = 136 }
 local LOGO = "ap_logo.png"
-local LOGO_SIZE = 112
-local LOGO_Y = 18
-local LOGO_ALPHA = 1
-local TITLE_Y = LOGO_Y + LOGO_SIZE + 10
+local LOGO_SIZE = 76
+local LOGO_GAP = 14
 
 local function atMainMenuHome()
     local ok, shown = pcall(function()
@@ -230,15 +230,25 @@ local function logo()
 end
 
 local function drawTitle()
+    local ui = apUi
+    ui.gameWindow(TITLE_WINDOW.x, TITLE_WINDOW.y, TITLE_WINDOW.w, TITLE_WINDOW.h)
+    local well = ui.gameWellOf(TITLE_WINDOW)
+    ui.gameWell(well.x, well.y, well.w, well.h)
+    local middle = well.y + well.h / 2
     local texture = logo()
+    local logoW = texture and (LOGO_SIZE + LOGO_GAP) or 0
+    local title = ui.upper(apT("hud.title"))
+    local font = TITLE_FONT
+    if logoW + ui.width(font, title) > well.w - 24 then font = TITLE_SMALL_FONT end
+    local titleW = math.min(ui.width(font, title), well.w - 24 - logoW)
+    -- Logo and name centred together in the well, on its middle line (the button fonts draw ~4 px low).
+    local left = math.floor(well.x + (well.w - logoW - titleW) / 2)
     if texture then
-        Graphics.CSurface.GL_BlitPixelImage(texture, COLUMN_CENTRE - LOGO_SIZE / 2, LOGO_Y, LOGO_SIZE, LOGO_SIZE,
-            0, Graphics.GL_Color(1, 1, 1, LOGO_ALPHA), false)
+        Graphics.CSurface.GL_BlitPixelImage(texture, left, math.floor(middle - LOGO_SIZE / 2), LOGO_SIZE, LOGO_SIZE,
+            0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
-    local title = apT("hud.title")
-    local width = Graphics.freetype.easy_measureWidth(TITLE_FONT, title)
-    Graphics.CSurface.GL_SetColor(Graphics.GL_Color(1, 1, 1, 1))
-    Graphics.freetype.easy_print(TITLE_FONT, math.floor(COLUMN_CENTRE - width / 2), TITLE_Y, title)
+    local textH = font == TITLE_FONT and 24 or 18
+    ui.text(font, left + logoW, math.floor(middle - textH / 2) - 4, titleW, "game_light", title)
 end
 local WELCOME_MARGIN = 10
 local BANNER_STEP = 14
@@ -268,7 +278,7 @@ script.on_render_event(
                         subLines[#subLines + 1] = { text = apT("hud.advanced_off"), tone = "warn" }
                     end
                     local ui = apUi
-                    local inner = GOAL.w - 20 - GOAL_PAD * 2 - 8
+                    local inner = GOAL.w - ui.GAME_RIM * 2 - 12
                     local goalFont = ui.fittingFont(GOAL_FONTS, inner, goal)
                     local lines = {}
                     for _, item in ipairs(subLines) do
@@ -277,11 +287,11 @@ script.on_render_event(
                         end
                     end
                     local wellH = GOAL_PAD + 24 + #lines * GOAL_SUB_H + GOAL_PAD
-                    local height = GOAL_HEADER + wellH + 12
+                    local height = GOAL_HEADER + wellH + ui.GAME_RIM
                     _G.apGoalBoxBottom = GOAL.y + height
                     ui.gameWindow(GOAL.x, GOAL.y, GOAL.w, height)
                     ui.gameHeader({ x = GOAL.x, y = GOAL.y, w = GOAL.w }, apT("dash.goal.title"))
-                    local well = { x = GOAL.x + 10, y = GOAL.y + GOAL_HEADER, w = GOAL.w - 20, h = wellH }
+                    local well = ui.gameWellOf({ x = GOAL.x, y = GOAL.y, w = GOAL.w, h = height }, GOAL_HEADER)
                     ui.gameWell(well.x, well.y, well.w, well.h)
                     local centre = well.x + well.w / 2
                     ui.textCenter(goalFont, centre, well.y + GOAL_PAD + (18 - goalFont) // 2, inner,

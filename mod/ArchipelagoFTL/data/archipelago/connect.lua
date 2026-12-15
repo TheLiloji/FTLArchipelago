@@ -12,15 +12,15 @@ local ui = apUi
 -- The panel is a window of the game: the light frame of its Options window around a dark well, the hangar's
 -- labels and the pause menu's buttons. WINDOW is its outside, glow included; the well sits in it.
 local WINDOW = { x = 12, w = 396, bottom = 694 }
-local HEADER = 34
+local HEADER = 38
 local PAD = 12
 -- The content stands further in than the well's own rim, so the slots around fields and buttons keep clear of it.
-local INSET = 18
+local INSET = 14
 local ROW_H = 32
 local LABEL_W = 100
 local BUTTON_H = 24
 local LINE_H = 16
-local STATUS_H = 190
+local STATUS_H = 208
 local QUESTION = { x = 320, y = 190, w = 640, h = 250 }
 local QUESTION_BUTTON_H = 26
 
@@ -352,13 +352,13 @@ local function messageLines(width)
 end
 
 local function geometry()
-    local wellX, wellW = WINDOW.x + 10, WINDOW.w - 20
+    local wellX, wellW = WINDOW.x + ui.GAME_RIM, WINDOW.w - ui.GAME_RIM * 2
     local x, w = wellX + INSET, wellW - INSET * 2
     local lines = messageLines(w)
     local textH = 0
     for _, line in ipairs(lines) do textH = textH + LINE_H + (line[3] and 4 or 0) end
     local wellH = PAD + #FIELDS * ROW_H + ROW_H + BUTTON_H + 14 + textH + PAD
-    local height = HEADER + wellH + 12
+    local height = HEADER + wellH + ui.GAME_RIM
     local top = WINDOW.bottom - height
     local g = { window = { x = WINDOW.x, y = top, w = WINDOW.w, h = height }, fields = {}, lines = lines }
     g.panel = g.window
@@ -378,15 +378,15 @@ local function geometry()
 
     local statusTop = WINDOW.bottom - STATUS_H
     g.status = { x = WINDOW.x, y = statusTop, w = WINDOW.w, h = STATUS_H }
-    g.statusWell = { x = wellX, y = statusTop + HEADER, w = wellW, h = STATUS_H - HEADER - 12 }
-    g.leave = { x = x, y = WINDOW.bottom - 12 - PAD - BUTTON_H - 4, w = w - 124, h = BUTTON_H }
+    g.statusWell = ui.gameWellOf(g.status, HEADER)
+    g.leave = { x = x, y = WINDOW.bottom - ui.GAME_RIM - PAD - BUTTON_H, w = w - 124, h = BUTTON_H }
     g.savesStatus = { x = x + w - 110, y = g.leave.y, w = 110, h = BUTTON_H }
 
     g.question = QUESTION
-    local buttonsTop = QUESTION.y + QUESTION.h - 12 - PAD - QUESTION_BUTTON_H - 4
-    local buttonWidth = math.floor((QUESTION.w - 20 - PAD * 2 - 18) / 2)
-    g.resetYes = { x = QUESTION.x + 10 + PAD, y = buttonsTop, w = buttonWidth, h = QUESTION_BUTTON_H }
-    g.resetNo = { x = QUESTION.x + 10 + PAD + buttonWidth + 18, y = buttonsTop, w = buttonWidth,
+    local buttonsTop = QUESTION.y + QUESTION.h - ui.GAME_RIM - PAD - QUESTION_BUTTON_H
+    local buttonWidth = math.floor((QUESTION.w - ui.GAME_RIM * 2 - PAD * 2 - 18) / 2)
+    g.resetYes = { x = QUESTION.x + ui.GAME_RIM + PAD, y = buttonsTop, w = buttonWidth, h = QUESTION_BUTTON_H }
+    g.resetNo = { x = QUESTION.x + ui.GAME_RIM + PAD + buttonWidth + 18, y = buttonsTop, w = buttonWidth,
                   h = QUESTION_BUTTON_H }
     return g
 end
@@ -413,7 +413,7 @@ local function drawQuestion(question)
     ui.shade()
     ui.gameWindow(q.x, q.y, q.w, q.h)
     header(q, question.title)
-    local well = { x = q.x + 10, y = q.y + HEADER, w = q.w - 20, h = q.h - HEADER - 12 }
+    local well = ui.gameWellOf(q, HEADER)
     ui.gameWell(well.x, well.y, well.w, well.h)
     ui.wrapped(10, well.x + PAD + 4, well.y + PAD + 4, well.w - PAD * 2 - 8, "text", question.text)
     ui.gameSlot(g.resetYes)

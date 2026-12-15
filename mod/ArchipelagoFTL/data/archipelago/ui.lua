@@ -353,13 +353,22 @@ function ui.gameWindow(x, y, w, h)
 end
 
 -- A window's title, in dark ink on its light frame: the game's button font when it fits, a plain one if not.
+-- A window's light rim is as wide on every side: its well stands 20 pixels in from the outside (10 of glow,
+-- 10 of rim), under the title band when there is one.
+ui.GAME_RIM = 20
+function ui.gameWellOf(box, header)
+    local top = header or ui.GAME_RIM
+    return { x = box.x + ui.GAME_RIM, y = box.y + top, w = box.w - ui.GAME_RIM * 2,
+             h = box.h - top - ui.GAME_RIM }
+end
+
 function ui.gameHeader(box, value)
     local word = ui.upper(value)
     local room = box.w - 40
     if ui.width(ui.FONT_BUTTON, word) <= room then
-        ui.text(ui.FONT_BUTTON, box.x + 20, box.y + 12, room, "ink", word)
+        ui.text(ui.FONT_BUTTON, box.x + 20, box.y + 13, room, "ink", word)
     else
-        ui.text(12, box.x + 20, box.y + 14, room, "ink", word)
+        ui.text(12, box.x + 20, box.y + 16, room, "ink", word)
     end
 end
 
@@ -375,8 +384,31 @@ function ui.gameWell(x, y, w, h)
 end
 
 -- The same slot 4 pixels around a button or a line, as the pause menu lays its buttons.
+local slotted = nil
 function ui.gameSlot(area)
     ui.gameWell(area.x - 4, area.y - 4, area.w + 8, area.h + 8)
+    slotted = { x = area.x, y = area.y, w = area.w, h = area.h }
+end
+
+-- FTL's button fills its whole box, 4 pixels around the area given, corners included: on a light frame that
+-- can't be seen, in a dark slot it leaves four small light triangles. They are painted over with the slot's
+-- own dark, read from the same picture so Multiverse's blue matches.
+local CORNER = 6
+local function maskCorners(area)
+    local pic = ui.gamePicture("escape")
+    local left, top = area.x - 4, area.y - 4
+    local right, bottom = area.x + area.w + 4, area.y + area.h + 4
+    for row = 0, CORNER - 1 do
+        local w = CORNER - row
+        for _, spot in ipairs({ { left, top + row }, { right - w, top + row },
+                                { left, bottom - 1 - row }, { right - w, bottom - 1 - row } }) do
+            if pic then
+                ui.blitPart(pic, 21, 22, 1, 1, spot[1], spot[2], w, 1)
+            else
+                ui.rect(spot[1], spot[2], w, 1, "card")
+            end
+        end
+    end
 end
 
 -- A tick box drawn in the colours of FTL's top bar buttons: light rim, dark inside, yellow when ticked or under
@@ -421,6 +453,10 @@ function ui.gameButton(key, area, label, selected, disabled, font)
         button:MouseMove(mx, my, false)
         button:OnRender()
     end)
+    local inSlot = slotted ~= nil and slotted.x == area.x and slotted.y == area.y and slotted.w == area.w
+        and slotted.h == area.h
+    slotted = nil
+    if drawn and inSlot then maskCorners(area) end
     if not drawn then
         ui.rect(area.x, area.y, area.w, area.h, selected and "warn" or (ui.hovered(area) and not disabled and "hover" or "card"))
         ui.outline(area.x, area.y, area.w, area.h, "border", 1)
