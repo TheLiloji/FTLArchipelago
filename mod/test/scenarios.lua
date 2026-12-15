@@ -7242,7 +7242,8 @@ test("screen: the panel fits in its box, even packed full", function()
         -- The window is cut from the game's Options window: its box is the area a click must hit to keep it open.
         local box
         for _, image in ipairs(sim.images) do
-            if tostring(image.texture.name) == "dash_frame.png" then
+            local frame = _G.apGameName == "FTL Multiverse" and "optionsUI_new.png" or "dash_frame.png"
+            if tostring(image.texture.name) == frame then
                 box = apDashboardAreaForTesting("window")
             end
         end
