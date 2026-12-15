@@ -1754,7 +1754,7 @@ local function tabLayout()
             break
         end
     end
-    local left = titleFont and (TITLE_X + 40 + width(titleFont, ui.upper(title)) + 16) or (TITLE_X + 40)
+    local left = titleFont and (TITLE_X + 40 + width(titleFont, ui.upper(title)) + 16) or (TITLE_X + 46)
     local room = BUTTONS_RIGHT - left - gaps
     local extra = math.max(0, math.min(24, math.floor((room - total) / count)))
     local scale = math.min(1, room / total)
