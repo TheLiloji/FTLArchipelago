@@ -1323,24 +1323,28 @@ test("Multiverse addon icon: lit while connected, dark when not", function()
     _G.mods = nil
 end)
 
-test("dashboard button: drawn in a run, coloured under the mouse, a click opens the dashboard", function()
+local function imagesNamed(name)
+    local found = {}
+    for _, image in ipairs(sim.images) do
+        if image.texture and image.texture.name == name then found[#found + 1] = image end
+    end
+    return found
+end
+
+test("dashboard button: one of the game's top bar buttons, yellow under the mouse, a click opens the dashboard", function()
     sim.startRun(true)
     local area = apHudButtonArea()
     sim.images = {}
     sim.renderGui()
-    local drawn
-    for _, image in ipairs(sim.images) do
-        if image.texture and image.texture.name == "ap_button.png" then drawn = image end
-    end
-    check(drawn ~= nil and drawn.x == area.x and drawn.w == area.w, "the plain button is drawn in its corner")
+    check(#imagesNamed("statusUI/top_optionswrench_on.png") > 0, "the box is cut from the game's wrench button")
+    local icon = imagesNamed("ap_button_icon.png")[1]
+    check(icon ~= nil and icon.x >= area.x and icon.x + icon.w <= area.x + area.w, "the logo sits inside the box")
+    equals(#imagesNamed("ap_button.png"), 0, "not the old picture")
     Hyperspace.Mouse = { position = { x = area.x + 5, y = area.y + 5 } }
     sim.images = {}
     sim.renderGui()
-    local hover
-    for _, image in ipairs(sim.images) do
-        if image.texture and image.texture.name == "ap_button_hover.png" then hover = image end
-    end
-    check(hover ~= nil, "the coloured one under the mouse")
+    check(#imagesNamed("statusUI/top_optionswrench_select2.png") > 0, "the game's yellow box under the mouse")
+    equals(#imagesNamed("statusUI/top_optionswrench_on.png"), 0, "and not the plain one")
     Hyperspace.Mouse = nil
     sim.click(area.x - 5, area.y + 5)
     check(not apDashboardOpen(), "a click beside it does nothing")
@@ -1349,30 +1353,15 @@ test("dashboard button: drawn in a run, coloured under the mouse, a click opens 
     apToggleHud()
 end)
 
-test("dashboard button: the switch in the footer hides it for good, and shows it again", function()
+test("dashboard button: Trapper444's whole button when the game's box is redrawn at another size", function()
+    sim.missingImages = { ["statusUI/top_optionswrench_on.png"] = true }
+    apHudButtonResetForTesting()
     sim.startRun(true)
-    dashboardSeed()
-    openDashboard("overview")
-    check(sim.drawnText(apUi.upper(apT("dash.button.on"))), "the footer says the button is on")
-    local toggle = apDashboardAreaForTesting("hudbutton")
-    sim.click(toggle.x + 4, toggle.y + 4)
-    check(apDashboardOpen(), "the switch does not close the window")
-    equals(Hyperspace.metaVariables.ap_hud_button_off, 1, "kept in the profile")
-    sim.renderGui()
-    check(sim.drawnText(apUi.upper(apT("dash.button.off"))), "the footer says it is off")
-    closeDashboard()
-    local area = apHudButtonArea()
     sim.images = {}
     sim.renderGui()
-    for _, image in ipairs(sim.images) do
-        check(not (image.texture and image.texture.name == "ap_button.png"), "no button in the corner")
-    end
-    sim.click(area.x + 5, area.y + 5)
-    check(not apDashboardOpen(), "and a click there reaches the game")
-    openDashboard("overview")
-    sim.click(toggle.x + 4, toggle.y + 4)
-    equals(Hyperspace.metaVariables.ap_hud_button_off, 0, "a second click shows it again")
-    closeDashboard()
+    check(#imagesNamed("ap_button.png") > 0, "the old picture stands in")
+    sim.missingImages = nil
+    apHudButtonResetForTesting()
 end)
 
 test("dashboard button: not drawn outside a run", function()
@@ -1382,7 +1371,8 @@ test("dashboard button: not drawn outside a run", function()
     sim.images = {}
     sim.renderGui()
     for _, image in ipairs(sim.images) do
-        check(not (image.texture and image.texture.name == "ap_button.png"), "no button on the menu")
+        check(not (image.texture and (image.texture.name == "ap_button.png"
+            or image.texture.name == "ap_button_icon.png")), "no button on the menu")
     end
     Hyperspace.App.menu.bOpen = false
 end)

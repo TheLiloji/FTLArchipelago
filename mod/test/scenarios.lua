@@ -6581,21 +6581,24 @@ end)
 test("the main menu says what to do as long as no run is loaded", function()
     apContractResetForTesting()
     sim.renderMenu()
-    check(sim.drawnText(apT("connect.title")), "the connection form is there")
-    check(sim.drawnText(apT("connect.button")), "with its button")
+    check(sim.drawnText(apUi.upper(apT("connect.title"))), "the connection form is there")
+    check(sim.drawnText(apUi.upper(apT("connect.button"))), "with its button")
     check(sim.drawnText("TAB"), "and the keys are named")
-    check(sim.drawnText(apT("connect.solo")), "and the solo mode button, to play without a server")
+    check(sim.drawnText(apUi.upper(apT("connect.solo"))), "and the solo mode button, to play without a server")
 end)
 
 test("connection panel: no text can overflow, whatever the language", function()
     apContractResetForTesting()
     sim.renderMenu()
-    local texts = { apT("connect.title"), apT("connect.button"), apT("connect.keys"),
-                     apT("connect.solo") }
+    local window = apConnectAreaForTesting("window")
+    local right = window.x + window.w - 10
+    local texts = { apUi.upper(apT("connect.title")), apUi.upper(apT("connect.button")),
+                    apUi.upper(apT("connect.solo")) }
     for _, field in ipairs({ "connect.field.address", "connect.field.port",
                              "connect.field.slot", "connect.field.password" }) do
         texts[#texts + 1] = apT(field)
     end
+    for _, line in ipairs(apUi.lines(9, apT("connect.keys"), apConnectAreaForTesting("message").w, 20)) do texts[#texts + 1] = line end
     for _, expected in ipairs(texts) do
         local found = nil
         for _, draw in ipairs(sim.draws) do
@@ -6605,10 +6608,11 @@ test("connection panel: no text can overflow, whatever the language", function()
         if found then
             check(found.maxWidth ~= nil and found.maxWidth > 0,
                 expected .. " has a maximum width, so it shrinks instead of overflowing")
-            check(found.x + (found.maxWidth or 0) <= 24 + 372,
-                expected .. " stays inside the panel")
+            check(found.x + (found.maxWidth or 0) <= right, expected .. " stays inside the window")
+            check(found.y >= window.y, expected .. " is not above it")
         end
     end
+    check(sim.drawnParagraph(apT("connect.keys")), "the keys are written whole, line after line")
 end)
 
 test("a single item received reads as one upgrade, not two", function()
@@ -7140,8 +7144,10 @@ test("screen: the main menu's home view fits entirely on screen", function()
 end)
 
 local function overlap(draws)
+    -- FTL's button fonts are ids, not sizes: 62 is about 18 pixels high, 63 about 24.
     local function box(d)
-        return d.x, d.x + #d.text * 4, d.y, d.y + d.size + 3
+        local high = ({ [62] = 18, [63] = 24 })[tonumber(d.size)] or d.size
+        return d.x, d.x + #d.text * 4, d.y, d.y + high + 3
     end
     for i = 1, #draws do
         for j = i + 1, #draws do
@@ -7931,7 +7937,7 @@ test("seed: changing seed asks the question, and only once", function()
     sim.quitCalled = false
     check(apSeedChangeLeftovers(), "the mod knows an orphaned progress is left")
     sim.renderMenu()
-    check(sim.drawnText(apT("reset.yes")), "the question is shown on screen")
+    check(sim.drawnText(apUi.upper(apT("reset.yes"))), "the question is shown on screen")
 
     local requests = 0
     local restore = stub("apNetRequestProfileReset", function()
@@ -8056,8 +8062,41 @@ test("home screen: with no network module, the panel blames the mod, not the pla
 
     equals(apConnectState().message, apT("connect.no_module"), "the message names the real cause")
     sim.renderMenu()
-    check(sim.drawnText(apT("connect.no_module")), "it is on screen")
-    check(not sim.drawnText(apT("connect.keys")), "and takes the place of the keys, so the lines do not overlap")
+    check(sim.drawnParagraph(apT("connect.no_module")), "it is on screen")
+    check(not sim.drawnParagraph(apT("connect.keys")), "and takes the place of the keys, so the lines do not overlap")
+end)
+
+test("home screen: without the network module the explanation is there at once, the window grows to hold it", function()
+    onTheHomeScreen()
+    sim.renderMenu()
+    local usual = apConnectAreaForTesting("window")
+    check(not sim.drawnText(apT("connect.no_module.title")), "with the module, nothing about it")
+    local present = sim.net.present
+    sim.net.present = false
+    sim.renderMenu()
+    check(sim.drawnText(apT("connect.no_module.title")), "the problem is named before any click")
+    check(sim.drawnParagraph(apT("connect.no_module")), "with what to copy where, whole")
+    check(not sim.drawnParagraph(apT("connect.keys")), "in the place of the keys")
+    local window = apConnectAreaForTesting("window")
+    check(window.y < usual.y and window.y + window.h == usual.y + usual.h, "the window grows upwards to hold it")
+    for _, draw in ipairs(sim.draws) do
+        if draw.y >= window.y and draw.y < window.y + window.h and draw.x < window.x + window.w then
+            check(draw.x + (draw.maxWidth or 0) <= window.x + window.w - 10, draw.text .. " stays inside")
+        end
+    end
+    for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(code, "test")
+        sim.renderMenu()
+        local grown = apConnectAreaForTesting("window")
+        check(sim.drawnParagraph(apT("connect.no_module")), code .. ": written whole")
+        check(grown.y >= 170, code .. ": the window stays under the home screen's logo (top " .. grown.y .. ")")
+    end
+    apLangSet("en", "test")
+    _G.apSoloEnabled = true
+    sim.renderMenu()
+    check(not sim.drawnText(apT("connect.no_module.title")), "demo mode needs no module: not said then")
+    _G.apSoloEnabled = nil
+    sim.net.present = present
 end)
 
 test("home screen: the password isn't shown and isn't logged", function()
@@ -8094,7 +8133,7 @@ end)
 test("home screen: the shortcuts are written on screen", function()
     onTheHomeScreen()
     sim.renderMenu()
-    check(sim.drawnText(apT("connect.keys")), "the shortcuts line is drawn")
+    check(sim.drawnParagraph(apT("connect.keys")), "the shortcuts line is drawn")
 end)
 
 test("home screen: typing doesn't hijack the keyboard during a run", function()

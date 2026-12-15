@@ -314,6 +314,75 @@ function ui.slice(texture, src, caps, x, y, w, h, opts)
     end
 end
 
+-- FTL's windows, cut from its own pictures so every Archipelago window looks like the game it runs in
+-- (Multiverse replaces them with its blue ones). A picture of another size (a mod that redraws it) is not cut:
+-- the window is drawn flat instead.
+local GAME_PICTURES = {
+    options = { "optionsUI_new.png", 826, 450 },
+    escape = { "optionsUI/escape_main.png", 162, 295 },
+}
+
+function ui.gamePicture(name)
+    local wanted = GAME_PICTURES[name]
+    local texture = ui.image(wanted[1])
+    if texture and texture.width == wanted[2] and texture.height == wanted[3] then return texture end
+    return nil
+end
+
+-- The light frame of the Options window around a box (x, y, w, h: its outside, glow included), its edges and
+-- corners taken from optionsUI_new.png and its body filled with the frame's own colour. Drawn flat without it.
+function ui.gameWindow(x, y, w, h)
+    local pic = ui.gamePicture("options")
+    if not pic then
+        ui.rect(x + 10, y + 10, w - 20, h - 20, "window")
+        ui.outline(x + 10, y + 10, w - 20, h - 20, "border", 2)
+        return false
+    end
+    local part = ui.blitPart
+    local right, bottom = x + w - 36, y + h - 26
+    part(pic, 100, 30, 1, 1, x + 14, y + 16, w - 28, h - 42)
+    part(pic, 790, 35, 36, 26, x, y, 36, 26, true, false)
+    part(pic, 300, 35, 100, 26, x + 36, y, w - 72, 26)
+    part(pic, 790, 35, 36, 26, right, y, 36, 26)
+    part(pic, 0, 100, 14, 10, x, y + 26, 14, h - 52)
+    part(pic, 812, 100, 14, 10, x + w - 14, y + 26, 14, h - 52)
+    part(pic, 790, 35, 36, 26, right, bottom, 36, 26, false, true)
+    part(pic, 790, 35, 36, 26, x, bottom, 36, 26, true, true)
+    part(pic, 300, 35, 100, 26, x + 36, bottom, w - 72, 26, false, true)
+    return true
+end
+
+-- A dark well in a window: the slot of the pause menu's buttons (escape_main.png) stretched to the box.
+function ui.gameWell(x, y, w, h)
+    local pic = ui.gamePicture("escape")
+    if pic then
+        ui.slice(pic, { x = 13, y = 14, w = 136, h = 32 }, { 8, 8, 8, 8 }, x, y, w, h,
+            { centre = { x = 21, y = 22, w = 120, h = 15 } })
+    else
+        ui.rect(x, y, w, h, "card")
+    end
+end
+
+-- The same slot 4 pixels around a button or a line, as the pause menu lays its buttons.
+function ui.gameSlot(area)
+    ui.gameWell(area.x - 4, area.y - 4, area.w + 8, area.h + 8)
+end
+
+-- A tick box drawn in the colours of FTL's top bar buttons: light rim, dark inside, yellow when ticked or under
+-- the mouse.
+ui.COLOR.game_light = { 0.92, 0.96, 0.90, 1.0 }
+ui.COLOR.game_ink = { 0.21, 0.29, 0.35, 1.0 }
+ui.COLOR.game_yellow = { 1.0, 0.90, 0.37, 1.0 }
+ui.COLOR.ink = ui.COLOR.ink or { 0.11, 0.11, 0.11, 1.0 }
+function ui.gameCheckbox(x, y, checked, label, maxWidth, over)
+    ui.rect(x, y, 14, 14, over and "game_yellow" or "game_light")
+    ui.rect(x + 2, y + 2, 10, 10, "faint")
+    if checked then
+        ui.rect(x + 4, y + 4, 6, 6, "game_yellow")
+    end
+    ui.text(9, x + 22, y + 1, maxWidth - 22, checked and "text" or "dim", label)
+end
+
 -- FTL's own button, as its menus draw it: hover, selected (yellow) and greyed out come from the game, and so do
 -- Multiverse's colours. One button is kept for each key and rebuilt when its place or text changes.
 -- Without the game's buttons (an old Hyperspace, the tests' simulator), a plain button is drawn instead.

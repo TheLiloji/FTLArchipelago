@@ -78,20 +78,6 @@ local function themeName()
     return _G.apGameName == "FTL Multiverse" and "multiverse" or "vanilla"
 end
 
--- The game's pictures used here, with the size the cutting below is measured on. A picture of another size
--- (a mod that redraws it) is not cut, and the window is drawn flat instead.
-local GAME_PICTURES = {
-    options = { "optionsUI_new.png", 826, 450 },
-    escape = { "optionsUI/escape_main.png", 162, 295 },
-}
-
-local function gamePicture(name)
-    local wanted = GAME_PICTURES[name]
-    local texture = ui.image(wanted[1])
-    if texture and texture.width == wanted[2] and texture.height == wanted[3] then return texture end
-    return nil
-end
-
 -- Panels are plain dark cards with cut corners and a thin dull rim, like the panels of FTL's store, laid in the
 -- dark well of the page: no texture under the text and no bright rim, so ten of them on a page stay quiet.
 -- edge, when given, draws a 2 pixel rim in its colour (a ship still to play, a system complete, the selected
@@ -1769,13 +1755,7 @@ end
 
 -- The dark slot of the pause menu around a button (escape_main.png's first row), 4 pixels round it, its dark rim showing as in the game.
 local function buttonSlot(area)
-    local texture = gamePicture("escape")
-    if texture then
-        ui.slice(texture, { x = 13, y = 14, w = 136, h = 32 }, { 8, 8, 8, 8 }, area.x - 4, area.y - 4, area.w + 8,
-            area.h + 8, { centre = { x = 21, y = 22, w = 120, h = 15 } })
-    else
-        rect(area.x - 4, area.y - 4, area.w + 8, area.h + 8, "card")
-    end
+    ui.gameSlot(area)
 end
 
 local function gameButton(key, area, word, selected)
@@ -1793,36 +1773,12 @@ end
 -- over for the others) and the sides, glow included. Like the pause menu, its edge simply wraps the page buttons
 -- and the page: no tab with a slope.
 local function drawFrame()
-    local pic = gamePicture("options")
-    local bx, by, bw, bh = BODY.x, BODY.y, BODY.w, BODY.h
-    local top = by - 45
-    if not pic then
-        rect(bx, top + 10, bw, bh + 35, "window")
-        outline(bx, top + 10, bw, bh + 35, "border", 2)
-        return
-    end
-    local part = ui.blitPart
-    local left, right = bx - 10, bx + bw + 10 - 36
-    part(pic, 100, 30, 1, 1, bx + 4, top + 16, bw - 8, by + bh - 16 - (top + 16))
-    part(pic, 790, 35, 36, 26, left, top, 36, 26, true, false)
-    part(pic, 300, 35, 100, 26, left + 36, top, right - left - 36, 26)
-    part(pic, 790, 35, 36, 26, right, top, 36, 26)
-    part(pic, 0, 100, 14, 10, left, top + 26, 14, by + bh - 16 - (top + 26))
-    part(pic, 812, 100, 14, 10, bx + bw - 4, top + 26, 14, by + bh - 16 - (top + 26))
-    part(pic, 790, 35, 36, 26, right, by + bh - 16, 36, 26, false, true)
-    part(pic, 790, 35, 36, 26, left, by + bh - 16, 36, 26, true, true)
-    part(pic, 300, 35, 100, 26, bx + 26, by + bh - 16, bw - 52, 26, false, true)
+    ui.gameWindow(BODY.x - 10, BODY.y - 45, BODY.w + 20, BODY.h + 55)
 end
 
--- The page lies in a dark well, the slot of the pause menu's buttons (escape_main.png) stretched to its size.
+-- The page lies in a dark well, the slot of the pause menu's buttons stretched to its size.
 local function drawPanel()
-    local pic = gamePicture("escape")
-    if pic then
-        ui.slice(pic, { x = 13, y = 14, w = 136, h = 32 }, { 8, 8, 8, 8 }, PANEL.x, PANEL.y, PANEL.w, PANEL.h,
-            { centre = { x = 21, y = 22, w = 120, h = 15 } })
-    else
-        rect(PANEL.x, PANEL.y, PANEL.w, PANEL.h, "card")
-    end
+    ui.gameWell(PANEL.x, PANEL.y, PANEL.w, PANEL.h)
 end
 
 -- CLOSE ends the footer row: a game button in its slot, as wide as its word.
@@ -1860,7 +1816,7 @@ local function drawWindow()
 
     DRAW_PAGE[PAGES[state.page]](CONTENT.x, CONTENT.y, CONTENT.w, CONTENT.h)
 
-    -- Footer, on the body under the panel: where the player stands, the keys, and the corner button's switch.
+    -- Footer, on the body under the panel: where the player stands and the keys.
     local status, tone = statusLine()
     local statusW = math.min(width(10, status) + 34, 300)
     buttonSlot({ x = PANEL.x + 8, y = FOOTER_Y + 1, w = statusW, h = 24 })
@@ -1868,15 +1824,6 @@ local function drawWindow()
     text(10, PANEL.x + 28, FOOTER_Y + 7, statusW - 26, "text", status)
 
     local rightEdge = closeArea().x - 14
-    if _G.apHudButtonShown then
-        local word = apT(apHudButtonShown() and "dash.button.on" or "dash.button.off")
-        local buttonW = width(ui.FONT_BUTTON, ui.upper(word)) + 24
-        local toggle = { x = rightEdge - buttonW, y = FOOTER_Y + 1, w = buttonW, h = 24 }
-        state.areas.hudbutton = toggle
-        gameButton("dash.hudbutton", toggle, word, false)
-        rightEdge = toggle.x - 12
-    end
-
     local footer = PAGES[state.page] == "chat" and "dash.footer.chat"
         or (inRun() and "dash.footer" or "dash.footer.hangar")
     local footerX = PANEL.x + 8 + statusW + 16
@@ -2137,8 +2084,6 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
             local kind, index = name:match("^(%a+):(%d+)$")
             if name == "close" then
                 setOpen(false)
-            elseif name == "hudbutton" then
-                apHudButtonToggle()
             elseif name == "deathlink" then
                 apDeathLinkToggle()
             elseif kind == "tab" then

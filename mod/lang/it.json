@@ -44,7 +44,7 @@
     "connect.keys": "TAB: campo successivo. INVIO: connettersi. Ctrl+V: incollare l'indirizzo copiato dalla pagina della stanza. In partita, TAB apre il pannello.",
     "connect.keys.run": "In partita: TAB pannello.",
     "connect.need_slot": "Inserisci il nome del tuo slot.",
-    "connect.no_module": "Manca il modulo di rete, FTL non può connettersi. Dopo Apply, copia Hyperspace.dll (i file .so su Linux) dalla release di FTL Archipelago nella cartella di FTL e riavvia.",
+    "connect.no_module": "FTL non può connettersi: la Hyperspace.dll nella cartella di FTL è quella di Hyperspace, non quella di FTL Archipelago. Copia la Hyperspace.dll dalla release di FTL Archipelago nella cartella di FTL (dove si trova FTL.exe) e sostituisci il vecchio file. Su Linux, copia invece i due file .so. Poi riavvia FTL. La modalità demo funziona anche senza.",
     "connect.solo": "Modalità demo",
     "connect.solo.stop": "Ferma demo",
     "connect.title": "CONNETTERSI A UN MULTIWORLD",
@@ -514,7 +514,6 @@
     "deathlink.effect.ship_kill": "la tua nave è stata distrutta",
     "flagship.hidden": "Questa uscita è chiusa: il Flagship resta nascosto finché il multiworld non trova le Flagship Coordinates.",
     "flagship.found": "Flagship Coordinates ricevute: l'uscita verso il Flagship è aperta.",
-    "dash.button.on": "Pulsante AP: sì",
-    "dash.button.off": "Pulsante AP: no"
+    "connect.no_module.title": "Manca il modulo di rete"
   }
 }

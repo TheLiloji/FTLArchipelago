@@ -9,14 +9,20 @@ end
 
 local ui = apUi
 
-local PANEL = { x = 24, w = 372, bottom = 682 }
-local PAD = 16
-local ROW_H = 28
+-- The panel is a window of the game: the light frame of its Options window around a dark well, the hangar's
+-- labels and the pause menu's buttons. WINDOW is its outside, glow included; the well sits in it.
+local WINDOW = { x = 12, w = 396, bottom = 694 }
+local HEADER = 34
+local PAD = 12
+-- The content stands further in than the well's own rim, so the slots around fields and buttons keep clear of it.
+local INSET = 18
+local ROW_H = 32
 local LABEL_W = 100
-local BUTTON_H = 28
-local STATUS_H = 162
-local QUESTION = { x = 320, y = 200, w = 640, h = 220 }
-local QUESTION_BUTTON_H = 34
+local BUTTON_H = 24
+local LINE_H = 16
+local STATUS_H = 190
+local QUESTION = { x = 320, y = 190, w = 640, h = 250 }
+local QUESTION_BUTTON_H = 26
 
 local FIELDS = {
     { key = "uri", label = "connect.field.address", value = "archipelago.gg", max = 40 },
@@ -319,32 +325,69 @@ local function hangarOpen()
     return open == true
 end
 
+-- The network module is missing (Hyperspace's own library in the FTL folder): said as soon as the home screen
+-- shows, not only after a click on Connect, since nothing else can work. Demo mode still does.
+local function moduleMissing()
+    return _G.apNetModuleMissing ~= nil and apNetModuleMissing() == true and _G.apSoloEnabled ~= true
+end
+
+-- The lines under the buttons: the last message, or the keys. A long message (the network module missing)
+-- takes the keys' place and the window grows to hold it.
+local function messageLines(width)
+    local lines = {}
+    local said = message
+    if said == nil and moduleMissing() then said = apT("connect.no_module") end
+    if said == apT("connect.no_module") then
+        lines[1] = { apT("connect.no_module.title"), "bad", 12 }
+        for _, line in ipairs(ui.lines(9, said, width, 20)) do lines[#lines + 1] = { line, "text" } end
+        return lines
+    end
+    if said ~= nil then
+        for _, line in ipairs(ui.lines(9, said, width, 20)) do lines[#lines + 1] = { line, messageTone } end
+    end
+    if said == nil or #lines <= 2 then
+        for _, line in ipairs(ui.lines(9, apT("connect.keys"), width, 20)) do lines[#lines + 1] = { line, "dim" } end
+    end
+    return lines
+end
+
 local function geometry()
-    local fieldsH = #FIELDS * ROW_H
-    local height = 44 + fieldsH + 24 + BUTTON_H + 78
-    local top = PANEL.bottom - height
-    local g = { panel = { x = PANEL.x, y = top, w = PANEL.w, h = height }, fields = {} }
-    local y = top + 40
+    local wellX, wellW = WINDOW.x + 10, WINDOW.w - 20
+    local x, w = wellX + INSET, wellW - INSET * 2
+    local lines = messageLines(w)
+    local textH = 0
+    for _, line in ipairs(lines) do textH = textH + LINE_H + (line[3] and 4 or 0) end
+    local wellH = PAD + #FIELDS * ROW_H + ROW_H + BUTTON_H + 14 + textH + PAD
+    local height = HEADER + wellH + 12
+    local top = WINDOW.bottom - height
+    local g = { window = { x = WINDOW.x, y = top, w = WINDOW.w, h = height }, fields = {}, lines = lines }
+    g.panel = g.window
+    g.well = { x = wellX, y = top + HEADER, w = wellW, h = wellH }
+    local y = g.well.y + PAD + 4
     for index = 1, #FIELDS do
-        g.fields[index] = { x = PANEL.x + PAD + LABEL_W, y = y, w = PANEL.w - PAD * 2 - LABEL_W, h = 22 }
+        g.fields[index] = { x = x + LABEL_W, y = y, w = w - LABEL_W, h = 22 }
         y = y + ROW_H
     end
-    g.auto = { x = PANEL.x + PAD, y = y + 2, w = PANEL.w - PAD * 2, h = 16 }
-    y = y + 24
-    local primaryW = math.floor((PANEL.w - PAD * 2 - 10) * 0.55)
-    g.button = { x = PANEL.x + PAD, y = y, w = primaryW, h = BUTTON_H }
-    g.solo = { x = PANEL.x + PAD + primaryW + 10, y = y, w = PANEL.w - PAD * 2 - primaryW - 10, h = BUTTON_H }
-    g.message = { x = PANEL.x + PAD, y = y + BUTTON_H + 10, w = PANEL.w - PAD * 2 }
-    g.status = { x = PANEL.x, y = PANEL.bottom - STATUS_H, w = PANEL.w, h = STATUS_H }
-    g.leave = { x = PANEL.x + PAD, y = PANEL.bottom - PAD - BUTTON_H, w = PANEL.w - PAD * 2, h = BUTTON_H }
+    g.auto = { x = x, y = y + 3, w = w, h = 16 }
+    g.saves = { x = x + w - 110, y = y, w = 110, h = 22 }
+    y = y + ROW_H
+    local primaryW = math.floor((w - 14) * 0.55)
+    g.button = { x = x, y = y, w = primaryW, h = BUTTON_H }
+    g.solo = { x = x + primaryW + 14, y = y, w = w - primaryW - 14, h = BUTTON_H }
+    g.message = { x = x, y = y + BUTTON_H + 14, w = w }
+
+    local statusTop = WINDOW.bottom - STATUS_H
+    g.status = { x = WINDOW.x, y = statusTop, w = WINDOW.w, h = STATUS_H }
+    g.statusWell = { x = wellX, y = statusTop + HEADER, w = wellW, h = STATUS_H - HEADER - 12 }
+    g.leave = { x = x, y = WINDOW.bottom - 12 - PAD - BUTTON_H - 4, w = w - 124, h = BUTTON_H }
+    g.savesStatus = { x = x + w - 110, y = g.leave.y, w = 110, h = BUTTON_H }
+
     g.question = QUESTION
-    local buttonsTop = QUESTION.y + QUESTION.h - QUESTION_BUTTON_H - 18
-    local buttonWidth = math.floor((QUESTION.w - 3 * 18) / 2)
-    g.resetYes = { x = QUESTION.x + 18, y = buttonsTop, w = buttonWidth, h = QUESTION_BUTTON_H }
-    g.resetNo = { x = QUESTION.x + 36 + buttonWidth, y = buttonsTop, w = buttonWidth, h = QUESTION_BUTTON_H }
-    g.shortcuts = PANEL.bottom - 34
-    g.saves = { x = PANEL.x + PANEL.w - PAD - 110, y = g.auto.y - 4, w = 110, h = 22 }
-    g.savesStatus = { x = PANEL.x + PANEL.w - PAD - 110, y = PANEL.bottom - STATUS_H + 10, w = 110, h = 22 }
+    local buttonsTop = QUESTION.y + QUESTION.h - 12 - PAD - QUESTION_BUTTON_H - 4
+    local buttonWidth = math.floor((QUESTION.w - 20 - PAD * 2 - 18) / 2)
+    g.resetYes = { x = QUESTION.x + 10 + PAD, y = buttonsTop, w = buttonWidth, h = QUESTION_BUTTON_H }
+    g.resetNo = { x = QUESTION.x + 10 + PAD + buttonWidth + 18, y = buttonsTop, w = buttonWidth,
+                  h = QUESTION_BUTTON_H }
     return g
 end
 
@@ -360,67 +403,90 @@ local function displayValue(field)
     return field.value
 end
 
+-- The window's title, in dark ink on its light frame: the game's button font when it fits, a plain one if not.
+local function header(box, value)
+    local word = ui.upper(value)
+    local room = box.w - 40
+    if ui.width(ui.FONT_BUTTON, word) <= room then
+        ui.text(ui.FONT_BUTTON, box.x + 20, box.y + 12, room, "ink", word)
+    else
+        ui.text(12, box.x + 20, box.y + 14, room, "ink", word)
+    end
+end
+
 local function drawQuestion(question)
     local g = geometry()
     local q = g.question
     ui.shade()
-    ui.window(q.x, q.y, q.w, q.h, "warn")
-    ui.text(13, q.x + 24, q.y + 20, q.w - 48, "warn", question.title)
-    ui.rect(q.x + 24, q.y + 46, q.w - 48, 1, "faint")
-    ui.wrapped(10, q.x + 24, q.y + 60, q.w - 48, "text", question.text)
-    ui.button(g.resetYes, apT(question.yes), question.yesTone == "warn" and "danger" or "primary")
-    ui.button(g.resetNo, apT(question.no), "secondary")
+    ui.gameWindow(q.x, q.y, q.w, q.h)
+    header(q, question.title)
+    local well = { x = q.x + 10, y = q.y + HEADER, w = q.w - 20, h = q.h - HEADER - 12 }
+    ui.gameWell(well.x, well.y, well.w, well.h)
+    ui.wrapped(10, well.x + PAD + 4, well.y + PAD + 4, well.w - PAD * 2 - 8, "text", question.text)
+    ui.gameSlot(g.resetYes)
+    ui.gameButton("connect.question.yes", g.resetYes, apT(question.yes), false)
+    ui.gameSlot(g.resetNo)
+    ui.gameButton("connect.question.no", g.resetNo, apT(question.no), false)
+end
+
+local function drawField(index, field, box)
+    local focused = index == focus
+    local wrong = blamed[index] == true
+    ui.text(9, box.x - LABEL_W, box.y + 4, LABEL_W - 8, wrong and "bad" or (focused and "game_yellow" or "dim"),
+        apT(field.label))
+    ui.gameSlot(box)
+    if focused or wrong then
+        ui.outline(box.x - 3, box.y - 3, box.w + 6, box.h + 6, wrong and "bad" or "game_light", 1)
+    end
+    local value = displayValue(field)
+    if focused and selectAll and value ~= "" then
+        ui.rect(box.x + 4, box.y + 3, math.min(box.w - 8, ui.width(10, value) + 4), box.h - 6, "accent")
+    end
+    ui.text(10, box.x + 6, box.y + 5, box.w - 12, focused and "title" or "text", value)
+    if focused and not selectAll then
+        local caret = ui.width(10, value:sub(1, cursorOf(field)))
+        ui.rect(box.x + 6 + math.min(caret, box.w - 14), box.y + 4, 1, box.h - 8, "title")
+    end
 end
 
 local function drawForm()
     local g = geometry()
-    local p = g.panel
-    ui.rect(p.x, p.y, p.w, p.h, "window", 0.94)
-    ui.rect(p.x, p.y, p.w, 2, "border")
-    ui.text(10, p.x + PAD, p.y + 14, p.w - PAD * 2, "title", apT("connect.title"))
+    local win, well = g.window, g.well
+    ui.gameWindow(win.x, win.y, win.w, win.h)
+    header(win, apT("connect.title"))
+    ui.gameWell(well.x, well.y, well.w, well.h)
 
     for index, field in ipairs(FIELDS) do
-        local box = g.fields[index]
-        local focused = index == focus
-        local wrong = blamed[index] == true
-        ui.text(9, p.x + PAD, box.y + 5, LABEL_W - 8, wrong and "bad" or (focused and "text" or "dim"), apT(field.label))
-        ui.rect(box.x, box.y, box.w, box.h, focused and "hover" or "card")
-        ui.outline(box.x, box.y, box.w, box.h, wrong and "bad" or (focused and "border" or "faint"), 1)
-        local value = displayValue(field)
-        if focused and selectAll and value ~= "" then
-            ui.rect(box.x + 6, box.y + 3, math.min(box.w - 12, ui.width(10, value) + 4), box.h - 6, "border")
-        end
-        ui.text(10, box.x + 8, box.y + 5, box.w - 16, focused and "title" or "text", value)
-        if focused and not selectAll then
-            local caret = ui.width(10, value:sub(1, cursorOf(field)))
-            ui.rect(box.x + 8 + math.min(caret, box.w - 18), box.y + 4, 1, box.h - 8, "title")
-        end
+        drawField(index, field, g.fields[index])
     end
 
+    local savesW = profilesOn() and (g.saves.w + 12) or 0
+    ui.gameCheckbox(g.auto.x, g.auto.y, autoActive(), apT("connect.auto"), g.auto.w - savesW, ui.hovered(g.auto))
     if profilesOn() then
-        ui.button(g.saves, apT("saves.button"), "secondary")
+        ui.gameSlot(g.saves)
+        ui.gameButton("connect.saves", g.saves, apT("saves.button"), false, false)
     end
-    ui.checkbox(g.auto.x, g.auto.y, autoActive(), apT("connect.auto"), g.auto.w - (profilesOn() and 120 or 0))
-    ui.button(g.button, apT(attempt ~= nil and "connect.button.busy" or "connect.button"), "primary", attempt ~= nil)
-    ui.button(g.solo, apT("connect.solo"), "secondary")
+    ui.gameSlot(g.button)
+    ui.gameButton("connect.go", g.button, apT(attempt ~= nil and "connect.button.busy" or "connect.button"), false,
+        attempt ~= nil)
+    ui.gameSlot(g.solo)
+    ui.gameButton("connect.solo", g.solo, apT("connect.solo"), false)
 
-    -- How to paste is said once, with the other keys below.
-    if message ~= nil then
-        ui.wrapped(9, g.message.x, g.message.y, g.message.w, messageTone, message)
-    end
-    -- A message longer than two lines (how to install the network module) takes the place of the keys.
-    if message == nil or ui.width(9, message) <= g.message.w * 1.8 then
-        ui.wrapped(9, p.x + PAD, g.shortcuts, p.w - PAD * 2, "dim", apT("connect.keys"))
+    local y = g.message.y
+    for _, line in ipairs(g.lines) do
+        ui.text(line[3] or 9, g.message.x, y, g.message.w, line[2], line[1])
+        y = y + LINE_H + (line[3] and 4 or 0)
     end
 end
 
 local function drawStatus()
     local g = geometry()
-    local s = g.status
+    local s, well = g.status, g.statusWell
     local solo = _G.apSoloEnabled == true
     local online = _G.apNetConnected and apNetConnected()
-    ui.rect(s.x, s.y, s.w, s.h, "window", 0.94)
-    ui.rect(s.x, s.y, s.w, 2, solo and "good" or (online and "good" or "warn"))
+    ui.gameWindow(s.x, s.y, s.w, s.h)
+    header(s, apT("hud.title"))
+    ui.gameWell(well.x, well.y, well.w, well.h)
 
     local status
     if solo then
@@ -430,24 +496,28 @@ local function drawStatus()
     else
         status = apT("dash.status.offline")
     end
-    ui.text(12, s.x + PAD, s.y + 14, s.w - PAD * 2, "title", status)
+    local x, w = well.x + INSET, well.w - INSET * 2
+    local y = well.y + PAD
+    ui.rect(x, y + 5, 8, 8, (solo or online) and "good" or "warn")
+    ui.text(12, x + 16, y, w - 16, "title", status)
 
     local counts = _G.apCheckCount and apCheckCount() or { sent = 0, total = 0 }
     if counts.total > 0 then
         local line = apT("dash.checks.count", { done = counts.sent, total = counts.total })
-        ui.text(10, s.x + PAD, s.y + 44, s.w - PAD * 2 - 60, "text", apT("dash.checks.title") .. "  " .. line)
-        ui.textRight(10, s.x + s.w - PAD, s.y + 44, 60, "dim",
+        ui.text(10, x, y + 26, w - 60, "text", apT("dash.checks.title") .. "  " .. line)
+        ui.textRight(10, x + w, y + 26, 60, "dim",
             apT("dash.percent", { n = math.floor(100 * counts.sent / counts.total) }))
-        ui.bar(s.x + PAD, s.y + 62, s.w - PAD * 2, 5, counts.sent / counts.total,
-            counts.sent >= counts.total and "good" or "border")
+        ui.bar(x, y + 44, w, 5, counts.sent / counts.total, counts.sent >= counts.total and "good" or "game_light")
     end
     if _G.apSeedSummaryLine then
-        ui.text(9, s.x + PAD, s.y + 76, s.w - PAD * 2, "dim", apSeedSummaryLine())
+        ui.text(9, x, y + 56, w, "dim", apSeedSummaryLine())
     end
-    ui.text(9, s.x + PAD, s.y + 94, s.w - PAD * 2, "dim", apT("connect.keys.run"))
-    ui.button(g.leave, apT(solo and "connect.solo.stop" or "connect.disconnect"), "secondary")
+    ui.text(9, x, y + 74, w, "dim", apT("connect.keys.run"))
+    ui.gameSlot(g.leave)
+    ui.gameButton("connect.leave", g.leave, apT(solo and "connect.solo.stop" or "connect.disconnect"), false)
     if profilesOn() then
-        ui.button(g.savesStatus, apT("saves.button"), "secondary")
+        ui.gameSlot(g.savesStatus)
+        ui.gameButton("connect.saves.status", g.savesStatus, apT("saves.button"), false)
     end
 end
 
@@ -589,6 +659,10 @@ function apConnectResetForTesting()
     soloTried = false
     soloQuestion = false
     resetAsked = false
+end
+
+function apConnectAreaForTesting(name)
+    return geometry()[name]
 end
 
 function apConnectState()
