@@ -1059,6 +1059,22 @@ _G.Graphics = {
     },
 }
 
+-- A text drawn over several lines: its lines, one after the other, make the whole of it.
+function sim.drawnParagraph(value)
+    local words = {}
+    for word in tostring(value):gmatch("%S+") do words[#words + 1] = word end
+    local wanted = table.concat(words, " ")
+    for first = 1, #sim.drawn do
+        local joined = sim.drawn[first]
+        for last = first, #sim.drawn do
+            if last > first then joined = joined .. " " .. sim.drawn[last] end
+            if joined == wanted then return true end
+            if #joined >= #wanted then break end
+        end
+    end
+    return false
+end
+
 function sim.drawnText(fragment)
     for _, line in ipairs(sim.drawn) do
         if line:find(fragment, 1, true) then return true end

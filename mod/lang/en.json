@@ -44,7 +44,7 @@
     "connect.keys": "TAB: next field. ENTER: connect. Ctrl+V: paste the address copied from your room page. In a run, TAB opens the dashboard.",
     "connect.keys.run": "In game: TAB dashboard.",
     "connect.need_slot": "Enter your slot name.",
-    "connect.no_module": "The network module is missing, so FTL cannot connect. After Apply, copy Hyperspace.dll (the .so files on Linux) from the FTL Archipelago release into the FTL folder, then restart.",
+    "connect.no_module": "FTL can't connect: the Hyperspace.dll in your FTL folder is the one from Hyperspace, not the one from FTL Archipelago. Copy Hyperspace.dll from the FTL Archipelago release into the FTL folder (where FTL.exe is) and replace the old file. On Linux, copy the two .so files instead. Then restart FTL. Demo mode works without it.",
     "connect.solo": "Demo mode",
     "connect.solo.stop": "Stop demo",
     "connect.title": "CONNECT TO A MULTIWORLD",
@@ -510,6 +510,7 @@
     "dash.ships.victory_counts": "A victory counts",
     "deathlink.effect.ship_kill": "your ship was destroyed",
     "flagship.hidden": "This exit is shut: the Flagship is hidden until the multiworld finds the Flagship Coordinates.",
-    "flagship.found": "Flagship Coordinates received: the exit to the Flagship is open."
+    "flagship.found": "Flagship Coordinates received: the exit to the Flagship is open.",
+    "connect.no_module.title": "Network module missing"
   }
 }

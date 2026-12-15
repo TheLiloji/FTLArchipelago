@@ -585,7 +585,7 @@ end
 test("save profiles: a new seed gets its own save, the current one is kept, nothing is erased", function()
     profileSeedChange()
     sim.renderMenu()
-    check(sim.drawnText(apT("reset.yes.profile")), "the question offers the seed's own save")
+    check(sim.drawnText(apUi.upper(apT("reset.yes.profile"))), "the question offers the seed's own save")
     for y = 150, 400 do
         sim.click(640 - 200, y)
         if sim.quitCalled then break end
@@ -607,7 +607,7 @@ test("save profiles: the Saves menu lists the saves, loads one and archives anot
     sim.profiles.details["seed-1.last"] = "2026-10-25 22:10"
     sim.started = false
     sim.renderMenu()
-    check(sim.drawnText(apT("saves.button")), "the home screen has a Saves button")
+    check(sim.drawnText(apUi.upper(apT("saves.button"))), "the home screen has a Saves button")
     check(apSavesOpen(), "it opens")
     check(apSavesIsOpen(), "and stays open")
     sim.renderMenu()
@@ -705,7 +705,7 @@ test("save profiles: keeping the save leaves the other seed out, nothing renamed
     sim.profiles.details["main.label"] = "Navigator on A"
     profileConnect("seed-B")
     sim.renderMenu()
-    check(sim.drawnText(apT("reset.no")), "the question is up")
+    check(sim.drawnText(apUi.upper(apT("reset.no"))), "the question is up")
     sim.net.calls = {}
     sim.click(700, 385)
     equals(sim.netCalls("Connect"), 0, "keeping does not connect the other seed")
@@ -718,12 +718,14 @@ end)
 test("save profiles: solo from another save offers solo's own save (Windows d)", function()
     profileStart("main")
     sim.renderMenu()
-    sim.click(305, 586)
+    local solo = apConnectAreaForTesting("solo")
+    sim.click(solo.x + 5, solo.y + 5)
     sim.renderMenu()
-    check(sim.drawnText(apT("reset.yes.profile")), "solo asks to use its own save")
-    check(sim.drawnText(apT("question.solo_save.title")), "under a solo title")
-    check(not sim.drawnText(apT("question.seed.title")), "not as if the seed had changed")
-    sim.click(400, 385)
+    check(sim.drawnText(apUi.upper(apT("reset.yes.profile"))), "solo asks to use its own save")
+    check(sim.drawnText(apUi.upper(apT("question.solo_save.title"))), "under a solo title")
+    check(not sim.drawnText(apUi.upper(apT("question.seed.title"))), "not as if the seed had changed")
+    local yes = apConnectAreaForTesting("resetYes")
+    sim.click(yes.x + 5, yes.y + 5)
     equals(sim.profiles.pending, "solo", "the switch goes to the solo save")
     check(sim.quitCalled, "FTL closes to load it")
     profileEnd()

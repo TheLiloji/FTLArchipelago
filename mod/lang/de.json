@@ -44,7 +44,7 @@
     "connect.keys": "TAB: nächstes Feld. ENTER: verbinden. Strg+V: die von der Raumseite kopierte Adresse einfügen. Im Spiel öffnet TAB die Übersicht.",
     "connect.keys.run": "Im Spiel: TAB Übersicht.",
     "connect.need_slot": "Gib deinen Slot-Namen ein.",
-    "connect.no_module": "Das Netzwerkmodul fehlt, FTL kann sich nicht verbinden. Kopiere nach Apply die Hyperspace.dll (unter Linux die .so) aus dem FTL-Archipelago-Release in den FTL-Ordner, dann neu starten.",
+    "connect.no_module": "FTL kann sich nicht verbinden: Die Hyperspace.dll in deinem FTL-Ordner ist die von Hyperspace, nicht die von FTL Archipelago. Kopiere die Hyperspace.dll aus dem FTL-Archipelago-Release in den FTL-Ordner (dort, wo FTL.exe liegt) und ersetze die alte Datei. Unter Linux kopierst du stattdessen die beiden .so-Dateien. Starte FTL danach neu. Der Demomodus geht auch ohne.",
     "connect.solo": "Demomodus",
     "connect.solo.stop": "Demo beenden",
     "connect.title": "MIT EINEM MULTIWORLD VERBINDEN",
@@ -510,6 +510,7 @@
     "dash.ships.victory_counts": "Ein Sieg zählt",
     "deathlink.effect.ship_kill": "dein Schiff wurde zerstört",
     "flagship.hidden": "Dieser Ausgang ist zu: das Flagship bleibt versteckt, bis die Multiworld die Flagship Coordinates findet.",
-    "flagship.found": "Flagship Coordinates erhalten: der Weg zum Flagship ist offen."
+    "flagship.found": "Flagship Coordinates erhalten: der Weg zum Flagship ist offen.",
+    "connect.no_module.title": "Netzwerkmodul fehlt"
   }
 }

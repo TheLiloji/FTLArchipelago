@@ -70,6 +70,11 @@ local function whenConnected(action)
     return action(ap)
 end
 
+-- The Hyperspace in the FTL folder has no network module: the player kept Hyperspace's own library.
+function apNetModuleMissing()
+    return client() == nil
+end
+
 function apNetConnect(uri, slot, password)
     local ap = client()
     if ap == nil then
