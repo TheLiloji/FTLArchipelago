@@ -1825,14 +1825,16 @@ local function gameFrame()
     ui.blitPart(pic, 190, 0, 55, 47, right - 60 - middle - 55, top, 55, 47, true, false)
 end
 
+-- The honeycomb ground under the page buttons, the page and the footer. Trapper's frame is empty inside and goes
+-- over it, its rim covering the ground's edges; the game's window is filled, so the ground goes over it, inside
+-- its rim.
 local function drawFrame()
-    if themeName() == "multiverse" or not trapperFrame() then gameFrame() end
-end
-
--- The honeycomb ground under the page buttons, the page and the footer: drawn before the frame, whose rim covers
--- its edges.
-local function drawPanel()
-    ground(FRAME.x + 10, FRAME.y + 14, FRAME.w - 20, FRAME.h - 30)
+    if themeName() ~= "multiverse" then
+        ground(FRAME.x + 10, FRAME.y + 14, FRAME.w - 20, FRAME.h - 30)
+        if trapperFrame() then return end
+    end
+    gameFrame()
+    ground(INSIDE.x, INSIDE.y, INSIDE.w, INSIDE.h)
 end
 
 -- CLOSE ends the footer row: a game button in its slot, as wide as its word.
@@ -1854,7 +1856,6 @@ local function drawWindow()
     -- Darker than the pause menu: the game's own top bar must not show around the tab.
     rect(0, 0, 1280, 720, "shade", 0.86)
 
-    drawPanel()
     drawFrame()
     local title = titleArea()
     ui.gameSlot(title, true)
