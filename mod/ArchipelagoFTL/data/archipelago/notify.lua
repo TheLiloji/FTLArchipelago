@@ -11,13 +11,13 @@ local TOAST = {
     max = 4,
     keptLife = 15,
     readingSpeed = 15,
-    width = { run = 300, menu = 356 },
+    width = { run = 300, menu = 376 },
     gap = 6,
 }
 
 local AREA = {
     run = { x = 12, bottom = 588 },
-    menu = { x = 32, top = 156 },
+    menu = { x = 22, top = 156 },
 }
 
 local toasts = {}
@@ -104,7 +104,7 @@ function apDrawToasts()
     local w = TOAST.width[area]
     local y = AREA.run.bottom
     if area == "menu" then
-        y = math.max(AREA.menu.top, (_G.apGoalBoxBottom or 0) + 12)
+        y = math.max(AREA.menu.top, (_G.apGoalBoxBottom or 0) + 6)
     end
     for index = #toasts, 1, -1 do
         local toast = toasts[index]
@@ -113,14 +113,9 @@ function apDrawToasts()
         local alpha = left < TOAST.fade and math.max(0, left / TOAST.fade) or 1
         local top = area == "menu" and y or (y - h)
         local x = AREA[area].x
-        -- On the home screen, a slot of the pause menu under the goal, like the rest of the left column.
-        if area == "menu" and alpha >= 1 then
-            ui.gameWell(x, top, w, h)
-        else
-            ui.rect(x, top, w, h, "window", 0.92 * alpha)
-        end
-        ui.rect(x + (area == "menu" and 5 or 0), top + (area == "menu" and 5 or 0), 3,
-            h - (area == "menu" and 10 or 0), toast.tone, alpha)
+        -- A plain dark strip with a thin coloured mark: several at once must stay quiet, no rim around them.
+        ui.rect(x, top, w, h, "window", (area == "menu" and 0.7 or 0.92) * alpha)
+        ui.rect(x, top, 2, h, toast.tone, alpha)
         ui.wrapped(10, x + 14, top + 6, w - 24, "text", toast.text, alpha)
         if area == "menu" then
             y = y + h + TOAST.gap
