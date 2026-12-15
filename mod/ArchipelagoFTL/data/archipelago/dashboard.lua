@@ -6,7 +6,6 @@ local TAG = "[AP-dash] "
 -- under the page, and CLOSE in a tab hanging below the body like the game's. WINDOW is what a click must hit for
 -- the window to stay open.
 local BODY = { x = 136, y = 96, w = 1008, h = 540 }
-local TAB_RIGHT = 1110
 local BUTTONS_Y, BUTTON_H = BODY.y - 26, 24
 local TAB_GAP = 10
 local PANEL = { x = 146, y = 112, w = 988, h = 484 }
@@ -1737,7 +1736,7 @@ end
 -- slot as in the pause menu. The buttons get their names' width plus an equal part of what is left; the title
 -- goes when a language's names need its room.
 local TITLE_X = BODY.x + 40
-local BUTTONS_RIGHT = TAB_RIGHT - 50
+local BUTTONS_RIGHT = BODY.x + BODY.w - 14
 
 local function tabLayout()
     local count = #PAGES
@@ -1793,31 +1792,28 @@ local function drawTab(index, tab, selected)
     gameButton("dash.tab." .. index, area, tabTitle(index), selected)
 end
 
--- The body and its tab, cut from optionsUI_new.png: its light middle, the tab's ends with the middle stretched
--- between, the top edge, the corners (the top right one turned over for the bottom) and the sides, glow included.
+-- The window, cut from optionsUI_new.png: its light middle, the top edge, the corners (the top right one turned
+-- over for the others) and the sides, glow included. Like the pause menu, its edge simply wraps the page buttons
+-- and the page: no tab with a slope.
 local function drawFrame()
     local pic = gamePicture("options")
     local bx, by, bw, bh = BODY.x, BODY.y, BODY.w, BODY.h
+    local top = by - 45
     if not pic then
-        rect(bx, by, bw, bh, "window")
-        outline(bx, by, bw, bh, "border", 2)
-        rect(bx, by - 35, TAB_RIGHT - bx, 35, "window")
+        rect(bx, top + 10, bw, bh + 35, "window")
+        outline(bx, top + 10, bw, bh + 35, "border", 2)
         return
     end
     local part = ui.blitPart
-    part(pic, 100, 30, 1, 1, bx + 4, by + 16, bw - 8, bh - 32)
-    local tabX = bx - 10
-    local middle = TAB_RIGHT - tabX - 115
-    part(pic, 0, 0, 60, 61, tabX, by - 45, 60, 61)
-    part(pic, 60, 0, 130, 61, tabX + 60, by - 45, middle, 61)
-    part(pic, 190, 0, 55, 61, tabX + 60 + middle, by - 45, 55, 61)
-    local right = bx + bw + 10 - 36
-    part(pic, 300, 35, 100, 26, TAB_RIGHT, by - 10, right - TAB_RIGHT, 26)
-    part(pic, 790, 35, 36, 26, right, by - 10, 36, 26)
-    part(pic, 0, 100, 14, 10, bx - 10, by + 16, 14, bh - 32)
-    part(pic, 812, 100, 14, 10, bx + bw - 4, by + 16, 14, bh - 32)
+    local left, right = bx - 10, bx + bw + 10 - 36
+    part(pic, 100, 30, 1, 1, bx + 4, top + 16, bw - 8, by + bh - 16 - (top + 16))
+    part(pic, 790, 35, 36, 26, left, top, 36, 26, true, false)
+    part(pic, 300, 35, 100, 26, left + 36, top, right - left - 36, 26)
+    part(pic, 790, 35, 36, 26, right, top, 36, 26)
+    part(pic, 0, 100, 14, 10, left, top + 26, 14, by + bh - 16 - (top + 26))
+    part(pic, 812, 100, 14, 10, bx + bw - 4, top + 26, 14, by + bh - 16 - (top + 26))
     part(pic, 790, 35, 36, 26, right, by + bh - 16, 36, 26, false, true)
-    part(pic, 790, 35, 36, 26, bx - 10, by + bh - 16, 36, 26, true, true)
+    part(pic, 790, 35, 36, 26, left, by + bh - 16, 36, 26, true, true)
     part(pic, 300, 35, 100, 26, bx + 26, by + bh - 16, bw - 52, 26, false, true)
 end
 
@@ -1858,7 +1854,7 @@ local function drawWindow()
         Graphics.CSurface.GL_BlitPixelImage(logo(), TITLE_X, BUTTONS_Y - 2, 32, 32, 0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
     if titleFont then
-        text(titleFont, TITLE_X + 40, BUTTONS_Y + (titleFont == ui.FONT_BUTTON_BIG and 3 or 6), BUTTONS_RIGHT - TITLE_X,
+        text(titleFont, TITLE_X + 40, BUTTONS_Y + (titleFont == ui.FONT_BUTTON_BIG and 3 or 6), tabs[1].x - TITLE_X - 48,
             "ink", ui.upper(apT("hud.title")))
     end
     for index, tab in ipairs(tabs) do
