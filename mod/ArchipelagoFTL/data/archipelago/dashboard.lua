@@ -7,7 +7,6 @@ local TAG = "[AP-dash] "
 -- the game's own (blue) pictures. WINDOW is what a click must hit for the window to stay open.
 local FRAME = { x = 132, y = 44, w = 1016, h = 624 }
 local INSIDE = { x = FRAME.x + 14, y = FRAME.y + 18, w = FRAME.w - 28, h = FRAME.h - 40 }
-local TAB = { w = 410, h = 58 }
 local BUTTONS_Y, BUTTON_H = INSIDE.y + 18, 24
 local TAB_GAP = 10
 local PANEL = { x = 146, y = 112, w = 988, h = 484 }
@@ -1737,10 +1736,19 @@ end
 -- as wide as its name plus an equal part of what is left. The title has the tab on the top right to itself: the
 -- logo and the name in a dark slot.
 local TITLE_X = CONTENT.x + 4
-local LOGO_SIZE = 28
+local LOGO_SIZE = 34
+local TITLE_H = 30
+-- The tab is as wide as its slot plus the same room on both sides (TAB_PAD), then its slope.
+local TAB_PAD = 20
 local function titleArea()
-    local w = LOGO_SIZE + 20 + width(ui.FONT_BUTTON, ui.upper(apT("hud.title")))
-    return { x = TITLE_X, y = FRAME.y - 27, w = w, h = BUTTON_H }
+    local w = LOGO_SIZE + 16 + width(ui.FONT_BUTTON, ui.upper(apT("hud.title")))
+    return { x = TITLE_X, y = FRAME.y - 30, w = w, h = TITLE_H }
+end
+
+-- Where the tab's slope starts, from the frame's left edge.
+local function tabSlope()
+    local area = titleArea()
+    return area.x + area.w + 4 + TAB_PAD - FRAME.x
 end
 local BUTTONS_RIGHT = CONTENT.x + CONTENT.w - 4
 
@@ -1797,7 +1805,11 @@ local function trapperFrame()
     part(500, 720 - c, 700, c, x + c, bottom, w - 2 * c, c)
     part(0, 100, c, 500, x, y + c, c, h - 2 * c)
     part(1280 - c, 100, c, 500, right, y + c, c, h - 2 * c)
-    part(0, 0, TAB.w + 10, 60, x, y - 50, TAB.w + 10, 60)
+    -- The tab: its straight left side, a stretched flat top, then its slope (whose top starts 72 pixels in).
+    local slope = tabSlope()
+    part(0, 0, 100, 60, x, y - 50, 100, 60)
+    part(100, 0, 200, 60, x + 100, y - 50, slope - 72 - 100, 60)
+    part(300, 0, 130, 60, x + slope - 72, y - 50, 130, 60)
     return true
 end
 
@@ -1810,10 +1822,11 @@ local function gameFrame()
     local pic = ui.gamePicture("options")
     if not pic then return end
     local top = wy + 11 - 46
-    local middle = TAB.w - 60 - 55
+    -- The slope of the Options tab starts 8 pixels into its right piece.
+    local rightPiece = FRAME.x + tabSlope() - 8
     ui.blitPart(pic, 0, 0, 60, 47, wx, top, 60, 47)
-    ui.blitPart(pic, 100, 0, 40, 47, wx + 60, top, middle, 47)
-    ui.blitPart(pic, 190, 0, 55, 47, wx + 60 + middle, top, 55, 47)
+    ui.blitPart(pic, 100, 0, 40, 47, wx + 60, top, rightPiece - wx - 60, 47)
+    ui.blitPart(pic, 190, 0, 55, 47, rightPiece, top, 55, 47)
 end
 
 -- The honeycomb ground under the page buttons, the page and the footer. Trapper's frame is empty inside and goes
@@ -1831,7 +1844,7 @@ end
 -- CLOSE ends the footer row: a game button in its slot, as wide as its word.
 local function closeArea()
     local w = width(ui.FONT_BUTTON, ui.upper(apT("dash.close"))) + 24
-    return { x = BUTTONS_RIGHT - w, y = FOOTER_Y + 1, w = w, h = 24 }
+    return { x = BUTTONS_RIGHT + 8 - w, y = FOOTER_Y + 1, w = w, h = 24 }
 end
 
 local function drawClose()
@@ -1851,10 +1864,10 @@ local function drawWindow()
     local title = titleArea()
     ui.gameSlot(title, true)
     if logo() then
-        Graphics.CSurface.GL_BlitPixelImage(logo(), title.x + 6, title.y + (title.h - LOGO_SIZE) // 2, LOGO_SIZE,
+        Graphics.CSurface.GL_BlitPixelImage(logo(), title.x + 2, title.y + (title.h - LOGO_SIZE) // 2, LOGO_SIZE,
             LOGO_SIZE, 0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
-    text(ui.FONT_BUTTON, title.x + 6 + LOGO_SIZE + 8, title.y + 3, title.w - LOGO_SIZE - 14, "game_light",
+    text(ui.FONT_BUTTON, title.x + 4 + LOGO_SIZE + 8, title.y + 6, title.w - LOGO_SIZE - 14, "game_light",
         ui.upper(apT("hud.title")))
     for index, tab in ipairs(tabLayout()) do
         drawTab(index, tab, index == state.page)
