@@ -46,15 +46,15 @@ local OPTION_WINDOWS = {
 }
 local KEYS_CLOSE = { x = 1070, y = 610, w = 130, h = 50 }
 
--- FTL's list of languages: buttons 270 wide and 32 high, 37 apart; eleven from y 185 (their centres), ten from
--- y 205 under Multiverse.
+-- FTL's list of languages: buttons clickable 254 wide and 24 high, 37 apart; eleven from y 187 (their centres),
+-- ten from y 205 under Multiverse (measured to the pixel on Windows).
 local function languageButtonAt(x, y)
-    if x < 505 or x > 775 then return false end
+    if x < 514 or x > 768 then return false end
     local multiverse = _G.apGameName == "FTL Multiverse"
-    local first, count = multiverse and 205 or 185, multiverse and 10 or 11
+    local first, count = multiverse and 205 or 187, multiverse and 10 or 11
     for index = 0, count - 1 do
         local centre = first + index * 37
-        if y >= centre - 16 and y <= centre + 16 then return true end
+        if y >= centre - 12 and y <= centre + 12 then return true end
     end
     return false
 end
