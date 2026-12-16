@@ -1080,6 +1080,8 @@ _G.Graphics = {
 
 -- A text drawn over several lines: its lines, one after the other, make the whole of it.
 function sim.drawnParagraph(value)
+    -- Under Multiverse, font 10 writes accented letters plain.
+    if _G.apUi and apUi.glyphs and _G.apGameName == "FTL Multiverse" then value = apUi.glyphs(10, value) end
     local words = {}
     for word in tostring(value):gmatch("%S+") do words[#words + 1] = word end
     local wanted = table.concat(words, " ")
