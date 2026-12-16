@@ -945,6 +945,32 @@ test("kestrel key: a Kestrel run without its key says it does not count for as l
     shipDone()
 end)
 
+test("hangar: with the dashboard open, a click on its page buttons never reaches FTL's RANDOM SHIP underneath", function()
+    shipConnect({ "Rock Cruiser Key", "Engi Cruiser Key" },
+        { kestrel_locked = true, start_ship = "PLAYER_SHIP_ROCK" })
+    sim.shipList.open = false
+    sim.hangarOpen = false
+    sim.renderMenu()
+    sim.hangarOpen = true
+    sim.hangarShip = "PLAYER_SHIP_ROCK"
+    sim.renderMenu()
+    sim.hangarHover = "random"
+    sim.click(130, 181)
+    equals(sim.hangarShip, "PLAYER_SHIP_CIRCLE", "dashboard closed: the click is FTL's RANDOM SHIP")
+    sim.hangarShip = "PLAYER_SHIP_ROCK"
+    sim.keyDown(Defines.SDL.KEY_TAB)
+    check(apDashboardOpen(), "TAB opens the dashboard")
+    apDashboardPage("ships")
+    sim.renderMenu()
+    local button = apDashboardAreaForTesting("tab:1")
+    sim.click(button.x + 10, button.y + 8)
+    equals(apDashboardPageForTesting(), "overview", "the first page opens")
+    equals(sim.hangarShip, "PLAYER_SHIP_ROCK", "and the ship stays")
+    sim.hangarHover = nil
+    sim.keyDown(Defines.SDL.KEY_TAB)
+    sim.hangarOpen = false
+end)
+
 test("kestrel key: the hangar opens on the starting ship, RANDOM SHIP draws among the ships received", function()
     shipConnect({ "Rock Cruiser Key", "Engi Cruiser Key" },
         { kestrel_locked = true, start_ship = "PLAYER_SHIP_ROCK" })

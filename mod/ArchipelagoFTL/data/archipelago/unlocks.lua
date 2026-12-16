@@ -559,6 +559,10 @@ local function arrowClick(x, y)
 end
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
+    -- The dashboard drawn over the hangar takes its own clicks: FTL still reports its buttons hovered underneath.
+    if _G.apDashboardOpen and apDashboardOpen() then
+        return Defines.Chain.CONTINUE
+    end
     x, y = apMousePosition(x, y)
     local arrowed, moved = pcall(arrowClick, x, y)
     if arrowed and moved then

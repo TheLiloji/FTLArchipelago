@@ -498,7 +498,7 @@
     "loadout.times.3": "trois fois",
     "hangar.needs_type_a": "TYPE A D'ABORD",
     "hangar.refused.needs_type_a": "{ship} : cette configuration est à vous, mais la clé du vaisseau (son type A) doit arriver d'abord. Choisissez un autre vaisseau.",
-    "dash.ships.needs_a": "{letter} : A d'abord",
+    "dash.ships.needs_a": "{letter} : après A",
     "dash.journal.live": "Cette session",
     "dash.journal.away": "Depuis la dernière session",
     "dash.journal.earlier": "Avant",
