@@ -7627,6 +7627,8 @@ test("home screen: without our library, a profile never seen keeps the panel off
     apMenuGuessReset()
     sim.officialLibrary = true
     Hyperspace.metaVariables.ap_profile_seen = 0
+    local language = sim.gameLanguage
+    sim.gameLanguage = "en"
     sim.renderMenu()
     equals(#sim.drawn, 0, "a new profile: FTL's welcome window is up, the mod stays silent")
     sim.click(900, 300)
@@ -7642,6 +7644,18 @@ test("home screen: without our library, a profile never seen keeps the panel off
     apMenuGuessReset()
     sim.renderMenu()
     check(#sim.drawn > 0, "the next launch knows the profile: no wait")
+    -- In German the choice is a line higher and shorter.
+    Hyperspace.metaVariables.ap_profile_seen = 0
+    sim.gameLanguage = "de"
+    apMenuGuessReset()
+    sim.renderMenu()
+    sim.click(450, 377)
+    sim.renderMenu()
+    equals(#sim.drawn, 0, "German: past the end of its shorter text, nothing")
+    sim.click(400, 377)
+    sim.renderMenu()
+    check(#sim.drawn > 0, "German: on its text, the panel is back")
+    sim.gameLanguage = language
     sim.officialLibrary = nil
     apMenuGuessReset()
 end)
