@@ -123,6 +123,8 @@
     "dash.system.on_board": "A bordo",
     "dash.system.start": "+{n} al comenzar",
     "dash.systems.header": "Sistemas: {done} de {total} desbloqueados",
+    "dash.systems.group.main": "Sistemas",
+    "dash.systems.group.sub": "Subsistemas",
     "dash.systems.reactor": "Reactor +{n} al comenzar",
     "dash.tab.checks": "{n}  Checks",
     "dash.tab.journal": "{n}  Diario",

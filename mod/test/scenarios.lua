@@ -6426,23 +6426,17 @@ test("the panel shows what the player has earned", function()
     check(sim.drawnText("Ship layouts unlocked: 2 of 28"), "the ships")
 
     apDashboardPage("systems")
-    sim.renderGui()
-    local function numbersAfter(name)
-        for index, line in ipairs(sim.drawn) do
-            if line == name then return sim.drawn[index + 1] end
-        end
-        return nil
-    end
-
-    equals(numbersAfter("Shields"), "2 upgrades received",
-          "a cap of 3 means two upgrades received: level 1 is the game's own")
-    equals(numbersAfter("Cloaking"), "0 upgrades received",
+    local cloaking = sim.systemStatus("cloaking")
+    equals(cloaking, "0 upgrades received",
           "and never the ship's level, which is already visible on the ship screen")
+    local shields, start = sim.systemStatus("shields")
+    equals(shields, "2 upgrades received",
+          "a cap of 3 means two upgrades received: level 1 is the game's own")
     check(not sim.drawnText("4/8") and not sim.drawnText("level 4"),
           "especially not the game's cap or the level, that's what used to read wrong")
     check(not sim.drawnText("shields") and not sim.drawnText("cloaking"),
           "and no blueprint id in the list")
-    check(sim.drawnText("+2 at start"), "the starting bonus sits on its system")
+    equals(start, "+2 at start", "the starting bonus sits on its system")
     check(sim.drawnText("Reactor +4 at start"), "and the energy granted at the start")
     sim.keyDown(Defines.SDL.KEY_TAB)
 end)
@@ -6478,8 +6472,7 @@ test("the panel also shows what stays LOCKED", function()
     sim.renderGui()
 
     check(sim.drawnText("Systems: 1 of 16 unlocked"), "the count is shown")
-    check(sim.drawnText("Cloaking"), "a locked system is still listed")
-    check(sim.drawnText("Locked"), "and marked locked")
+    equals(sim.systemStatus("cloaking"), "Locked", "a locked system is still listed, and marked locked")
     check(not sim.drawnText("Cloaking 1/3"), "but with no cap: there's nothing to say about it")
     sim.keyDown(Defines.SDL.KEY_TAB)
 end)
@@ -6606,11 +6599,7 @@ test("a single item received reads as one upgrade, not two", function()
 
     apToggleHud()
     apDashboardPage("systems")
-    sim.renderGui()
-    local detail = nil
-    for index, line in ipairs(sim.drawn) do
-        if line == "Door System" then detail = sim.drawn[index + 1] end
-    end
+    local detail = sim.systemStatus("doors")
     equals(detail, "1 upgrade received",
         "the internal cap is 2, but the player only received one item")
     apToggleHud()
@@ -6624,12 +6613,7 @@ test("an incomplete system is never announced as finished", function()
     sim.startRun(true)
     apToggleHud()
     apDashboardPage("systems")
-    sim.renderGui()
-
-    local detail = nil
-    for index, line in ipairs(sim.drawn) do
-        if line == "Shields" then detail = sim.drawn[index + 1] end
-    end
+    local detail = sim.systemStatus("shields")
     check(detail ~= nil and detail:find("2/6", 1, true),
         "two upgrades out of the seed's six, and it's stated")
     check(not (detail or ""):find("all upgrades", 1, true),
@@ -6645,12 +6629,7 @@ test("the panel says how many upgrades the seed still holds", function()
     sim.startRun(true)
     apToggleHud()
     apDashboardPage("systems")
-    sim.renderGui()
-
-    local detail = nil
-    for index, line in ipairs(sim.drawn) do
-        if line == "Door System" then detail = sim.drawn[index + 1] end
-    end
+    local detail = sim.systemStatus("doors")
     check(detail ~= nil and (detail:find("all upgrades", 1, true)
             or detail:find("toutes les", 1, true)),
         "two upgrades received out of the two the seed holds: the system is finished")
@@ -7183,10 +7162,14 @@ test("screen: system names are constrained to a column's width", function()
     applySeed({})
     apToggleHud()
     apDashboardPage("systems")
-    sim.renderGui()
     local constrained, unconstrained = 0, {}
-    for _, d in ipairs(sim.draws) do
-        if d.text == "Weapon Control" or d.text == "Shields" then
+    local draws = {}
+    for _, id in ipairs({ "weapons", "shields" }) do
+        sim.systemStatus(id)
+        for _, d in ipairs(sim.draws) do draws[#draws + 1] = d end
+    end
+    for _, d in ipairs(draws) do
+        if d.text == "WEAPON CONTROL" or d.text == "SHIELDS" then
             if d.maxWidth ~= nil and d.maxWidth > 0 and d.maxWidth <= 220 then
                 constrained = constrained + 1
             else
@@ -7234,7 +7217,9 @@ test("screen: the panel fits in its box, even packed full", function()
         check(box ~= nil, page .. ": the panel draws its box")
         local outside = {}
         for _, d in ipairs(sim.draws) do
-            if box and (d.y < box.y or d.y + d.size + 3 > box.y + box.h) then
+            -- The outlined title fonts are numbered 61 to 63, not by their size.
+            local tall = ({ [61] = 10, [62] = 18, [63] = 24 })[d.size] or d.size
+            if box and (d.y < box.y or d.y + tall + 3 > box.y + box.h) then
                 outside[#outside + 1] = string.format("y=%d '%s'", d.y, d.text)
             end
         end

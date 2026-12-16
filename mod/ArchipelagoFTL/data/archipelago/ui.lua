@@ -106,8 +106,11 @@ function ui.lineHeight(font, fallback)
     return fallback or 14
 end
 
--- FTL's outlined title fonts, the ones of JUMP, HULL or the store tabs: 62 for buttons, 63 bigger.
-ui.FONT_BUTTON, ui.FONT_BUTTON_BIG = 62, 63
+-- FTL's outlined title fonts, the ones of JUMP, HULL or the store tabs: 62 for buttons, 63 bigger, 61 half
+-- the size of 62.
+ui.FONT_BUTTON, ui.FONT_BUTTON_BIG, ui.FONT_BUTTON_SMALL = 62, 63, 61
+-- How far below the y it is given each one prints its letters, measured in game.
+ui.FONT_BUTTON_DROP = { [61] = 2, [62] = 4, [63] = 4 }
 
 -- Capitals as FTL writes its buttons, accented letters included (string.upper only knows ASCII).
 local UPPER = {
