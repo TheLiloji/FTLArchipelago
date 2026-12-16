@@ -383,6 +383,18 @@ function ui.gameWell(x, y, w, h)
     end
 end
 
+-- A brown panel of the Options window (the band behind its sliders), stretched to the box: the label band of a
+-- window, like the hangar's "Current Ship Achievements". Multiverse's picture gives its own colour.
+function ui.gamePanel(x, y, w, h)
+    local pic = ui.gamePicture("options")
+    if pic then
+        ui.slice(pic, { x = 422, y = 73, w = 386, h = 214 }, { 10, 10, 10, 10 }, x, y, w, h,
+            { centre = { x = 440, y = 90, w = 40, h = 40 } })
+    else
+        ui.rect(x, y, w, h, "card")
+    end
+end
+
 -- The same slot 4 pixels around a button or a line, as the pause menu lays its buttons.
 local slotted = nil
 -- onLight: the slot stands on a window's light rim, where the button's light corners can't be seen.
