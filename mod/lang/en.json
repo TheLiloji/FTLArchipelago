@@ -517,6 +517,7 @@
     "home.goal.victories": "Victories",
     "home.goal.archives": "Archives",
     "home.goal.archives.what": "Archives are items to find in the multiworld.",
-    "dash.side.sector": "Sector {n}"
+    "dash.side.sector": "Sector {n}",
+    "dash.checks.all_ships": "All ships"
   }
 }

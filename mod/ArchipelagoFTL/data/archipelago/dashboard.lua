@@ -145,7 +145,9 @@ end
 local PANE_LABEL_H = 24
 -- 10 pixels of glow, then 10 of the light frame around the band and the well, as the game's windows leave.
 local PANE_RIM = 20
+local linkTone = nil
 local function pane(x, y, w, h, key, params, centred, raw, titleFont, titleTone)
+    titleTone, linkTone = titleTone or linkTone, nil
     ui.gameWindow(x, y, w, h)
     local band = { x = x + PANE_RIM, y = y + PANE_RIM, w = w - 2 * PANE_RIM, h = PANE_LABEL_H }
     ui.gamePanel(band.x, band.y, band.w, band.h)
@@ -186,6 +188,15 @@ end
 local function hovered(area)
     local mx, my = mouse()
     return inside(area, mx, my)
+end
+
+-- A window the player can click for more: its name turns yellow under the mouse, as FTL's buttons do. Call it
+-- just before drawing the window.
+local function link(name, x, y, w, h)
+    local area = { x = x, y = y, w = w, h = h }
+    state.areas[name] = area
+    if hovered(area) then linkTone = "game_yellow" end
+    return area
 end
 
 
@@ -831,14 +842,18 @@ local function drawOverview(x, y, w, h)
         local fits = ui.fittingFont({ 12, 10, 9 }, tileW - 2 * PANE_RIM - 20, apT(key))
         if fits < tileFont then tileFont = fits end
     end
+    link("page:2", tileX(1), tileY, tileW, tileH)
     drawTile(tileX(1), tileY, tileW, tileH, "dash.tile.ships",
         apT("dash.fraction", { done = openLayouts, total = totalLayouts }), nil, nil, tileFont)
+    link("page:3", tileX(2), tileY, tileW, tileH)
     drawTile(tileX(2), tileY, tileW, tileH, "dash.tile.systems",
         apT("dash.fraction", { done = unlockedSystems, total = systemsTotal }), nil, nil, tileFont)
+    link("page:3", tileX(3), tileY, tileW, tileH)
     drawTile(tileX(3), tileY, tileW, tileH, "dash.tile.starts",
         apT("dash.plus", { n = startLevels() + reactor }),
         reactor > 0 and apT("dash.tile.reactor", { n = reactor }) or nil, "good", tileFont)
     local lastW = x + leftW - tileX(4)
+    link("page:5", tileX(4), tileY, lastW, tileH)
     if archives ~= nil then
         drawTile(tileX(4), tileY, lastW, tileH, "dash.tile.archives",
             apT("dash.fraction", { done = math.min(archives, _G.apReceivedArchives and apReceivedArchives() or 0),
@@ -856,9 +871,11 @@ local function drawOverview(x, y, w, h)
     local catH = 2 * PANE_RIM + PANE_LABEL_H + 6 + 16 + math.max(1, math.ceil(shownCount / 2)) * 44
     local hintY = math.min(y + h - hintH, catY + catH - OVERLAP)
     drawCategoriesCard(x, catY, leftW, hintY + OVERLAP - catY, book)
+    link("page:5", x, hintY, leftW, y + h - hintY)
     drawHintCard(x, hintY, leftW, y + h - hintY)
 
     local checksH, linksH = 160, 104
+    link("page:4", rx, y, rw, checksH)
     drawChecksCard(rx, y, rw, checksH, book)
     local nextY = y + checksH - OVERLAP
     drawLinksCard(rx, nextY, rw, linksH)
@@ -869,6 +886,7 @@ local function drawOverview(x, y, w, h)
         drawRunCard(rx, nextY, rw, runH, lines)
         nextY = nextY + runH - OVERLAP
     end
+    link("page:5", rx, nextY, rw, y + h - nextY)
     drawRecentCard(rx, nextY, rw, y + h - nextY)
 end
 
@@ -1011,7 +1029,10 @@ local function drawShips(x, y, w, h)
         function(line, rx, ry, rw)
             local cw = math.floor((rw + OVERLAP * (SHIP_COLUMNS - 1)) / SHIP_COLUMNS)
             for column, row in ipairs(line) do
-                drawShipPane(row, rx + (column - 1) * (cw - OVERLAP), ry, cw, SHIP_PANE_H)
+                local px = rx + (column - 1) * (cw - OVERLAP)
+                state.shipTargets[#state.shipTargets + 1] = row.base
+                link("ship:" .. #state.shipTargets, px, ry, cw, SHIP_PANE_H)
+                drawShipPane(row, px, ry, cw, SHIP_PANE_H)
             end
         end)
 end
@@ -1332,6 +1353,12 @@ local function drawBox(box, row, bx, by, bw)
     if box.here and row.current then
         outline(bx - 2, by - 2, bw + 4, BOX_H + 4, "warn", 2)
     end
+    -- The check a hint was clicked for.
+    if state.mark then
+        for _, check in ipairs(box.checks) do
+            if check.key == state.mark then outline(bx - 2, by - 2, bw + 4, BOX_H + 4, "game_yellow", 2) end
+        end
+    end
     local area = { x = bx, y = by, w = bw, h = BOX_H }
     if hovered(area) then
         outline(bx, by, bw, BOX_H, "title", 1)
@@ -1578,8 +1605,31 @@ local function drawVictoryCards(x, y, w, bottom, rows)
     end)
 end
 
+-- The checks of one ship only (a ship clicked on the Ships page): its sectors, fights, victories, achievements and
+-- the store slots it owns. What counts on any ship is left out.
+local function focusBook(book, base)
+    local kept = { total = 0, done = 0, byCategory = {} }
+    for name, entry in pairs(book.byCategory) do
+        local mine = { total = 0, done = 0, remaining = {}, sent = {} }
+        for _, list in ipairs({ "remaining", "sent" }) do
+            for _, check in ipairs(entry[list]) do
+                local place = placeOf(check.key, check.name, name)
+                if place.ship ~= nil and baseOf(place.ship) == base then
+                    mine[list][#mine[list] + 1] = check
+                    mine.total = mine.total + 1
+                    if list == "sent" then mine.done = mine.done + 1 end
+                end
+            end
+        end
+        kept.byCategory[name] = mine
+        kept.total, kept.done = kept.total + mine.total, kept.done + mine.done
+    end
+    return kept
+end
+
 local function drawChecks(x, y, w, h)
     local book = checkBook()
+    if state.focus then book = focusBook(book, state.focus) end
     state.pointed = nil
     if book.total == 0 then
         local px, py, pw = pane(x, y, w, h, "dash.checks.title")
@@ -1590,7 +1640,8 @@ local function drawChecks(x, y, w, h)
     local x0, y0, w0, h0 = x, y, w, h
     local listPaneW = 284
     do
-        local vx, vy, vw = pane(x0, y0, listPaneW, h0, "dash.checks.title")
+        local vx, vy, vw = pane(x0, y0, listPaneW, h0, "dash.checks.title", nil, false,
+            state.focus and ui.upper(shipLabel(state.focus)) or nil)
         x, y = vx + 16, vy + 32
     end
     local listW = listPaneW - 2 * PANE_RIM - 24
@@ -1598,6 +1649,12 @@ local function drawChecks(x, y, w, h)
     local shown = {}
     for _, name in ipairs(CATEGORIES) do
         if book.byCategory[name].total > 0 then shown[#shown + 1] = name end
+    end
+    if state.wantCategory then
+        for index, name in ipairs(shown) do
+            if name == state.wantCategory then state.category = index end
+        end
+        state.wantCategory = nil
     end
     if state.category > #shown then state.category = 1 end
     for index, name in ipairs(shown) do
@@ -1615,6 +1672,15 @@ local function drawChecks(x, y, w, h)
         bar(area.x + 14, area.y + rowH - 14, listW - 28, 5, entry.done / entry.total,
             complete and "good" or "border")
     end
+    if state.focus then
+        -- Back to every ship, under the categories.
+        local area = { x = x, y = y + #shown * (rowH + 6) + 6, w = listW, h = 30 }
+        state.areas.unfocus = area
+        local over = hovered(area)
+        card(area.x, area.y, area.w, area.h, over and "hover" or "card")
+        textCenter(10, area.x + math.floor(area.w / 2), area.y + 8, area.w - 20, over and "game_yellow" or "text",
+            apT("dash.checks.all_ships"))
+    end
 
     local category = shown[state.category]
     local current = book.byCategory[category]
@@ -1631,7 +1697,7 @@ local function drawChecks(x, y, w, h)
     local top = y + 42
     local shipBound = false
     for _, row in ipairs(rows) do shipBound = shipBound or row.ship ~= nil end
-    if flying and shipBound then
+    if flying and shipBound and not state.focus then
         drawShipBanner(px + 16, top, pw - 32, rows, flying, category)
         top = top + 62
     end
@@ -1735,9 +1801,24 @@ local function drawJournal(x, y, w, h)
         ui.wrapped(10, hx + 16, hy + 32, hw - 32, "dim", apT("dash.hints.none"))
     else
         -- Location and item names are long: each hint gets two lines rather than an ellipsis.
+        -- A hint on one of our own checks can be clicked: the Checks page shows where it is.
+        local own = _G.apOwnSlotName and apOwnSlotName() or nil
+        local names = ((_G.apContractState or {}).locNames) or {}
         scrollList("journal:hints", { x = hx + 16, y = hy + 32, w = hw - 32, h = hh - 42 }, hints, 34,
             function(hint, rx, ry, rw)
-                ui.wrapped(10, rx, ry, rw, "text", apHintLine(hint))
+                local tone = "text"
+                if hint.solo or (own ~= nil and tostring(hint.finder) == tostring(own)) then
+                    for key, name in pairs(names) do
+                        if name == hint.location then
+                            state.hintTargets[#state.hintTargets + 1] = key
+                            local area = { x = rx, y = ry - 2, w = rw, h = 32 }
+                            state.areas["hint:" .. #state.hintTargets] = area
+                            if hovered(area) then tone = "game_yellow" end
+                            break
+                        end
+                    end
+                end
+                ui.wrapped(10, rx, ry, rw, tone, apHintLine(hint))
             end)
     end
 end
@@ -1897,6 +1978,7 @@ local function drawSide()
     local h = math.min(SIDE_BOTTOM - top, PANE_RIM * 2 + PANE_LABEL_H + 6 + math.max(inner, 20))
     local status, tone = statusLine()
     state.sideBottom = top + h
+    if book.total > 0 then link("side", NAV.x, top, NAV.w, h) end
     local x, y, w = pane(NAV.x, top, NAV.w, h, nil, nil, false, status)
     if tone then rect(x + 14, y + 4, 8, 8, tone) end
     local lineY = y + 30
@@ -1915,6 +1997,7 @@ end
 
 local function drawWindow()
     state.areas = {}
+    state.shipTargets, state.hintTargets = {}, {}
     loadJournal()
     ui.hideGameTooltip()
     -- Darker than the pause menu: the game behind must not compete with the windows.
@@ -1939,6 +2022,8 @@ local function setOpen(value)
     state.open = value
     -- A line left half-typed does not wait for the next opening, where a page key would add to it.
     state.chatInput, state.shift, state.ctrl = "", false, false
+    -- One ship's checks are a look asked for once: the next opening shows them all again.
+    if not value then state.focus, state.mark = nil, nil end
     if not value and state.capturing then
         state.capturing = false
         apNetCaptureText("chat", false)
@@ -2178,12 +2263,25 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
                 setOpen(false)
             elseif name == "deathlink" then
                 apDeathLinkToggle()
-            elseif kind == "tab" then
-                state.page = tonumber(index)
+            elseif kind == "tab" or kind == "page" then
+                state.page, state.focus, state.mark = tonumber(index), nil, nil
             elseif kind == "cat" then
                 state.category = tonumber(index)
             elseif kind == "go" then
-                state.page, state.category = 4, tonumber(index)
+                state.page, state.category, state.focus = 4, tonumber(index), nil
+            elseif kind == "ship" then
+                state.page, state.category, state.focus = 4, 1, state.shipTargets[tonumber(index)]
+            elseif name == "side" then
+                local flying = flyingShip()
+                state.page, state.category, state.focus = 4, 1, flying and baseOf(flying) or nil
+            elseif kind == "hint" then
+                local key = state.hintTargets[tonumber(index)]
+                local category = categoryOf(key)
+                local place = placeOf(key, ((_G.apContractState or {}).locNames or {})[key], category)
+                state.page, state.wantCategory, state.mark = 4, category, key
+                state.focus = place.ship and baseOf(place.ship) or nil
+            elseif name == "unfocus" then
+                state.focus, state.category = nil, 1
             elseif kind == "filter" then
                 toggleUnlockedOnly()
             end

@@ -170,6 +170,46 @@ test("dashboard: the ships page shows the unlocked layouts and the checks left p
     closeDashboard()
 end)
 
+local function clickArea(name)
+    local area = apDashboardAreaForTesting(name)
+    check(area ~= nil, "there is something to click: " .. name)
+    if area then sim.click(area.x + math.floor(area.w / 2), area.y + math.floor(area.h / 2)) end
+    sim.renderGui()
+end
+
+test("dashboard: a ship clicked shows its own checks, and every ship comes back from there", function()
+    sim.startRun(true)
+    dashboardSeed()
+    _G.apInventory.ships = { "PLAYER_SHIP_HARD" }
+    openDashboard("ships")
+    clickArea("ship:1")
+    equals(apDashboardPageForTesting(), "checks", "the checks page opens")
+    check(sim.drawnText(apUi.upper(apShipLabel("PLAYER_SHIP_HARD"))), "named after the ship")
+    check(sim.drawnText(apT("dash.cat.sector")), "with its sectors")
+    check(not sim.drawnText(apT("dash.cat.shop")), "and nothing that counts on any ship")
+    clickArea("unfocus")
+    check(sim.drawnText(apT("dash.cat.shop")), "back to every ship")
+    closeDashboard()
+end)
+
+test("dashboard: the overview's windows open their page, the small window the ship flown", function()
+    sim.startRun(true)
+    dashboardSeed()
+    _G.apInventory.ships = { "PLAYER_SHIP_HARD" }
+    for _, pair in ipairs({ { "page:2", "ships" }, { "page:3", "systems" }, { "page:4", "checks" },
+                            { "page:5", "journal" } }) do
+        openDashboard("overview")
+        clickArea(pair[1])
+        equals(apDashboardPageForTesting(), pair[2], pair[1] .. " opens " .. pair[2])
+    end
+    sim.player.myBlueprint.blueprintName = "PLAYER_SHIP_HARD"
+    openDashboard("overview")
+    clickArea("side")
+    equals(apDashboardPageForTesting(), "checks", "the small window opens the checks")
+    check(sim.drawnText(apUi.upper(apShipLabel("PLAYER_SHIP_HARD"))), "of the ship flown")
+    closeDashboard()
+end)
+
 test("dashboard: with Ship Victories, a cruiser card counts the checks its layouts share", function()
     sim.startRun(true)
     applySeed({
@@ -532,6 +572,17 @@ test("dashboard: the journal keeps the items received, newest first, and the hin
     end
     check(second ~= nil and first ~= nil and second < first, "the newest item is on top")
     check(sim.drawnText("Glaive Beam"), "the hint is listed")
+    -- It is one of our own checks: a click shows it on the Checks page, framed in yellow.
+    clickArea("hint:1")
+    equals(apDashboardPageForTesting(), "checks", "the hint opens the checks")
+    check(sim.drawnText(apT("dash.cat.shop")), "on the shop")
+    local yellow = apDashboardToneForTesting("game_yellow")
+    local framed = false
+    for _, line in ipairs(sim.outlines) do
+        if line.color and math.abs(line.color.r - yellow[1]) < 0.01 and math.abs(line.color.b - yellow[3]) < 0.01
+            and line.thickness == 2 then framed = true end
+    end
+    check(framed, "the hinted check is framed")
     closeDashboard()
 end)
 
