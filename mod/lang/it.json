@@ -121,6 +121,7 @@
     "dash.status.solo": "Modalità demo",
     "dash.system.aboard": "{received}/{total}, manca il progetto",
     "dash.system.locked": "Bloccato",
+    "dash.system.on_board": "A bordo",
     "dash.system.start": "+{n} all'inizio",
     "dash.systems.header": "Sistemi: {done} su {total} sbloccati",
     "dash.systems.reactor": "Reattore +{n} all'inizio",

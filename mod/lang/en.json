@@ -121,6 +121,7 @@
     "dash.status.solo": "Demo mode",
     "dash.system.aboard": "{received}/{total}, no blueprint yet",
     "dash.system.locked": "Locked",
+    "dash.system.on_board": "On board",
     "dash.system.start": "+{n} at start",
     "dash.systems.header": "Systems: {done} of {total} unlocked",
     "dash.systems.reactor": "Reactor +{n} at start",

@@ -710,6 +710,18 @@ test("dashboard: a system already on the ship counts its upgrades, its blueprint
     check(sim.drawnText(apT("dash.system.locked")), "and a system the ship lacks still reads as locked")
 end)
 
+test("dashboard: with no known count of upgrades, a system on the ship reads on board, never a question mark", function()
+    applySeed({ caps = {} })
+    _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+    sim.startRun(true)
+    apToggleHud()
+    apDashboardPage(3)
+    sim.renderGui()
+    apToggleHud()
+    check(sim.drawnText(apT("dash.system.on_board")), "shields on the ship read on board")
+    check(not sim.drawnText("?"), "no question mark anywhere on the systems page")
+end)
+
 test("dashboard: upgrades received before the blueprint are counted, not shown as locked", function()
     applySeed({ caps = { cloaking = 3 } })
     _G.apInventory = { ships = {}, systemCaps = { cloaking = 3 }, blueprints = {}, startingUpgrades = {}, shopAvailability = {} }
