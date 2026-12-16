@@ -97,6 +97,15 @@ function ui.lineCount(font, w, value)
 end
 
 
+-- The height of one wrapped line in a font, as FTL spaces them (Multiverse's fonts are taller than the base game's).
+function ui.lineHeight(font, fallback)
+    local ok, one = pcall(function()
+        return Graphics.freetype.easy_measurePrintLines(ui.font(font, "A"), 0, 0, 999, "A").y
+    end)
+    if ok and tonumber(one) and one > 0 then return math.floor(one + 0.5) end
+    return fallback or 14
+end
+
 -- FTL's outlined title fonts, the ones of JUMP, HULL or the store tabs: 62 for buttons, 63 bigger.
 ui.FONT_BUTTON, ui.FONT_BUTTON_BIG = 62, 63
 

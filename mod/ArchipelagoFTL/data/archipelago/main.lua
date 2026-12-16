@@ -46,6 +46,19 @@ local OPTION_WINDOWS = {
 }
 local KEYS_CLOSE = { x = 1070, y = 610, w = 130, h = 50 }
 
+-- FTL's list of languages: buttons 270 wide and 32 high, 37 apart; eleven from y 185 (their centres), ten from
+-- y 205 under Multiverse.
+local function languageButtonAt(x, y)
+    if x < 505 or x > 775 then return false end
+    local multiverse = _G.apGameName == "FTL Multiverse"
+    local first, count = multiverse and 205 or 185, multiverse and 10 or 11
+    for index = 0, count - 1 do
+        local centre = first + index * 37
+        if y >= centre - 16 and y <= centre + 16 then return true end
+    end
+    return false
+end
+
 local function inside(area, x, y)
     return x >= area.x and x <= area.x + area.w and y >= area.y and y <= area.y + area.h
 end
@@ -71,7 +84,8 @@ function apMenuGuessClick(x, y)
         return
     end
     if guessedSub == "languages" then
-        guessedSub = nil -- a language picked, or a click beside: back to the options
+        -- Only a language picked closes the list: a click beside it or between two buttons does nothing in FTL.
+        if languageButtonAt(x, y) then guessedSub = nil end
         return
     elseif guessedSub == "keys" then
         if inside(KEYS_CLOSE, x, y) then guessedSub = nil end
