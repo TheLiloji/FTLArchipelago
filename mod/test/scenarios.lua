@@ -7554,10 +7554,11 @@ test("home screen: without our library, clicks on FTL's buttons tell which windo
     sim.renderMenu()
     equals(#sim.drawn, 0, "a click in the options (Language, where DEMO MODE was) changes nothing")
     -- FTL's list starts lower under Multiverse (ten languages, not eleven).
-    local firstLanguage = _G.apGameName == "FTL Multiverse" and 205 or 185
+    local firstLanguage = _G.apGameName == "FTL Multiverse" and 205 or 187
     sim.click(330, 403)
     sim.click(900, 300)
     sim.click(640, firstLanguage + 18)
+    sim.click(640, firstLanguage + 3 * 37 + 19)
     sim.click(960, 458)
     sim.renderMenu()
     equals(#sim.drawn, 0, "a click beside the list or between two languages leaves it open: DONE is under it")
