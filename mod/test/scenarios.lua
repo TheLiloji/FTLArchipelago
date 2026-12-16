@@ -7514,6 +7514,11 @@ test("home screen: nothing is drawn on top of options, stats, credits or saves",
         equals(#sim.drawn, 0, "screen '" .. screen .. "' open: the mod stays silent")
     end
     sim.subScreen = nil
+    -- FTL's welcome window of a new profile (or its new game question), which only the module sees.
+    sim.menuWindowOpen = true
+    sim.renderMenu()
+    equals(#sim.drawn, 0, "the welcome window of a new profile open: the mod stays silent")
+    sim.menuWindowOpen = nil
 end)
 
 test("a check outside the seed is logged only once", function()

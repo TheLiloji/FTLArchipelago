@@ -36,9 +36,9 @@ function apMenuSubScreen()
         function() return menu.bCreditScreen end,
         function() return menu.bSelectSave end,
         function() return menu.optionScreen.bOpen end,
-        -- The welcome window of a new profile, and the question before a new game.
-        function() return menu.changelog.bOpen end,
-        function() return menu.confirmNewGame.bOpen end,
+        -- The welcome window of a new profile, and the question before a new game: Lua cannot see them, the
+        -- module can.
+        function() return _G.apNetMenuWindowOpen ~= nil and apNetMenuWindowOpen() end,
     }
     for _, read in ipairs(screens) do
         local ok, open = pcall(read)
