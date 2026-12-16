@@ -624,6 +624,8 @@ local function resetWorld()
                 __index = function(_, key)
                     if key == "shipBuilder" then return { bOpen = sim.hangarOpen == true } end
                     if key == "bOpen" then return sim.menuOpen == nil or sim.menuOpen == true end
+                    -- Hyperspace's own library shows none of the home screen's windows to Lua.
+                    if sim.officialLibrary and key ~= "bOpen" and key ~= "shipBuilder" then return nil end
                     if key == "bScoreScreen" then return sim.subScreen == "scores" end
                     if key == "bCreditScreen" then return sim.subScreen == "credits" end
                     if key == "bSelectSave" then return sim.subScreen == "sauvegardes" end

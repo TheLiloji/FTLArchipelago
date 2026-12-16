@@ -519,6 +519,7 @@
     "home.goal.victories": "Victorias",
     "home.goal.archives": "Archivos",
     "home.goal.archives.what": "Los Archivos son objetos que hay que encontrar en el multiworld.",
-    "dash.side.sector": "Sector {n}"
+    "dash.side.sector": "Sector {n}",
+    "dash.checks.all_ships": "Todas las naves"
   }
 }
