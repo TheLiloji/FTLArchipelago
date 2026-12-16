@@ -145,6 +145,9 @@ test("overview: the same item from the same player in a row is one line with its
     for _, line in ipairs(sim.drawn) do if line == "Weapon Bundle 3" then lines = lines + 1 end end
     equals(lines, 0, "not thirteen lines")
     check(sim.drawnText("Ion Blast"), "the next item keeps its own line")
+    apDashboardPage("journal")
+    sim.renderGui()
+    check(sim.drawnText("Weapon Bundle 3 x13"), "the journal groups them too")
     apToggleHud()
     _G.apReceivedHistory = {}
 end)

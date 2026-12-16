@@ -190,6 +190,17 @@ local function hovered(area)
     return inside(area, mx, my)
 end
 
+-- The check a hint was clicked for: a yellow frame around its box, its icon or its card, whatever the category.
+local function markFrame(box, area)
+    if state.mark == nil then return end
+    for _, check in ipairs(box.checks or {}) do
+        if check.key == state.mark then
+            ui.outline(area.x - 2, area.y - 2, area.w + 4, area.h + 4, "game_yellow", 2)
+            return
+        end
+    end
+end
+
 -- A window the player can click for more: its name turns yellow under the mouse, as FTL's buttons do. Call it
 -- just before drawing the window.
 local function link(name, x, y, w, h)
@@ -1129,10 +1140,12 @@ local function drawSystems(x, y, w, h)
             status = apT("hud.system.received", { n = row.received })
         end
         -- A long status (a translation) takes two lines rather than an ellipsis.
-        local statusLines = math.max(1, math.min(2, ui.lineCount(10, innerW, status)))
+        -- Font 10 on two lines at most; a longer translation takes the small font.
+        local statusFont = ui.lineCount(10, innerW, status) <= 2 and 10 or 9
+        local statusLines = math.max(1, math.min(2, ui.lineCount(statusFont, innerW, status)))
         local lines = statusLines + ((known and (not row.locked or counted)) and 1 or 0) + (row.start > 0 and 1 or 0)
         local ly = wy + math.floor((wh - lines * 16) / 2) + 2
-        ui.wrapped(10, tx, ly, innerW, row.locked and "dim" or (full and "good" or "text"), status)
+        ui.wrapped(statusFont, tx, ly, innerW, row.locked and "dim" or (full and "good" or "text"), status)
         ly = ly + 16 * statusLines + 2
         if known and (not row.locked or counted) then
             local pipGap = 3
@@ -1365,12 +1378,7 @@ local function drawBox(box, row, bx, by, bw)
     if box.here and row.current then
         outline(bx - 2, by - 2, bw + 4, BOX_H + 4, "warn", 2)
     end
-    -- The check a hint was clicked for.
-    if state.mark then
-        for _, check in ipairs(box.checks) do
-            if check.key == state.mark then outline(bx - 2, by - 2, bw + 4, BOX_H + 4, "game_yellow", 2) end
-        end
-    end
+    markFrame(box, { x = bx, y = by, w = bw, h = BOX_H })
     local area = { x = bx, y = by, w = bw, h = BOX_H }
     if hovered(area) then
         outline(bx, by, bw, BOX_H, "title", 1)
@@ -1464,6 +1472,7 @@ local function drawCrewCards(x, y, w, bottom, rows)
                 rect(cx, ry, cardW, cardH, hovered(area) and "hover" or "faint")
                 rect(cx, ry + cardH - 3, cardW, 3, done and "good" or (box.inLogic and "useful" or "card"))
                 if hovered(area) then state.pointed = box end
+                markFrame(box, area)
                 local race = tostring(box.checks[1].key):match("^crew:(.+)$")
                 local texture = race and crewTexture(race)
                 -- Three times its size (twice in narrow cards, where big races would cover the name); the
@@ -1502,6 +1511,7 @@ local function blit(texture, x, y, w, h, alpha)
 end
 
 local function pointable(box, area)
+    markFrame(box, area)
     if hovered(area) then
         state.pointed = box
         outline(area.x - 1, area.y - 1, area.w + 2, area.h + 2, "title", 1)
@@ -1776,7 +1786,17 @@ local function drawJournal(x, y, w, h)
             if headed and #groups[name] > 0 then
                 ordered[#ordered + 1] = { heading = apT(HEADINGS[name]) }
             end
-            for _, entry in ipairs(groups[name]) do ordered[#ordered + 1] = entry end
+            -- The same item from the same player in a row: one line with its count, its bundle listed once.
+            local last = nil
+            for _, entry in ipairs(groups[name]) do
+                if last and last.item == entry.item and last.sender == entry.sender then
+                    last.count = last.count + 1
+                else
+                    last = { item = entry.item, sender = entry.sender, class = entry.class, flags = entry.flags,
+                             count = 1, source = entry }
+                    ordered[#ordered + 1] = last
+                end
+            end
         end
         for _, entry in ipairs(ordered) do
             rows[#rows + 1] = entry
@@ -1804,7 +1824,8 @@ local function drawJournal(x, y, w, h)
                     senderW = math.min(width(9, sender), math.floor(rw * 0.4))
                     textRight(9, rx + rw, ry + 2, senderW, "dim", sender)
                 end
-                text(10, rx, ry, rw - senderW - 8, classTone(entry), entry.item)
+                text(10, rx, ry, rw - senderW - 8, classTone(entry.source or entry),
+                    (entry.count or 1) > 1 and (entry.item .. " x" .. entry.count) or entry.item)
             end)
     end
 
