@@ -197,6 +197,10 @@ local SCREEN_H = 720
 local COLUMN = { x = 12, w = 396 }
 local CENTRE = COLUMN.x + COLUMN.w / 2
 local LOGO = "ap_logo.png"
+-- A dark rim under the logo (mod/tools/gen_logo_art.py), RIM_MARGIN/256 of the logo wider on each side: the
+-- pastel circles stay apart from a bright menu picture (Multiverse's planet).
+local LOGO_RIM = "ap_logo_rim.png"
+local RIM_MARGIN = 32
 local LOGO_SIZE = 116
 local LOGO_Y = 10
 local TITLE_FONT = 63
@@ -236,16 +240,16 @@ local function atMainMenuHome()
     return not (_G.apMenuSubScreen and _G.apMenuSubScreen())
 end
 
-local loadedLogo = nil
+local loadedImages = {}
 
-local function logo()
-    if loadedLogo == nil then
+local function image(name)
+    if loadedImages[name] == nil then
         local ok, texture = pcall(function()
-            return Hyperspace.Resources:GetImageId(LOGO)
+            return Hyperspace.Resources:GetImageId(name)
         end)
-        loadedLogo = (ok and texture) or false
+        loadedImages[name] = (ok and texture) or false
     end
-    return loadedLogo or nil
+    return loadedImages[name] or nil
 end
 
 -- One line of state while the window is folded: a coloured mark, who is playing and the checks.
@@ -276,7 +280,14 @@ end
 local function drawTitle()
     local ui = apUi
     local over = ui.hovered(TITLE_AREA)
-    local texture = logo()
+    local rim = image(LOGO_RIM)
+    if rim then
+        local margin = math.floor(LOGO_SIZE * RIM_MARGIN / 256 + 0.5)
+        local size = LOGO_SIZE + 2 * margin
+        Graphics.CSurface.GL_BlitPixelImage(rim, math.floor(CENTRE - size / 2), LOGO_Y - margin, size, size,
+            0, Graphics.GL_Color(1, 1, 1, 1), false)
+    end
+    local texture = image(LOGO)
     if texture then
         Graphics.CSurface.GL_BlitPixelImage(texture, math.floor(CENTRE - LOGO_SIZE / 2), LOGO_Y, LOGO_SIZE, LOGO_SIZE,
             0, Graphics.GL_Color(1, 1, 1, 1), false)
@@ -285,10 +296,10 @@ local function drawTitle()
     local title = ui.upper(apT("hud.title"))
     local font = ui.width(TITLE_FONT, title) <= COLUMN.w - 24 and TITLE_FONT or TITLE_SMALL_FONT
     -- A thick dark rim first, so the word stays readable over a bright planet (Multiverse's art).
-    for dx = -2, 2, 2 do
-        for dy = -2, 2, 2 do
-            if dx ~= 0 or dy ~= 0 then
-                ui.textCenter(font, CENTRE + dx, TITLE_Y + dy, COLUMN.w - 24, "ink", title, 0.75)
+    for dx = -3, 3 do
+        for dy = -3, 3 do
+            if (dx ~= 0 or dy ~= 0) and dx * dx + dy * dy <= 10 then
+                ui.textCenter(font, CENTRE + dx, TITLE_Y + dy, COLUMN.w - 24, "ink", title)
             end
         end
     end
