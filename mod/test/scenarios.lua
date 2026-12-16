@@ -7154,7 +7154,10 @@ local function overlap(draws)
         for j = i + 1, #draws do
             local ax1, ax2, ay1, ay2 = box(draws[i])
             local bx1, bx2, by1, by2 = box(draws[j])
-            if ax1 < bx2 and bx1 < ax2 and ay1 < by2 and by1 < ay2 then
+            -- The same word moved by a pixel or two is its own dark rim, not a collision.
+            local rim = draws[i].text == draws[j].text and math.abs(draws[i].x - draws[j].x) <= 4
+                and math.abs(draws[i].y - draws[j].y) <= 4
+            if not rim and ax1 < bx2 and bx1 < ax2 and ay1 < by2 and by1 < ay2 then
                 return string.format("'%s' (%d,%d) and '%s' (%d,%d)",
                     draws[i].text, draws[i].x, draws[i].y,
                     draws[j].text, draws[j].x, draws[j].y)

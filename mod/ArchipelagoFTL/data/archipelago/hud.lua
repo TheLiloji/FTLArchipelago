@@ -282,6 +282,14 @@ local function drawTitle()
     -- Light like the game's own buttons, yellow under the mouse: it can be clicked.
     local title = ui.upper(apT("hud.title"))
     local font = ui.width(TITLE_FONT, title) <= COLUMN.w - 24 and TITLE_FONT or TITLE_SMALL_FONT
+    -- A thick dark rim first, so the word stays readable over a bright planet (Multiverse's art).
+    for dx = -2, 2, 2 do
+        for dy = -2, 2, 2 do
+            if dx ~= 0 or dy ~= 0 then
+                ui.textCenter(font, CENTRE + dx, TITLE_Y + dy, COLUMN.w - 24, "ink", title, 0.75)
+            end
+        end
+    end
     ui.textCenter(font, CENTRE, TITLE_Y, COLUMN.w - 24, over and "game_yellow" or "game_light", title)
     if apHomeFolded() then
         foldedLine()
