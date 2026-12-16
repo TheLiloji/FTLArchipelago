@@ -577,7 +577,7 @@ end
 local function drawTile(x, y, w, h, key, value, sub, tone, titleFont)
     x, y, w, h = pane(x, y, w, h, key, nil, true, nil, titleFont)
     local font = ui.fittingFont({ 24, 18, 13 }, w - 24, value)
-    local valueY = y + 22 + math.floor((h - 22 - (sub and 14 or 0) - font - 4) / 2)
+    local valueY = y + 22 + math.floor((h - 22 - (sub and 14 or 0) - font - 4) / 2) - 5
     textCenter(font, x + math.floor(w / 2), valueY, w - 24, tone or "text", value)
     if sub then
         textCenter(9, x + math.floor(w / 2), y + h - 18, w - 24, "dim", sub)
@@ -794,10 +794,16 @@ end
 
 local function drawHintCard(x, y, w, h)
     x, y, w, h = pane(x, y, w, h, "hud.hints")
-    local hints = _G.apHintsForDisplay and apHintsForDisplay(1) or {}
-    Graphics.CSurface.GL_SetColor(color(#hints > 0 and "text" or "dim"))
-    Graphics.freetype.easy_printAutoNewlines(10, x + 16, y + 32, w - 32,
-        #hints > 0 and apHintLine(hints[1]) or apT("dash.hints.none"))
+    -- As many as the window holds, two lines each: a hint's names are long.
+    local room = math.max(1, math.floor((h - 40) / 34))
+    local hints = _G.apHintsForDisplay and apHintsForDisplay(room) or {}
+    if #hints == 0 then
+        ui.wrapped(10, x + 16, y + 32, w - 32, "dim", apT("dash.hints.none"))
+        return
+    end
+    for index = 1, math.min(room, #hints) do
+        ui.wrapped(10, x + 16, y + 32 + (index - 1) * 34, w - 32, "text", apHintLine(hints[index]))
+    end
 end
 
 -- The overview's windows: the goal and the counts on the left, what happens (checks, links, this run, the
@@ -844,9 +850,15 @@ local function drawOverview(x, y, w, h)
         drawTile(tileX(4), tileY, lastW, tileH, "dash.tile.hints", tostring(hintCount), nil, nil, tileFont)
     end
     local catY = tileY + tileH - OVERLAP
-    local hintY = y + h - hintH
+    -- The categories take the room their rows need; the hints have the rest.
+    local shownCount = 0
+    for _, name in ipairs(CATEGORIES) do
+        if book.byCategory[name].total > 0 then shownCount = shownCount + 1 end
+    end
+    local catH = 2 * PANE_RIM + PANE_LABEL_H + 6 + 16 + math.max(1, math.ceil(shownCount / 2)) * 44
+    local hintY = math.min(y + h - hintH, catY + catH - OVERLAP)
     drawCategoriesCard(x, catY, leftW, hintY + OVERLAP - catY, book)
-    drawHintCard(x, hintY, leftW, hintH)
+    drawHintCard(x, hintY, leftW, y + h - hintY)
 
     local checksH, linksH = 160, 104
     drawChecksCard(rx, y, rw, checksH, book)
