@@ -1478,7 +1478,7 @@ local function drawCrewCards(x, y, w, bottom, rows)
                 local status = done and (contentOf(box.checks[1].key) or apT("dash.crew.done"))
                     or apT("dash.crew.waiting")
                 -- Two lines of status end above the card's bar.
-                ui.textCenterTwoLines(9, cx + cardW / 2, ry + cardH - (narrow and 22 or 28), cardW - 12, 11,
+                ui.textCenterTwoLines(9, cx + cardW / 2, ry + cardH - (narrow and 25 or 28), cardW - 12, 11,
                     done and "good" or "dim", status)
             end
         end)
