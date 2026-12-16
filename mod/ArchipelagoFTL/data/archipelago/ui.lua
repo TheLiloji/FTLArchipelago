@@ -386,9 +386,13 @@ end
 -- The same slot 4 pixels around a button or a line, as the pause menu lays its buttons.
 local slotted = nil
 -- onLight: the slot stands on a window's light rim, where the button's light corners can't be seen.
+local maskCorners
 function ui.gameSlot(area, onLight)
     ui.gameWell(area.x - 4, area.y - 4, area.w + 8, area.h + 8)
     slotted = (not onLight) and { x = area.x, y = area.y, w = area.w, h = area.h } or nil
+    -- The slot's picture has the light frame of the pause menu beyond its cut corners: on a dark well those
+    -- four light triangles would show.
+    if not onLight then maskCorners(area) end
 end
 
 -- FTL's button fills its whole box, 4 pixels around the area given, corners included: on a light frame that
@@ -408,7 +412,7 @@ function ui.buttonCorners(area, paint)
     end
 end
 
-local function maskCorners(area)
+maskCorners = function(area)
     local pic = ui.gamePicture("escape")
     ui.buttonCorners(area, function(x, y, w, h)
         if pic then
@@ -472,6 +476,62 @@ function ui.gameButton(key, area, label, selected, disabled, font)
             disabled and "dim" or "text", word)
     end
     return drawn == true
+end
+
+-- A button of FTL's home screen (CONTINUE, NEW GAME...): its word alone in the outlined title font, light, yellow
+-- under the mouse, grey when it can't be used. The big font when the word fits the area, the button font if not.
+-- align: "left" (default), "right" or "center". Returns the width drawn.
+ui.MENU_BUTTON_H = 26
+function ui.menuButton(area, label, disabled, align, font)
+    local word = ui.upper(label)
+    font = font or (ui.width(ui.FONT_BUTTON_BIG, word) <= area.w and ui.FONT_BUTTON_BIG or ui.FONT_BUTTON)
+    local w = math.min(ui.width(font, word), area.w)
+    local x = area.x
+    if align == "right" then x = area.x + area.w - w elseif align == "center" then x = math.floor(area.x + (area.w - w) / 2) end
+    local tone = disabled and "dim" or (ui.hovered(area) and "game_yellow" or "game_light")
+    -- The title fonts draw about 4 pixels below the y given.
+    local textH = font == ui.FONT_BUTTON_BIG and 24 or 18
+    ui.text(font, x, area.y + math.floor((area.h - textH) / 2) - 4, w, tone, word)
+    return w
+end
+
+-- Whether a row of home screen buttons holds its words whole, 16 pixels apart.
+function ui.menuRowFits(labels, w)
+    local total = 0
+    for _, label in ipairs(labels) do total = total + ui.width(ui.FONT_BUTTON, ui.upper(label)) end
+    return total + 16 * (#labels - 1) <= w
+end
+
+-- A row of home screen buttons across a width: all in the button font, the first
+-- word on the left, the last on the right, the others spread evenly between. Returns the font and one area per
+-- word, in order.
+function ui.menuRow(labels, x, y, w, h)
+    local function lay(font)
+        local widths, total = {}, 0
+        for index, label in ipairs(labels) do
+            widths[index] = ui.width(font, ui.upper(label))
+            total = total + widths[index]
+        end
+        return widths, total
+    end
+    local minGap = 16
+    local font = ui.FONT_BUTTON
+    local widths, total = lay(font)
+    -- Still too wide (a long translation): each word gets an equal share and shrinks into it.
+    if total + minGap * (#labels - 1) > w then
+        local share = math.floor((w - minGap * (#labels - 1)) / #labels)
+        for index = 1, #labels do widths[index] = math.min(widths[index], share) end
+        total = 0
+        for index = 1, #labels do total = total + widths[index] end
+    end
+    local gap = #labels > 1 and math.floor((w - total) / (#labels - 1)) or 0
+    local areas, at = {}, x
+    for index = 1, #labels do
+        if index == #labels and #labels > 1 then at = x + w - widths[index] end
+        areas[index] = { x = at, y = y, w = widths[index], h = h }
+        at = at + widths[index] + gap
+    end
+    return font, areas
 end
 
 -- A race as the ship shows it: the first frame of its sprite sheet, facing down. Works for Multiverse races too.

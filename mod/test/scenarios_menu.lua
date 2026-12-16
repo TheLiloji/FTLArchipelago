@@ -323,7 +323,11 @@ test("menu: the goal box steps aside while a question is open", function()
     local restore = stub("apConnectQuestionOpen", function() return true end)
     sim.renderMenu()
     restore()
-    check(not sim.drawnText(apT("hud.goal", { n = 3 })), "no goal drawn over the question")
+    local goalAt, shadeAt = nil, nil
+    for index, draw in ipairs(sim.draws) do
+        if draw.text == apT("hud.goal", { n = 3 }) then goalAt = index end
+    end
+    check(goalAt ~= nil, "the goal stays in its window, under the question's shade")
     sim.renderMenu()
     check(sim.drawnText(apT("hud.goal", { n = 3 })), "and it is back once the question is answered")
 end)

@@ -394,6 +394,18 @@ script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
     if not keyAllowed(key) then
         return
     end
+    -- Page Down: the next language, to look at every translation without restarting FTL.
+    if Defines.SDL.KEY_PAGEDOWN ~= nil and key == Defines.SDL.KEY_PAGEDOWN then
+        local codes = { "en", "fr", "de", "es", "it", "pt" }
+        local now = _G.apLangCode and apLangCode() or "en"
+        local nextCode = codes[1]
+        for index, code in ipairs(codes) do
+            if code == now then nextCode = codes[index % #codes + 1] end
+        end
+        apLangSet(nextCode, "test")
+        testLog("Page Down - language " .. nextCode)
+        return
+    end
     if key == Defines.SDL.KEY_F1 then
         testLog("F1 - opening a shop")
         playEvent("STORE")

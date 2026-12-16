@@ -104,7 +104,7 @@ function apDrawToasts()
     local w = TOAST.width[area]
     local y = AREA.run.bottom
     if area == "menu" then
-        y = math.max(AREA.menu.top, (_G.apGoalBoxBottom or 0) + 6)
+        y = math.max(AREA.menu.top, (_G.apHomeStackBottom or 0) + 8)
     end
     for index = #toasts, 1, -1 do
         local toast = toasts[index]
