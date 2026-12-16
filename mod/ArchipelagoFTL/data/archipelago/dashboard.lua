@@ -915,7 +915,9 @@ local function drawShipPane(row, x, y, w, h)
     local passes = sectorPasses()
     local count = #row.layouts
     local miniGap = 8
-    local miniW = math.min(96, math.floor((ww - 16 - miniGap * (count - 1)) / count))
+    -- Sized as for three layouts, so a ship with two shows them as big as the others, not bigger.
+    local slots = math.max(3, count)
+    local miniW = math.min(96, math.floor((ww - 16 - miniGap * (slots - 1)) / slots))
     local miniH = math.floor(miniW * 121 / 191)
     local mx = wx + math.floor((ww - (count * miniW + (count - 1) * miniGap)) / 2)
     local wellH = ph - 22

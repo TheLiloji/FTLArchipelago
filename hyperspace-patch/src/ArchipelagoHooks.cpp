@@ -177,6 +177,14 @@ std::string Client::HangarHover() const
     return std::string();
 }
 
+// The main menu's own windows Hyperspace does not show Lua: the welcome of a new profile and the new game question.
+bool Client::MenuWindowOpen() const
+{
+    CApp* app = G_->GetCApp();
+    if (app == nullptr || !app->menu.bOpen) return false;
+    return app->menu.changelog.bOpen || app->menu.confirmNewGame.bOpen;
+}
+
 // The crew boxes down the left of the screen, "selfId x y w h" separated by ";": the mod marks the crew members
 // who stand for a player (the crew link). Read only.
 std::string Client::CrewBoxes() const

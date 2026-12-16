@@ -504,6 +504,7 @@ local function resetWorld()
         UnlockAchievement = function(_, name) sim.achievements[name] = 0 return true end,
         HangarShip = function() return sim.hangarOpen and (sim.hangarShip or "PLAYER_SHIP_HARD") or "" end,
         HangarHover = function() return sim.hangarHover end,
+        MenuWindowOpen = function() return sim.menuWindowOpen == true end,
         SwitchHangarShip = function(_, blueprint)
             if not sim.hangarOpen then return false end
             sim.hangarShip = blueprint

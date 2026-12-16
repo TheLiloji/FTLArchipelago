@@ -1217,6 +1217,11 @@ function apNetHangarHover()
     return moduleCall("HangarHover")
 end
 
+-- FTL's welcome window of a new profile or its new game question is open (nil without the module).
+function apNetMenuWindowOpen()
+    return moduleCall("MenuWindowOpen")
+end
+
 -- Shows another ship in the hangar (its blueprint name), as the arrows would. Nil with an older library.
 function apNetSwitchHangarShip(blueprint)
     return moduleCall("SwitchHangarShip", tostring(blueprint))

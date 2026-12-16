@@ -109,6 +109,8 @@ public:
     bool SwitchHangarShip(const std::string& blueprint);
     // The hangar button under the mouse: "start", "left", "right", "random", "list", or "".
     std::string HangarHover() const;
+    // FTL's welcome window of a new profile, or its question before a new game, open over the main menu.
+    bool MenuWindowOpen() const;
     // Hides (or shows again) the map label an event's beaconType gives it. False when no such event.
     bool HideBeaconLabel(const std::string& eventName, bool hidden);
 
