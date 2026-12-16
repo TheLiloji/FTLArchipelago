@@ -33,11 +33,22 @@ end)
 -- OPTIONS and CREDITS open their screen, NEW GAME may ask a question first. The guess ends where each screen is
 -- closed: Escape, Stats' CLOSE, Options' DONE, any click on the credits or on the question.
 local guessedScreen = nil
+-- Options open a window of their own (the languages, the keys): Escape then closes only that one.
+local guessedSub = nil
 local MENU_ROWS = { { 348, 382, "question" }, { 460, 500, "stats" }, { 518, 558, "options" }, { 576, 615, "credits" } }
 local CLOSERS = {
     stats = { x = 1060, y = 615, w = 180, h = 75 },
     options = { x = 900, y = 430, w = 135, h = 56 },
 }
+local OPTION_WINDOWS = {
+    { x = 245, y = 391, w = 395, h = 26, sub = "languages" },
+    { x = 650, y = 357, w = 390, h = 26, sub = "keys" },
+}
+local KEYS_CLOSE = { x = 1070, y = 610, w = 130, h = 50 }
+
+local function inside(area, x, y)
+    return x >= area.x and x <= area.x + area.w and y >= area.y and y <= area.y + area.h
+end
 
 local function screensVisible()
     local ok, open = pcall(function() return Hyperspace.App.menu.optionScreen.bOpen end)
@@ -53,14 +64,27 @@ local function homeShown()
 end
 
 function apMenuGuessClick(x, y)
+    -- A window of the mod (the missing module, the seed question, Saves) takes the click itself.
+    if _G.apConnectQuestionOpen and apConnectQuestionOpen() then return end
     if screensVisible() or not homeShown() then
-        guessedScreen = nil
+        guessedScreen, guessedSub = nil, nil
+        return
+    end
+    if guessedSub == "languages" then
+        guessedSub = nil -- a language picked, or a click beside: back to the options
+        return
+    elseif guessedSub == "keys" then
+        if inside(KEYS_CLOSE, x, y) then guessedSub = nil end
         return
     end
     if guessedScreen ~= nil then
         local closer = CLOSERS[guessedScreen]
-        if closer == nil or (x >= closer.x and x <= closer.x + closer.w and y >= closer.y and y <= closer.y + closer.h) then
+        if closer == nil or inside(closer, x, y) then
             guessedScreen = nil
+        elseif guessedScreen == "options" then
+            for _, window in ipairs(OPTION_WINDOWS) do
+                if inside(window, x, y) then guessedSub = window.sub end
+            end
         end
         return
     end
@@ -74,7 +98,7 @@ function apMenuGuessClick(x, y)
 end
 
 function apMenuGuessReset()
-    guessedScreen = nil
+    guessedScreen, guessedSub = nil, nil
 end
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
@@ -83,7 +107,9 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
 end)
 
 script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
-    if key == 27 then guessedScreen = nil end
+    if key == 27 then
+        if guessedSub ~= nil then guessedSub = nil else guessedScreen = nil end
+    end
     return Defines.Chain.CONTINUE
 end)
 
@@ -107,7 +133,7 @@ function apMenuSubScreen()
     end
     if guessedScreen ~= nil then
         if screensVisible() or not homeShown() then
-            guessedScreen = nil
+            guessedScreen, guessedSub = nil, nil
         else
             return true
         end

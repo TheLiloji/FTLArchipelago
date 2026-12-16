@@ -7553,6 +7553,19 @@ test("home screen: without our library, clicks on FTL's buttons tell which windo
     sim.click(200, 400)
     sim.renderMenu()
     equals(#sim.drawn, 0, "a click in the options (Language, where DEMO MODE was) changes nothing")
+    sim.click(330, 403)
+    sim.keyDown(27)
+    sim.renderMenu()
+    equals(#sim.drawn, 0, "Escape in the list of languages closes only that list: still in the options")
+    sim.click(800, 369)
+    sim.click(500, 300)
+    sim.keyDown(27)
+    sim.renderMenu()
+    equals(#sim.drawn, 0, "same in the keys window, whatever is clicked in it")
+    sim.click(800, 369)
+    sim.click(1135, 635)
+    sim.renderMenu()
+    equals(#sim.drawn, 0, "its CLOSE leads back to the options too")
     sim.click(960, 458)
     sim.renderMenu()
     check(#sim.drawn > 0, "DONE closes the options: the panel is back")
@@ -7570,6 +7583,26 @@ test("home screen: without our library, clicks on FTL's buttons tell which windo
     sim.click(1100, 538)
     sim.renderMenu()
     check(#sim.drawn > 0, "with our library the window itself is read, no guess")
+end)
+
+test("home screen: without our library, OK of the missing module window does not count as a click on STATS", function()
+    apContractResetForTesting()
+    apMenuGuessReset()
+    local present = sim.net.present
+    sim.net.present = false
+    sim.officialLibrary = true
+    apConnectResetForTesting()
+    sim.renderMenu()
+    check(apConnectQuestionOpen(), "the window opens on its own")
+    local ok = apConnectAreaForTesting("moduleOk")
+    check(ok.y <= 480 and ok.y + ok.h >= 480 and ok.x + ok.w > 780, "its OK sits where FTL's STATS is")
+    sim.click(ok.x + ok.w - 10, 480)
+    check(not apConnectQuestionOpen(), "OK closes it")
+    sim.renderMenu()
+    check(#sim.drawn > 0, "and the panel stays")
+    sim.officialLibrary = nil
+    sim.net.present = present
+    apConnectResetForTesting()
 end)
 
 test("a check outside the seed is logged only once", function()

@@ -590,6 +590,30 @@ test("dashboard: the journal keeps the items received, newest first, and the hin
     closeDashboard()
 end)
 
+test("dashboard: a hint clicked frames its check on cards and pictures too, not only in a grid", function()
+    local yellow = apDashboardToneForTesting("game_yellow")
+    local function framed()
+        for _, line in ipairs(sim.outlines) do
+            if line.color and math.abs(line.color.r - yellow[1]) < 0.01 and math.abs(line.color.b - yellow[3]) < 0.01
+                and line.thickness == 2 then return true end
+        end
+        return false
+    end
+    for _, case in ipairs({ { "First Engi aboard", "dash.cat.crew" },
+                            { "Kestrel Cruiser A: Defeat the Flagship", "dash.cat.victory" } }) do
+        sim.startRun(true)
+        dashboardSeed()
+        _G.apReceivedHistory = {}
+        apHintsForgetSeed()
+        apHintReceived({ item = "Glaive Beam", location = case[1], solo = true })
+        openDashboard("journal")
+        clickArea("hint:1")
+        equals(apDashboardPageForTesting(), "checks", case[1] .. ": the hint opens the checks")
+        check(framed(), case[1] .. ": its card is framed in yellow")
+        closeDashboard()
+    end
+end)
+
 test("dashboard: a bundle in the journal lists what it brought", function()
     sim.startRun(true)
     applySeed({ items = { ["Drone Bundle 2"] = { k = "bundle", bps = { "COMBAT_1", "DEFENSE_1" },
