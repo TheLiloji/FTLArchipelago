@@ -196,8 +196,12 @@ test("dashboard: the overview's windows open their page, the small window the sh
     sim.startRun(true)
     dashboardSeed()
     _G.apInventory.ships = { "PLAYER_SHIP_HARD" }
-    for _, pair in ipairs({ { "page:2", "ships" }, { "page:3", "systems" }, { "page:4", "checks" },
-                            { "page:5", "journal" } }) do
+    -- Each window has its own area: two windows of one page must not share one (the last drawn took both).
+    openDashboard("overview")
+    local pairs_ = { { "page:2", "ships" }, { "page:3:systems", "systems" }, { "page:3:starts", "systems" },
+                     { "page:4", "checks" }, { "page:5:hints", "journal" }, { "page:5:recent", "journal" } }
+    if apDashboardAreaForTesting("page:5:archives") then pairs_[#pairs_ + 1] = { "page:5:archives", "journal" } end
+    for _, pair in ipairs(pairs_) do
         openDashboard("overview")
         clickArea(pair[1])
         equals(apDashboardPageForTesting(), pair[2], pair[1] .. " opens " .. pair[2])
