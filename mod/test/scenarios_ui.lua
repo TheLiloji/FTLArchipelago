@@ -130,6 +130,25 @@ test("journal: the items received survive a restart, per seed", function()
     apToggleHud()
 end)
 
+test("overview: the same item from the same player in a row is one line with its count", function()
+    sim.startRun(true)
+    sim.durable = {}
+    applySeed({ seed_hash = "recent-grouped" })
+    _G.apReceivedHistory = {}
+    for _ = 1, 13 do apRecordReceived("Weapon Bundle 3", "Axel") end
+    apRecordReceived("Ion Blast", "Axel")
+    apToggleHud()
+    apDashboardPage("overview")
+    sim.renderGui()
+    check(sim.drawnText("Weapon Bundle 3 x13"), "thirteen bundles, one line")
+    local lines = 0
+    for _, line in ipairs(sim.drawn) do if line == "Weapon Bundle 3" then lines = lines + 1 end end
+    equals(lines, 0, "not thirteen lines")
+    check(sim.drawnText("Ion Blast"), "the next item keeps its own line")
+    apToggleHud()
+    _G.apReceivedHistory = {}
+end)
+
 test("journal: items are split into this session, since the last session, and earlier", function()
     sim.startRun(true)
     sim.durable = {}

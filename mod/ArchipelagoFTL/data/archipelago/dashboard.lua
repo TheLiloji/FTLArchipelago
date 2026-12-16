@@ -786,17 +786,28 @@ local function drawRecentCard(x, y, w, h)
         ui.wrapped(10, x + 16, y + 34, w - 32, "dim", apT("dash.recent.none"))
         return
     end
+    -- The same item from the same player in a row is one line, with how many came ("Weapon Bundle 3 x13").
+    local grouped = {}
+    for _, entry in ipairs(history) do
+        local last = grouped[#grouped]
+        if last and last.entry.item == entry.item and last.entry.sender == entry.sender then
+            last.count = last.count + 1
+        else
+            grouped[#grouped + 1] = { entry = entry, count = 1 }
+        end
+    end
     local lineY = y + 32
-    for i = 1, #history do
+    for _, group in ipairs(grouped) do
         if lineY + 16 > y + h - 8 then break end
-        local entry = history[i]
+        local entry = group.entry
         local senderW = 0
         if entry.sender and entry.sender ~= "" then
             local sender = apT("dash.recent.from", { sender = entry.sender })
             senderW = math.min(width(9, sender), math.floor((w - 32) * 0.4))
             textRight(9, x + w - 16, lineY + 2, senderW, "dim", sender)
         end
-        text(10, x + 16, lineY, w - 40 - senderW, classTone(entry), entry.item)
+        text(10, x + 16, lineY, w - 40 - senderW, classTone(entry),
+            group.count > 1 and (entry.item .. " x" .. group.count) or entry.item)
         lineY = lineY + 20
     end
 end
@@ -845,15 +856,16 @@ local function drawOverview(x, y, w, h)
     link("page:2", tileX(1), tileY, tileW, tileH)
     drawTile(tileX(1), tileY, tileW, tileH, "dash.tile.ships",
         apT("dash.fraction", { done = openLayouts, total = totalLayouts }), nil, nil, tileFont)
-    link("page:3", tileX(2), tileY, tileW, tileH)
+    link("page:3:systems", tileX(2), tileY, tileW, tileH)
     drawTile(tileX(2), tileY, tileW, tileH, "dash.tile.systems",
         apT("dash.fraction", { done = unlockedSystems, total = systemsTotal }), nil, nil, tileFont)
-    link("page:3", tileX(3), tileY, tileW, tileH)
+    link("page:3:starts", tileX(3), tileY, tileW, tileH)
     drawTile(tileX(3), tileY, tileW, tileH, "dash.tile.starts",
         apT("dash.plus", { n = startLevels() + reactor }),
-        reactor > 0 and apT("dash.tile.reactor", { n = reactor }) or nil, "good", tileFont)
+        reactor > 0 and apT("dash.tile.reactor", { n = reactor }) or nil,
+        startLevels() + reactor > 0 and "good" or nil, tileFont)
     local lastW = x + leftW - tileX(4)
-    link("page:5", tileX(4), tileY, lastW, tileH)
+    link("page:5:archives", tileX(4), tileY, lastW, tileH)
     if archives ~= nil then
         drawTile(tileX(4), tileY, lastW, tileH, "dash.tile.archives",
             apT("dash.fraction", { done = math.min(archives, _G.apReceivedArchives and apReceivedArchives() or 0),
@@ -871,7 +883,7 @@ local function drawOverview(x, y, w, h)
     local catH = 2 * PANE_RIM + PANE_LABEL_H + 6 + 16 + math.max(1, math.ceil(shownCount / 2)) * 44
     local hintY = math.min(y + h - hintH, catY + catH - OVERLAP)
     drawCategoriesCard(x, catY, leftW, hintY + OVERLAP - catY, book)
-    link("page:5", x, hintY, leftW, y + h - hintY)
+    link("page:5:hints", x, hintY, leftW, y + h - hintY)
     drawHintCard(x, hintY, leftW, y + h - hintY)
 
     local checksH, linksH = 160, 104
@@ -886,7 +898,7 @@ local function drawOverview(x, y, w, h)
         drawRunCard(rx, nextY, rw, runH, lines)
         nextY = nextY + runH - OVERLAP
     end
-    link("page:5", rx, nextY, rw, y + h - nextY)
+    link("page:5:recent", rx, nextY, rw, y + h - nextY)
     drawRecentCard(rx, nextY, rw, y + h - nextY)
 end
 
@@ -1117,10 +1129,10 @@ local function drawSystems(x, y, w, h)
             status = apT("hud.system.received", { n = row.received })
         end
         -- A long status (a translation) takes two lines rather than an ellipsis.
-        local statusLines = math.max(1, math.min(2, ui.lineCount(9, innerW, status)))
+        local statusLines = math.max(1, math.min(2, ui.lineCount(10, innerW, status)))
         local lines = statusLines + ((known and (not row.locked or counted)) and 1 or 0) + (row.start > 0 and 1 or 0)
         local ly = wy + math.floor((wh - lines * 16) / 2) + 2
-        ui.wrapped(9, tx, ly, innerW, row.locked and "dim" or (full and "good" or "text"), status)
+        ui.wrapped(10, tx, ly, innerW, row.locked and "dim" or (full and "good" or "text"), status)
         ly = ly + 16 * statusLines + 2
         if known and (not row.locked or counted) then
             local pipGap = 3
@@ -1132,7 +1144,7 @@ local function drawSystems(x, y, w, h)
             ly = ly + 18
         end
         if row.start > 0 then
-            text(9, tx, ly, innerW, "good", apT("dash.system.start", { n = row.start }))
+            text(10, tx, ly, innerW, "good", apT("dash.system.start", { n = row.start }))
         end
     end
 end
@@ -2259,7 +2271,8 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
     end
     for name, area in pairs(state.areas) do
         if inside(area, x, y) then
-            local kind, index = name:match("^(%a+):(%d+)$")
+            -- Several windows can open one page: "page:3:systems", "page:3:starts".
+            local kind, index = name:match("^(%a+):(%d+)")
             if name == "close" then
                 setOpen(false)
             elseif name == "deathlink" then
