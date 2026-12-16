@@ -63,8 +63,18 @@ end
 -- see it, and FTL's setting for it stays off: a profile the mod has never seen is taken as new, until the window's
 -- only choice (or the key 1, or Enter) closes it.
 local welcomeOpen = nil
--- FTL answers only on the text of its choice, "1. Continue...": measured to the pixel on Windows.
-local WELCOME_CHOICE = { x = 352, y = 380, w = 105, h = 32 }
+-- FTL answers only on the text of its choice, "1. Continue...": measured to the pixel on Windows, per language
+-- of the game (one line higher where the text is shorter).
+local WELCOME_CHOICES = {
+    en = { y = 380, w = 106 }, fr = { y = 380, w = 114 }, de = { y = 360, w = 92 },
+    es = { y = 360, w = 116 }, it = { y = 360, w = 106 }, pt = { y = 360, w = 116 },
+}
+local function welcomeChoice()
+    local ok, language = pcall(function() return tostring(Hyperspace.Settings.language) end)
+    local code = ok and language:sub(1, 2):lower() or "en"
+    local choice = WELCOME_CHOICES[code] or { y = 360, w = 92, h = 52 }
+    return { x = 352, y = choice.y, w = choice.w, h = choice.h or 32 }
+end
 local function welcomeGuessed()
     if welcomeOpen == nil then
         local ok, seen = pcall(function() return Hyperspace.metaVariables.ap_profile_seen end)
@@ -99,8 +109,8 @@ end
 
 function apMenuGuessClick(x, y)
     if welcomeOpen == true then
-        if x >= WELCOME_CHOICE.x and x <= WELCOME_CHOICE.x + WELCOME_CHOICE.w and y >= WELCOME_CHOICE.y
-            and y <= WELCOME_CHOICE.y + WELCOME_CHOICE.h then
+        local choice = welcomeChoice()
+        if x >= choice.x and x <= choice.x + choice.w and y >= choice.y and y <= choice.y + choice.h then
             welcomeOpen = false
         end
         return
