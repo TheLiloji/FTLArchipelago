@@ -483,7 +483,7 @@ local function geometry()
     local steps = {}
     steps[#steps + 1] = { apT("home.module.why"), "text" }
     for _, key in ipairs({ "home.module.step1", "home.module.step2", "home.module.step3", "home.module.step4" }) do
-        steps[#steps + 1] = { apT(key), "title" }
+        steps[#steps + 1] = { apT(key), "text" }
     end
     steps[#steps + 1] = { apT("home.module.demo"), "dim" }
     local stepLines, stepsH = {}, 0
