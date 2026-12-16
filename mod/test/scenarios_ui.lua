@@ -863,15 +863,23 @@ test("text: the lines of a wrapped text come from FTL's height, not from its wid
     Graphics.freetype.easy_measurePrintLines = measure
 end)
 
-test("text: under Multiverse a line with accented letters leaves fonts 5, 10 and 13 for font 0", function()
+test("text: under Multiverse accents keep the size of fonts 5, 10 and 13", function()
     local game = _G.apGameName
     _G.apGameName = "FTL Multiverse"
-    equals(apUi.font(10, "Schließe FTL"), 0, "German in the small font: font 0, which has every letter")
-    equals(apUi.font(13, "está"), 0, "Spanish in font 13 too")
-    equals(apUi.font(10, "Close FTL"), 10, "plain English keeps its font")
-    equals(apUi.font(12, "für"), 12, "and font 12 has the letters")
+    apLangSet("de", "test")
+    equals(apUi.font(13, "Checks übrig"), 12, "font 13 becomes its twin 12, which has every letter")
+    equals(apUi.font(13, "Checks"), 12, "every line of it outside English, so a column keeps one font")
+    equals(apUi.font(5, "für"), 6, "font 5 becomes 6")
+    equals(apUi.font(10, "Schließe FTL"), 10, "font 10 has no twin: it stays")
+    equals(apUi.glyphs(10, "Schließe für está però não"), "Schliesse fuer esta pero nao", "its accents written plain")
+    equals(apUi.glyphs(12, "für"), "für", "other fonts keep them")
+    apLangSet("en", "test")
+    equals(apUi.font(13, "Checks"), 13, "plain English keeps its font")
     _G.apGameName = "FTL: Faster Than Light"
-    equals(apUi.font(10, "Schließe FTL"), 10, "the base game's font 10 has them all")
+    apLangSet("de", "test")
+    equals(apUi.font(13, "Checks übrig"), 13, "the base game's fonts have every letter")
+    equals(apUi.glyphs(10, "Schließe"), "Schließe", "so nothing is written plain")
+    apLangSet("en", "test")
     _G.apGameName = game
 end)
 

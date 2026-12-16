@@ -28,6 +28,65 @@ script.on_init(function(newGame)
     end
 end)
 
+-- Without our module (Hyperspace's own library), Lua sees none of the home screen's windows but the hangar. The
+-- mod then guesses from the clicks on FTL's own buttons, which stand at the same place in every language: STATS,
+-- OPTIONS and CREDITS open their screen, NEW GAME may ask a question first. The guess ends where each screen is
+-- closed: Escape, Stats' CLOSE, Options' DONE, any click on the credits or on the question.
+local guessedScreen = nil
+local MENU_ROWS = { { 348, 382, "question" }, { 460, 500, "stats" }, { 518, 558, "options" }, { 576, 615, "credits" } }
+local CLOSERS = {
+    stats = { x = 1060, y = 615, w = 180, h = 75 },
+    options = { x = 900, y = 430, w = 135, h = 56 },
+}
+
+local function screensVisible()
+    local ok, open = pcall(function() return Hyperspace.App.menu.optionScreen.bOpen end)
+    return ok and type(open) == "boolean"
+end
+
+local function homeShown()
+    local ok, shown = pcall(function()
+        local menu = Hyperspace.App.menu
+        return menu.bOpen == true and menu.shipBuilder.bOpen ~= true
+    end)
+    return ok and shown
+end
+
+function apMenuGuessClick(x, y)
+    if screensVisible() or not homeShown() then
+        guessedScreen = nil
+        return
+    end
+    if guessedScreen ~= nil then
+        local closer = CLOSERS[guessedScreen]
+        if closer == nil or (x >= closer.x and x <= closer.x + closer.w and y >= closer.y and y <= closer.y + closer.h) then
+            guessedScreen = nil
+        end
+        return
+    end
+    if x < 780 or x > 1240 then return end
+    for _, row in ipairs(MENU_ROWS) do
+        if y >= row[1] and y <= row[2] then
+            guessedScreen = row[3]
+            return
+        end
+    end
+end
+
+function apMenuGuessReset()
+    guessedScreen = nil
+end
+
+script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
+    apTry("[AP] menu guess: ", apMenuGuessClick, x, y)
+    return Defines.Chain.CONTINUE
+end)
+
+script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
+    if key == 27 then guessedScreen = nil end
+    return Defines.Chain.CONTINUE
+end)
+
 function apMenuSubScreen()
     local menu = Hyperspace.App.menu
     local screens = {
@@ -43,6 +102,13 @@ function apMenuSubScreen()
     for _, read in ipairs(screens) do
         local ok, open = pcall(read)
         if ok and open == true then
+            return true
+        end
+    end
+    if guessedScreen ~= nil then
+        if screensVisible() or not homeShown() then
+            guessedScreen = nil
+        else
             return true
         end
     end

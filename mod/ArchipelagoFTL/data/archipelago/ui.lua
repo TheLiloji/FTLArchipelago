@@ -40,23 +40,51 @@ function ui.outline(x, y, w, h, tone, thickness)
     Graphics.CSurface.GL_DrawRectOutline(x, y, w, h, ui.color(tone), thickness or 1)
 end
 
--- Multiverse ships its own fonts 5, 10 and 13, without the letters French does not use (ß ü í á ò ã...): a line
--- holding any accented letter is written in font 0 there, the same small font with every letter.
-local THIN_FONTS = { [5] = true, [10] = true, [13] = true }
+-- Multiverse ships its own fonts 5, 10 and 13, without the letters English does not use (ß ü í á ò ã...). Font 0
+-- has them but is bigger, with lines that overlap: layouts made for font 10 broke. So under Multiverse, outside
+-- English, 5 is written in 6 and 13 in 12 (same sizes, every letter), and font 10, which has no twin, writes its
+-- accented letters plain (é as e, ü as ue, ß as ss): the text keeps the size every layout was made for.
+local TWIN_FONTS = { [5] = 6, [13] = 12 }
+local PLAIN = {
+    ["à"] = "a", ["â"] = "a", ["á"] = "a", ["ã"] = "a", ["ä"] = "ae", ["ç"] = "c", ["é"] = "e", ["è"] = "e",
+    ["ê"] = "e", ["ë"] = "e", ["í"] = "i", ["ì"] = "i", ["î"] = "i", ["ï"] = "i", ["ñ"] = "n", ["ó"] = "o",
+    ["ò"] = "o", ["ô"] = "o", ["õ"] = "o", ["ö"] = "oe", ["ú"] = "u", ["ù"] = "u", ["û"] = "u", ["ü"] = "ue",
+    ["ß"] = "ss", ["À"] = "A", ["Â"] = "A", ["Á"] = "A", ["Ã"] = "A", ["Ä"] = "Ae", ["Ç"] = "C", ["É"] = "E",
+    ["È"] = "E", ["Ê"] = "E", ["Ë"] = "E", ["Í"] = "I", ["Î"] = "I", ["Ñ"] = "N", ["Ó"] = "O", ["Ô"] = "O",
+    ["Õ"] = "O", ["Ö"] = "Oe", ["Ú"] = "U", ["Ù"] = "U", ["Û"] = "U", ["Ü"] = "Ue", ["¿"] = "", ["¡"] = "",
+    ["º"] = "o", ["ª"] = "a", ["œ"] = "oe", ["Œ"] = "OE",
+}
+local function multiverse()
+    return _G.apGameName == "FTL Multiverse"
+end
+local function english()
+    return not _G.apLangCode or (apLangCode() or "en") == "en"
+end
+
 function ui.font(font, value)
-    if THIN_FONTS[font] and _G.apGameName == "FTL Multiverse" and tostring(value):find("[\128-\255]") then
-        return 0
+    if TWIN_FONTS[font] and multiverse() and (not english() or tostring(value):find("[\128-\255]")) then
+        return TWIN_FONTS[font]
     end
     return font
 end
 
+-- The text as the font can write it: under Multiverse, font 10 loses its accents rather than letters.
+function ui.glyphs(font, value)
+    value = tostring(value)
+    if font == 10 and multiverse() and value:find("[\128-\255]") then
+        return (value:gsub("[\194-\197][\128-\191]", function(letter) return PLAIN[letter] end))
+    end
+    return value
+end
+
 function ui.width(font, value)
-    return Graphics.freetype.easy_measureWidth(ui.font(font, value), tostring(value))
+    return Graphics.freetype.easy_measureWidth(ui.font(font, value), ui.glyphs(font, value))
 end
 
 -- How many lines a text takes once wrapped to a width. FTL gives the wrapped text's size: its height over the height
 -- of one line. Without it, the width over the room, which can be one line short.
 function ui.lineCount(font, w, value)
+    value = ui.glyphs(font, value)
     font = ui.font(font, value)
     local ok, lines = pcall(function()
         local measure = Graphics.freetype.easy_measurePrintLines
@@ -110,7 +138,7 @@ end
 function ui.text(font, x, y, maxWidth, tone, value, alpha)
     maxWidth = math.max(8, maxWidth)
     Graphics.CSurface.GL_SetColor(ui.color(tone, alpha))
-    value = fit(font, tostring(value), maxWidth)
+    value = fit(font, ui.glyphs(font, value), maxWidth)
     Graphics.freetype.easy_printAutoShrink(ui.font(font, value), x, y, maxWidth, false, value)
 end
 
@@ -154,7 +182,8 @@ function ui.textCenterTwoLines(...) twoLines(ui.textCenter, ...) end
 
 function ui.wrapped(font, x, y, maxWidth, tone, value, alpha)
     Graphics.CSurface.GL_SetColor(ui.color(tone, alpha))
-    Graphics.freetype.easy_printAutoNewlines(ui.font(font, value), x, y, math.max(8, maxWidth), tostring(value))
+    value = ui.glyphs(font, value)
+    Graphics.freetype.easy_printAutoNewlines(ui.font(font, value), x, y, math.max(8, maxWidth), value)
 end
 
 function ui.bar(x, y, w, h, ratio, tone)

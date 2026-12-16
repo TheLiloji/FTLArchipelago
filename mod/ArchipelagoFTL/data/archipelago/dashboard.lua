@@ -1436,7 +1436,7 @@ local function drawCrewCards(x, y, w, bottom, rows)
     local columns = #cards > 8 and 6 or 4
     local cardW = math.floor((w - GAP * (columns - 1)) / columns)
     local narrow = columns == 6
-    local cardH = narrow and 106 or 128
+    local cardH = narrow and 114 or 128
     local lines = {}
     for index, box in ipairs(cards) do
         local line = lines[math.floor((index - 1) / columns) + 1] or {}
@@ -1463,11 +1463,12 @@ local function drawCrewCards(x, y, w, bottom, rows)
                         0, SPRITE / texture.width, 0, SPRITE / texture.height,
                         done and 1 or 0.45, Graphics.GL_Color(1, 1, 1, 1), false)
                 end
-                ui.textCenterTwoLines(10, cx + cardW / 2, ry + cardH - 46, cardW - 12, 13,
+                ui.textCenterTwoLines(10, cx + cardW / 2, ry + cardH - (narrow and 50 or 46), cardW - 12, 13,
                     done and "good" or "text", box.text)
                 local status = done and (contentOf(box.checks[1].key) or apT("dash.crew.done"))
                     or apT("dash.crew.waiting")
-                ui.textCenterTwoLines(9, cx + cardW / 2, ry + cardH - (narrow and 18 or 28), cardW - 12, 11,
+                -- Two lines of status end above the card's bar.
+                ui.textCenterTwoLines(9, cx + cardW / 2, ry + cardH - (narrow and 22 or 28), cardW - 12, 11,
                     done and "good" or "dim", status)
             end
         end)
