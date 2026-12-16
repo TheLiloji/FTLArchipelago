@@ -447,7 +447,7 @@
     "crew.waiting.new": "A new crew member waits for a free seat and comes aboard as soon as your crew has room.",
     "dash.need_run": "Start a run to see this.",
     "dash.run.crew_waiting": "Crew waiting for a free seat: {n}",
-    "dash.ships.filter": "Unlocked only (U)",
+    "dash.ships.filter": "Unlocked only",
     "loadout.nothing_yet": "Run start menu: nothing to pick yet. Weapons and Drones received {times}, crew and systems will show up here.",
     "loadout.system.swap": "{name} (replaces {old})",
     "restart.wait": "This can take up to a minute.",

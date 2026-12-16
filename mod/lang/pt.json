@@ -447,7 +447,7 @@
     "crew.waiting.new": "Um novo tripulante espera um lugar livre e embarca assim que houver espaço.",
     "dash.need_run": "Comece uma partida para ver isto.",
     "dash.run.crew_waiting": "Tripulantes à espera de lugar: {n}",
-    "dash.ships.filter": "Só desbloqueadas (U)",
+    "dash.ships.filter": "Só desbloqueadas",
     "loadout.nothing_yet": "Menu de início: ainda não há nada para escolher. Armas e drones recebidos {times}, tripulação e sistemas aparecerão aqui.",
     "loadout.system.swap": "{name} (substitui {old})",
     "restart.wait": "Isto pode levar até um minuto.",

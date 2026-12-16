@@ -54,9 +54,18 @@ function ui.width(font, value)
     return Graphics.freetype.easy_measureWidth(ui.font(font, value), tostring(value))
 end
 
--- How many lines a text takes once wrapped to a width.
+-- How many lines a text takes once wrapped to a width. FTL gives the wrapped text's size: its height over the height
+-- of one line. Without it, the width over the room, which can be one line short.
 function ui.lineCount(font, w, value)
-    return Graphics.freetype.easy_measurePrintLines(ui.font(font, value), 0, 0, w, tostring(value))
+    font = ui.font(font, value)
+    local ok, lines = pcall(function()
+        local measure = Graphics.freetype.easy_measurePrintLines
+        local all, one = measure(font, 0, 0, w, tostring(value)), measure(font, 0, 0, w, "A")
+        if one.y <= 0 then return nil end
+        return math.max(1, math.floor(all.y / one.y + 0.5))
+    end)
+    if ok and lines then return lines end
+    return math.max(1, math.ceil(Graphics.freetype.easy_measureWidth(font, tostring(value)) / math.max(1, w)))
 end
 
 
