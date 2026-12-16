@@ -1,6 +1,4 @@
-local DASH = { x = 126, y = 1, w = 1028, h = 657 }
--- Where the pages draw, under the tabs.
-local CONTENT_Y = 114
+local DASH = { x = 16, y = 0, w = 1252, h = 714 }
 local DASH_PAGES = { "overview", "ships", "systems", "checks", "journal" }
 
 local function dashboardSeed()
@@ -77,8 +75,9 @@ test("dashboard: the CLOSE button closes it", function()
     openDashboard(1)
     local close = apDashboardAreaForTesting("close")
     check(close ~= nil and sim.drawnText(apT("dash.close")), "the close button is drawn")
-    for _, area in pairs({ apDashboardAreaForTesting("tab:1") }) do
-        check(area.y >= close.y + close.h or area.x + area.w <= close.x, "it covers no tab")
+    for index = 1, 6 do
+        local area = apDashboardAreaForTesting("tab:" .. index)
+        check(area.y + area.h + 8 <= close.y, "it stands apart under the page buttons (" .. index .. ")")
     end
     sim.click(close.x + close.w / 2, close.y + close.h / 2)
     check(not apDashboardOpen(), "a click on it closes the dashboard")
@@ -120,8 +119,8 @@ test("dashboard: arrows, digits and clicks on tabs change page; Esc and a click 
     sim.keyDown(Defines.SDL.KEY_ESCAPE)
     check(not apDashboardOpen(), "Esc closes it")
     openDashboard("overview")
-    sim.click(20, 20)
-    check(not apDashboardOpen(), "a click outside closes it")
+    sim.click(130, 716)
+    check(not apDashboardOpen(), "a click outside closes it, under the small window on the left")
 end)
 
 test("dashboard: the overview gathers the goal, the checks, the links and the latest items", function()
@@ -157,15 +156,17 @@ test("dashboard: the ships page shows the unlocked layouts and the checks left p
     check(sim.drawnText(apT("dash.ships.header", { done = 1, total = 28 })), "one layout out of twenty-eight")
     check(sim.drawnText(apT("dash.ships.remaining", { n = 2 })), "the Kestrel still has its two checks")
     check(sim.drawnText(apT("dash.ships.type", { letter = "C" })), "layouts are named by type")
-    local good, green = apDashboardToneForTesting("good"), 0
-    good = { r = good[1], g = good[2] }
-    for _, line in ipairs(sim.rects) do
-        local tint = line.color
-        if line.h == 1 and tint and tint.r == good.r and tint.g == good.g and line.w > 100 then
-            green = green + 1
-        end
+    -- Each ship is a window named on its label; the one to play writes what is left in the text colour, a ship
+    -- not received yet in the dim one.
+    local textTone, dimTone = apDashboardToneForTesting("text"), apDashboardToneForTesting("dim")
+    local kestrelLeft, otherLeft
+    for _, draw in ipairs(sim.draws) do
+        if draw.text == apT("dash.ships.remaining", { n = 2 }) then kestrelLeft = draw.color end
+        if draw.text == apT("dash.ships.clear") then otherLeft = otherLeft or draw.color end
     end
-    check(green >= 4, "a ship with checks to play has its whole rim in green, two pixels thick, not a stripe on its left")
+    check(sim.drawnText(apShipLabel("PLAYER_SHIP_HARD")), "the Kestrel has its window, named")
+    check(kestrelLeft ~= nil and math.abs(kestrelLeft.r - textTone[1]) < 0.01, "its checks left are in the text colour")
+    check(otherLeft == nil or math.abs(otherLeft.r - dimTone[1]) < 0.01, "a ship not received stays dim")
     closeDashboard()
 end)
 
@@ -284,8 +285,8 @@ test("dashboard: the checks page draws a box per check, and pointing at one name
     pointAt(boxDraw("2"))
     check(sim.drawnText("Archipelago Shop 02"), "pointing at a box names its check")
 
-    local rowH = 46
-    sim.click(DASH.x + 20 + 40, CONTENT_Y + (rowH + 6) + 10)
+    local second = apDashboardAreaForTesting("cat:2")
+    sim.click(second.x + 40, second.y + 10)
     sim.renderGui()
     check(sim.drawnText(apSystemLabel("shields")), "the systems category has a row per system")
     check(boxDraw("1") ~= nil and boxDraw("2") ~= nil, "with a box per level, the install first")
@@ -502,7 +503,8 @@ test("dashboard: the ship flown comes first, with what is left for it and in thi
     end
     check(kestrelY ~= nil and engiY ~= nil and kestrelY < engiY, "the ship flown is the first row")
 
-    sim.click(DASH.x + 20 + 40, CONTENT_Y + 46 + 6 + 10)
+    local sectors = apDashboardAreaForTesting("cat:2")
+    sim.click(sectors.x + 40, sectors.y + 10)
     sim.renderGui()
     check(sim.drawnText(apT("dash.checks.ship", { ship = kestrel .. " A" })), "sectors are counted per layout")
     check(sim.drawnText(apT("dash.checks.remaining", { n = 2 })), "the layout A has two sectors left")
@@ -1026,7 +1028,7 @@ test("dashboard: TAB in the hangar opens it on the ships page, without pausing, 
     check(apDashboardOpen(), "TAB opens it in the hangar")
     sim.renderMenu()
     check(sim.drawnText(apT("dash.ships.header", { done = 0, total = 28 }):sub(1, 10)), "on the ships page")
-    check(sim.drawnText(apT("dash.footer.hangar")), "and the footer does not say the game is paused")
+    check(sim.drawnText(apUi.upper(apT("dash.close"))), "with its CLOSE button")
     equals(gui.bPaused, false, "there is no game to pause")
     sim.keyDown(Defines.SDL.KEY_TAB)
     check(not apDashboardOpen(), "TAB closes it")
@@ -1409,19 +1411,10 @@ test("dashboard look: the game's own pictures and buttons, the way its Options w
     sim.images = {}
     openDashboard("overview")
     local seen = gamePictures()
-    -- Vanilla: Trapper's frame. Multiverse: the game's own (blue) Options window and its tab.
-    local multiverse = _G.apGameName == "FTL Multiverse"
-    check((seen[multiverse and "optionsUI_new.png" or "dash_frame.png"] or 0) > 0, "the window and its tab")
-    check((seen[multiverse and "dash_frame.png" or "optionsUI_new.png"] or 0) == 0, "and not the other build's")
-    check((seen["dash_hex.png"] or 0) > 0, "on Trapper's honeycomb ground")
-    local rim, corners = apDashboardToneForTesting("panel_edge"), 0
-    for _, dot in ipairs(sim.rects) do
-        local tint = dot.color
-        if dot.w == 1 and dot.h == 1 and tint and tint.r == rim[1] and tint.g == rim[2] and tint.b == rim[3] then
-            corners = corners + 1
-        end
-    end
-    check(corners >= 8 * 5, "they are plain cards whose thin dull rim cuts each corner")
+    -- Every window is the game's Options window (blue under Multiverse), each with its label and its well.
+    check((seen["optionsUI_new.png"] or 0) >= 9 * 12, "the overview is a dozen of the game's windows")
+    check((seen["dash_frame.png"] or 0) == 0, "Trapper's whole-screen frame is gone")
+    check((seen["dash_hex.png"] or 0) > 0, "Trapper's honeycomb lies in the wells")
     check((seen["optionsUI/escape_main.png"] or 0) >= 7, "each page button sits in a slot of the pause menu, the page in a dark well")
     check((seen["optionsUI/defaults_base.png"] or 0) == 0, "CLOSE no longer hangs in a tab under the window")
     for name in pairs(seen) do
@@ -1470,27 +1463,23 @@ test("dashboard look: Multiverse's colours under Multiverse, and only in the das
     equals(string.format("%.2f", apUi.color("border").b), string.format("%.2f", blue.b), "the other screens keep theirs")
 end)
 
-test("dashboard: a long footer drops its wide gaps, then its last part, instead of cutting a word", function()
+test("dashboard: in every language, each page button on the left holds its whole word", function()
     sim.startRun(true)
     dashboardSeed()
-    -- FTL's size 9 font is wider than the simulator's: about 6 pixels a letter.
-    local measure = Graphics.freetype.easy_measureWidth
-    Graphics.freetype.easy_measureWidth = function(size, value) return #tostring(value) * 6 end
-    for _, code in ipairs({ "fr", "de" }) do
+    for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
         apLangSet(code, "test")
         openDashboard("ships")
-        local footer
-        for _, draw in ipairs(sim.draws) do
-            if tostring(draw.text):find(apT("dash.footer"):match("^(.-)%s%s"), 1, true) then footer = draw end
+        local names = { "dash.tab.overview", "dash.tab.ships", "dash.tab.systems", "dash.tab.checks",
+                        "dash.tab.journal", "dash.tab.chat" }
+        for index, key in ipairs(names) do
+            local area = apDashboardAreaForTesting("tab:" .. index)
+            local word = apUi.upper((apT(key, { n = "" }):gsub("^%s+", "")))
+            check(area ~= nil and apUi.width(apUi.FONT_BUTTON, word) <= area.w - 8,
+                code .. ": " .. word .. " fits its button")
         end
-        check(footer ~= nil, code .. ": the footer is drawn")
-        if footer then
-            check(Graphics.freetype.easy_measureWidth(9, footer.text) <= footer.maxWidth,
-                code .. ": the footer fits its room (" .. tostring(footer.text) .. ")")
-            check(not footer.text:find("%.%.%.$"), code .. ": no word is cut")
-        end
+        local close = apDashboardAreaForTesting("close")
+        check(apUi.width(apUi.FONT_BUTTON, apUi.upper(apT("dash.close"))) <= close.w - 8, code .. ": and CLOSE too")
     end
-    Graphics.freetype.easy_measureWidth = measure
     apLangSet("en", "test")
     closeDashboard()
 end)

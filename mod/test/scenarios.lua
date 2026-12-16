@@ -678,7 +678,7 @@ test("language: the dashboard follows the language", function()
     sim.renderGui()
 
     check(sim.drawnText("VAISSEAUX"), "headers are translated")
-    check(sim.drawnText("TAB ou Échap"), "so is the footer line")
+    check(sim.drawnText("FERMER"), "so is the close button")
     check(not sim.drawnText("TAB or Esc"), "no leftover English")
 
     apToggleHud()
@@ -7242,11 +7242,10 @@ test("screen: the panel fits in its box, even packed full", function()
     for _, page in ipairs({ "overview", "ships", "systems" }) do
         apDashboardPage(page)
         sim.renderGui()
-        -- The window is cut from the game's Options window: its box is the area a click must hit to keep it open.
+        -- The windows are cut from the game's Options window: their box is the area a click must hit to keep it open.
         local box
         for _, image in ipairs(sim.images) do
-            local frame = _G.apGameName == "FTL Multiverse" and "optionsUI_new.png" or "dash_frame.png"
-            if tostring(image.texture.name) == frame then
+            if tostring(image.texture.name) == "optionsUI_new.png" then
                 box = apDashboardAreaForTesting("window")
             end
         end
@@ -7258,7 +7257,7 @@ test("screen: the panel fits in its box, even packed full", function()
             end
         end
         check(#outside == 0, page .. ": " .. #outside .. " line(s) outside the box: " .. (outside[1] or ""))
-        check(box ~= nil and box.y + box.h <= 710, page .. ": and the box itself doesn't go off-screen")
+        check(box ~= nil and box.y + box.h <= 720, page .. ": and the box itself doesn't go off-screen")
     end
     apToggleHud()
 end)
@@ -7593,7 +7592,7 @@ test("tutorial with the dashboard open: the banner goes on top", function()
     local bannerRow, panelRow
     for i, line in ipairs(sim.drawn) do
         if line:find(apT("tutorial.blocked"), 1, true) then bannerRow = i end
-        if line:find(apT("dash.footer"), 1, true) then panelRow = i end
+        if line:find(apUi.upper(apT("dash.close")), 1, true) then panelRow = i end
     end
     check(bannerRow ~= nil and panelRow ~= nil, "both are drawn")
     check(bannerRow > panelRow, "the banner comes last, so on top: it stays readable")
