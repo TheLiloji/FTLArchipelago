@@ -586,6 +586,22 @@ local function profileSeedChange()
     sim.quitCalled = false
 end
 
+test("save profiles: in every language each word of the seed question stays inside its button", function()
+    profileSeedChange()
+    for _, lang in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(lang, "test")
+        sim.renderMenu()
+        local yes, no = apConnectAreaForTesting("resetYes"), apConnectAreaForTesting("resetNo")
+        for _, pair in ipairs({ { yes, "reset.yes.profile" }, { no, "reset.no" } }) do
+            local word = apUi.upper(apT(pair[2]))
+            check(sim.drawnText(word), lang .. ": " .. word .. " is drawn")
+            check(apUi.width(apUi.FONT_BUTTON, word) <= pair[1].w - 8, lang .. ": " .. word .. " fits its button")
+        end
+        check(yes.y + yes.h <= no.y or yes.x + yes.w <= no.x, lang .. ": the two buttons do not overlap")
+    end
+    apLangSet("en", "test")
+end)
+
 test("save profiles: a new seed gets its own save, the current one is kept, nothing is erased", function()
     profileSeedChange()
     sim.renderMenu()
