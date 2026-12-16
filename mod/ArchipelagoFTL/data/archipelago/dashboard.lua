@@ -498,9 +498,7 @@ end
 
 local function drawNoSeed(x, y, w)
     text(12, x + 16, y + 14, w - 32, "warn", apT("hud.no_seed"))
-    Graphics.CSurface.GL_SetColor(color("dim"))
-    Graphics.freetype.easy_printAutoNewlines(10, x + 16, y + 44, w - 32,
-        apT("hud.no_seed.how") .. "\n" .. apT("hud.no_seed.solo"))
+    ui.wrapped(10, x + 16, y + 44, w - 32, "dim", apT("hud.no_seed.how") .. "\n" .. apT("hud.no_seed.solo"))
 end
 
 -- A count with its gauge, the label on the left and the count on the right: pips when there are a few, a bar
@@ -738,8 +736,7 @@ local function drawRunCard(x, y, w, h, lines)
     x, y, w, h = pane(x, y, w, h, "dash.run.title")
     local lineY = y + 32
     for _, line in ipairs(lines) do
-        Graphics.CSurface.GL_SetColor(color(line.tone))
-        Graphics.freetype.easy_printAutoNewlines(10, x + 16, lineY, w - 32, apT(line.key, line.params))
+        ui.wrapped(10, x + 16, lineY, w - 32, line.tone, apT(line.key, line.params))
         lineY = lineY + runLineHeight(line, w)
     end
 end
@@ -773,8 +770,7 @@ local function drawRecentCard(x, y, w, h)
     x, y, w, h = pane(x, y, w, h, "dash.recent.title")
     local history = _G.apReceivedHistory or {}
     if #history == 0 then
-        Graphics.CSurface.GL_SetColor(color("dim"))
-        Graphics.freetype.easy_printAutoNewlines(10, x + 16, y + 34, w - 32, apT("dash.recent.none"))
+        ui.wrapped(10, x + 16, y + 34, w - 32, "dim", apT("dash.recent.none"))
         return
     end
     local lineY = y + 32
@@ -1679,8 +1675,7 @@ local function drawJournal(x, y, w, h)
     local listH = ph - 42
     local history = _G.apReceivedHistory or {}
     if #history == 0 then
-        Graphics.CSurface.GL_SetColor(color("dim"))
-        Graphics.freetype.easy_printAutoNewlines(10, x + 16, y + 20, pw - 32, apT("dash.recent.none"))
+        ui.wrapped(10, x + 16, y + 20, pw - 32, "dim", apT("dash.recent.none"))
     else
         -- A bundle lists what it brought, one line each, under its own name.
         local rows = {}
@@ -1733,8 +1728,7 @@ local function drawJournal(x, y, w, h)
     local hx, hy, hw, hh = pane(x0 + colW - OVERLAP, y0, w - colW + OVERLAP, h0, "hud.hints")
     local hints = _G.apHintsForDisplay and apHintsForDisplay(200) or {}
     if #hints == 0 then
-        Graphics.CSurface.GL_SetColor(color("dim"))
-        Graphics.freetype.easy_printAutoNewlines(10, hx + 16, hy + 32, hw - 32, apT("dash.hints.none"))
+        ui.wrapped(10, hx + 16, hy + 32, hw - 32, "dim", apT("dash.hints.none"))
     else
         -- Location and item names are long: each hint gets two lines rather than an ellipsis.
         scrollList("journal:hints", { x = hx + 16, y = hy + 32, w = hw - 32, h = hh - 42 }, hints, 34,
@@ -1793,8 +1787,7 @@ local function drawChat(x0, y0, w0, h0)
     end
     lines = rows
     if #lines == 0 then
-        Graphics.CSurface.GL_SetColor(color("dim"))
-        Graphics.freetype.easy_printAutoNewlines(10, x + 16, listY + 14, w - 32, apT("chat.empty"))
+        ui.wrapped(10, x + 16, listY + 14, w - 32, "dim", apT("chat.empty"))
     else
         scrollList("chat", { x = x + 16, y = listY + 12, w = w - 32, h = listH - 24 }, lines, 20,
             function(line, rx, ry, rw)

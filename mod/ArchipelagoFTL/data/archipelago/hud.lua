@@ -267,6 +267,8 @@ local function foldedLine()
     end
     local w = math.min(ui.width(10, text), COLUMN.w - 40)
     local left = math.floor(CENTRE - (w + 14) / 2)
+    -- A dark strip like the notifications': the line stays readable over a bright menu picture (Multiverse).
+    ui.rect(left - 10, FOLDED_LINE_Y - 4, w + 34, 22, "window", 0.75)
     ui.rect(left, FOLDED_LINE_Y + 3, 8, 8, tone)
     ui.text(10, left + 14, FOLDED_LINE_Y, w, "text", text)
 end

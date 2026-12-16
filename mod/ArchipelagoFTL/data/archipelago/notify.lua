@@ -17,7 +17,8 @@ local TOAST = {
 
 local AREA = {
     run = { x = 12, bottom = 588 },
-    menu = { x = 22, top = 156 },
+    -- The home screen's notifications stop above 548: Multiverse draws its band of planets from 555 down.
+    menu = { x = 22, top = 156, bottom = 548 },
 }
 
 local toasts = {}
@@ -76,7 +77,7 @@ end
 local function toastHeight(text, w)
     local lines
     local ok, size = pcall(function()
-        return Graphics.freetype.easy_measurePrintLines(10, 0, 0, w, text)
+        return apUi.lineCount(10, w, text)
     end)
     if ok and size ~= nil and tonumber(size.y) then
         lines = math.max(1, math.floor((size.y + 4) / 14))
@@ -112,6 +113,7 @@ function apDrawToasts()
         local left = toast.life - toast.age
         local alpha = left < TOAST.fade and math.max(0, left / TOAST.fade) or 1
         local top = area == "menu" and y or (y - h)
+        if area == "menu" and top + h > AREA.menu.bottom then break end
         local x = AREA[area].x
         -- A plain dark strip with a thin coloured mark: several at once must stay quiet, no rim around them.
         ui.rect(x, top, w, h, "window", (area == "menu" and 0.7 or 0.92) * alpha)

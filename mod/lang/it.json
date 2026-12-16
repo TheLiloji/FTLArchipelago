@@ -509,7 +509,7 @@
     "home.module.again": "Clicca qui per vedere cosa copiare.",
     "home.module.why": "FTL usa la libreria di Hyperspace, quindi non può collegarsi a un multiworld. Il gestore di mod la rimette a ogni clic su Apply.",
     "home.module.step1": "Chiudi FTL.",
-    "home.module.step2": "Windows: copia Hyperspace.dll dalla release di FTL Archipelago nella cartella di FTL (dove si trova FTL.exe) e sostituisci il file.",
+    "home.module.step2": "Windows: copia Hyperspace.dll dalla release di FTL Archipelago nella cartella di FTL (dove si trova FTLGame.exe) e sostituisci il file.",
     "home.module.step3": "Linux: copia Hyperspace.1.6.13.amd64.so (1.6.12 per GOG o Humble) dalla release nella cartella data di FTL e sostituisci il file.",
     "home.module.step4": "Riavvia FTL.",
     "home.module.demo": "La modalità demo funziona anche senza.",

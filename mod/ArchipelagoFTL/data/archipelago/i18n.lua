@@ -165,6 +165,21 @@ script.on_internal_event(Defines.InternalEvents.MAIN_MENU, function()
     end
 end)
 
+-- A language changed in the game's Options shows at once on the home screen, not at the next launch.
+local seenSetting = nil
+script.on_render_event(Defines.RenderEvents.MAIN_MENU, function() end, function()
+    local ok, raw = pcall(function() return tostring(Hyperspace.Settings.language) end)
+    if not ok then return end
+    if seenSetting ~= nil and raw ~= seenSetting and state.source ~= "yaml" then
+        local previous = state.code
+        apLangResolve(nil)
+        if state.code ~= previous then
+            log(TAG .. "language changed in the game's options: " .. previous .. " -> " .. state.code)
+        end
+    end
+    seenSetting = raw
+end)
+
 log(TAG .. "language module loaded (console: LUA apLangStatus())")
 
 local SPECIAL_TITLES = {

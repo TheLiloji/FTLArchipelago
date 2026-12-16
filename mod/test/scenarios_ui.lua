@@ -851,3 +851,28 @@ test("a label too long for one line goes on two instead of being cut", function(
     ui.textTwoLines(10, 0, 20, 400, 14, "text", "Rocky")
     equals(#sim.draws, 1, "a label that fits stays on one line")
 end)
+
+test("text: under Multiverse a line with accented letters leaves fonts 5, 10 and 13 for font 0", function()
+    local game = _G.apGameName
+    _G.apGameName = "FTL Multiverse"
+    equals(apUi.font(10, "Schließe FTL"), 0, "German in the small font: font 0, which has every letter")
+    equals(apUi.font(13, "está"), 0, "Spanish in font 13 too")
+    equals(apUi.font(10, "Close FTL"), 10, "plain English keeps its font")
+    equals(apUi.font(12, "für"), 12, "and font 12 has the letters")
+    _G.apGameName = "FTL: Faster Than Light"
+    equals(apUi.font(10, "Schließe FTL"), 10, "the base game's font 10 has them all")
+    _G.apGameName = game
+end)
+
+test("language: a language picked in the game's Options shows on the home screen at once", function()
+    apContractResetForTesting()
+    sim.gameLanguage = "en"
+    apLangResolve(nil)
+    sim.renderMenu()
+    sim.gameLanguage = "fr"
+    sim.renderMenu()
+    equals(apLangCode(), "fr", "the next frame of the home screen is in French")
+    sim.gameLanguage = ""
+    sim.renderMenu()
+    apLangSet("en", "test")
+end)
