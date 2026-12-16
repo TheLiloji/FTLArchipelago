@@ -325,7 +325,6 @@ test("dashboard: the checks page draws a box per check, and pointing at one name
     check(sim.drawnText(apT("dash.checks.any_ship")), "a shop sold anywhere has one row for any ship")
     check(boxDraw("2") ~= nil and boxDraw("60") ~= nil, "a box per slot, all of them on screen")
     check(not sim.drawnText("Archipelago Shop 02"), "names wait for the mouse")
-    check(sim.drawnText(apT("dash.checks.hover")), "and the page says so")
     pointAt(boxDraw("2"))
     check(sim.drawnText("Archipelago Shop 02"), "pointing at a box names its check")
 

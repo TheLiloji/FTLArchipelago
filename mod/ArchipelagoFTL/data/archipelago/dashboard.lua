@@ -1417,8 +1417,8 @@ end
 local function drawPointed(x, y, w, complete)
     local box = state.pointed
     if box == nil then
+        -- Nothing about the mouse: the boxes show it themselves when pointed at.
         if complete then text(10, x, y, w, "good", apT("dash.checks.all_done")) end
-        text(9, x, y + (complete and 18 or 0), w, "dim", apT("dash.checks.hover"))
         return
     end
     for index, check in ipairs(box.checks) do
