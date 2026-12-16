@@ -511,7 +511,7 @@
     "home.module.again": "Click here to see what to copy.",
     "home.module.why": "FTL is running Hyperspace's own library, so it can't reach a multiworld. The mod manager puts that library back each time you click Apply.",
     "home.module.step1": "Close FTL.",
-    "home.module.step2": "Windows: copy Hyperspace.dll from the FTL Archipelago release into the FTL folder (where FTL.exe is) and replace the file.",
+    "home.module.step2": "Windows: copy Hyperspace.dll from the FTL Archipelago release into the FTL folder (where FTLGame.exe is) and replace the file.",
     "home.module.step3": "Linux: copy Hyperspace.1.6.13.amd64.so (1.6.12 for GOG or Humble) from the release into FTL's data folder and replace the file.",
     "home.module.step4": "Start FTL again.",
     "home.module.demo": "Demo mode works without it.",

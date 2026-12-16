@@ -40,8 +40,23 @@ function ui.outline(x, y, w, h, tone, thickness)
     Graphics.CSurface.GL_DrawRectOutline(x, y, w, h, ui.color(tone), thickness or 1)
 end
 
+-- Multiverse ships its own fonts 5, 10 and 13, without the letters French does not use (ß ü í á ò ã...): a line
+-- holding any accented letter is written in font 0 there, the same small font with every letter.
+local THIN_FONTS = { [5] = true, [10] = true, [13] = true }
+function ui.font(font, value)
+    if THIN_FONTS[font] and _G.apGameName == "FTL Multiverse" and tostring(value):find("[\128-\255]") then
+        return 0
+    end
+    return font
+end
+
 function ui.width(font, value)
-    return Graphics.freetype.easy_measureWidth(font, tostring(value))
+    return Graphics.freetype.easy_measureWidth(ui.font(font, value), tostring(value))
+end
+
+-- How many lines a text takes once wrapped to a width.
+function ui.lineCount(font, w, value)
+    return Graphics.freetype.easy_measurePrintLines(ui.font(font, value), 0, 0, w, tostring(value))
 end
 
 
@@ -86,7 +101,8 @@ end
 function ui.text(font, x, y, maxWidth, tone, value, alpha)
     maxWidth = math.max(8, maxWidth)
     Graphics.CSurface.GL_SetColor(ui.color(tone, alpha))
-    Graphics.freetype.easy_printAutoShrink(font, x, y, maxWidth, false, fit(font, tostring(value), maxWidth))
+    value = fit(font, tostring(value), maxWidth)
+    Graphics.freetype.easy_printAutoShrink(ui.font(font, value), x, y, maxWidth, false, value)
 end
 
 function ui.textRight(font, right, y, maxWidth, tone, value, alpha)
@@ -129,7 +145,7 @@ function ui.textCenterTwoLines(...) twoLines(ui.textCenter, ...) end
 
 function ui.wrapped(font, x, y, maxWidth, tone, value, alpha)
     Graphics.CSurface.GL_SetColor(ui.color(tone, alpha))
-    Graphics.freetype.easy_printAutoNewlines(font, x, y, math.max(8, maxWidth), tostring(value))
+    Graphics.freetype.easy_printAutoNewlines(ui.font(font, value), x, y, math.max(8, maxWidth), tostring(value))
 end
 
 function ui.bar(x, y, w, h, ratio, tone)
@@ -426,13 +442,21 @@ end
 
 maskCorners = function(area)
     local pic = ui.gamePicture("escape")
-    ui.buttonCorners(area, function(x, y, w, h)
+    local function paint(x, y, w, h)
         if pic then
             ui.blitPart(pic, 21, 22, 1, 1, x, y, w, h)
         else
             ui.rect(x, y, w, h, "card")
         end
-    end)
+    end
+    ui.buttonCorners(area, paint)
+    -- The slot's right side comes from the picture's right edge, one pixel further out: its chamfer leaves a
+    -- light diagonal just beyond the triangles above (seen on Windows and Linux alike).
+    local right, top, bottom = area.x + area.w + 4, area.y - 4, area.y + area.h + 4
+    for row = 0, CORNER do
+        paint(right - (CORNER + 1 - row), top + row, 1, 1)
+        paint(right - (CORNER + 1 - row), bottom - 1 - row, 1, 1)
+    end
 end
 
 -- A tick box drawn in the colours of FTL's top bar buttons: light rim, dark inside, yellow when ticked or under
