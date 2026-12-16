@@ -120,6 +120,7 @@
     "dash.status.solo": "Demomodus",
     "dash.system.aboard": "{received}/{total}, Bauplan fehlt",
     "dash.system.locked": "Gesperrt",
+    "dash.system.on_board": "An Bord",
     "dash.system.start": "+{n} beim Start",
     "dash.systems.header": "Systeme: {done} von {total} freigeschaltet",
     "dash.systems.reactor": "Reaktor +{n} beim Start",

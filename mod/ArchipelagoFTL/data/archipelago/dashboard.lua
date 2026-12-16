@@ -1129,8 +1129,11 @@ local function drawSystems(x, y, w, h)
         local counted = row.aboard or row.received > 0
         if row.locked and counted and known then
             status = apT("dash.system.aboard", { received = row.received, total = row.total })
+        elseif row.locked and row.received > 0 then
+            -- No known count of upgrades (no progressive upgrades in this seed, or the demo): never a "?".
+            status = apT(row.received == 1 and "hud.system.received.one" or "hud.system.received", { n = row.received })
         elseif row.locked and counted then
-            status = apT("dash.system.aboard", { received = row.received, total = "?" })
+            status = apT("dash.system.on_board")
         elseif row.locked then
             status = apT("dash.system.locked")
         elseif full then
