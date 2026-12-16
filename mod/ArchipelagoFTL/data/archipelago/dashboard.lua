@@ -961,7 +961,8 @@ local function drawShipPane(row, x, y, w, h)
     local miniH = math.floor(miniW * 121 / 191)
     local mx = wx + math.floor((ww - (count * miniW + (count - 1) * miniGap)) / 2)
     local wellH = ph - 22
-    local contentH = miniH + 18 + 18 + ((passes ~= nil or row.victoryCounts) and 14 or 0)
+    -- Room for the line under the count in every window, used or not: the pictures of a row stay level.
+    local contentH = miniH + 18 + 18 + 14
     local my = wy + math.max(6, math.floor((wellH - contentH) / 2))
     for _, layout in ipairs(row.layouts) do
         if not ui.shipMini(layout.name, mx, my, miniW, miniH, layout.unlocked and (spent and 0.5 or 1) or 0.3) then
