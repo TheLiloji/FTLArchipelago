@@ -477,6 +477,18 @@ local function geometry()
     g.resetYes = { x = QUESTION.x + ui.GAME_RIM + PAD, y = buttonsTop, w = buttonWidth, h = QUESTION_BUTTON_H }
     g.resetNo = { x = QUESTION.x + ui.GAME_RIM + PAD + buttonWidth + 18, y = buttonsTop, w = buttonWidth,
                   h = QUESTION_BUTTON_H }
+    -- A word too long for half the window (German "EIGENEN SPIELSTAND NUTZEN"): one button over the other, each the
+    -- whole width, so the word stays inside its button.
+    local asked = currentQuestion()
+    if asked ~= nil then
+        local widest = math.max(ui.width(ui.FONT_BUTTON, ui.upper(apT(asked.yes))),
+            ui.width(ui.FONT_BUTTON, ui.upper(apT(asked.no))))
+        if widest > buttonWidth - 16 then
+            local full = buttonWidth * 2 + 18
+            g.resetYes = { x = g.resetYes.x, y = buttonsTop - QUESTION_BUTTON_H - 8, w = full, h = QUESTION_BUTTON_H }
+            g.resetNo = { x = g.resetYes.x, y = buttonsTop, w = full, h = QUESTION_BUTTON_H }
+        end
+    end
 
     -- The missing module's window: its steps, then two buttons, centred on the screen.
     local mw = MODULE_W - ui.GAME_RIM * 2 - PAD * 2 - 8
