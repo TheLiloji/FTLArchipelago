@@ -9,7 +9,7 @@ art: the logo is too small to read inside them.
 
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "art" / "ftl_archipelago_logo.png"
@@ -71,11 +71,32 @@ def centred(icon: Image.Image, size) -> Image.Image:
     return canvas
 
 
+# The menu logo sits on whatever picture the menu shows, often a bright planet: a dark rim drawn under it
+# (a solid outline, then a soft shadow) keeps its pastel circles apart from the background. The rim is
+# RIM_MARGIN wider on each side than the logo's own 256 square.
+RIM_MARGIN = 32
+
+
+def rim(logo: Image.Image) -> Image.Image:
+    size = 256 + 2 * RIM_MARGIN
+    shape = Image.new("L", (size, size), 0)
+    shape.paste(logo.getchannel("A"), (RIM_MARGIN, RIM_MARGIN))
+    shape = shape.point(lambda a: 255 if a >= 128 else 0)
+    outline = shape.filter(ImageFilter.MaxFilter(19))
+    glow = shape.filter(ImageFilter.MaxFilter(31)).filter(ImageFilter.GaussianBlur(12)).point(lambda a: a * 0.7)
+    alpha = ImageChops.lighter(outline, glow)
+    out = Image.new("RGBA", (size, size), NIGHT[:3] + (0,))
+    out.putalpha(alpha)
+    return out
+
+
 def main() -> None:
     small = filled("shade")
     centred(outlined(shrink(small, 24), BLACK), (26, 26)).save(
         IMG / "systemUI" / "weapbox_icon_W_ap.png", optimize=True)
-    centred(filled("night"), (256, 256)).save(IMG / "ap_logo.png", optimize=True)
+    menu = centred(filled("night"), (256, 256))
+    menu.save(IMG / "ap_logo.png", optimize=True)
+    rim(menu).save(IMG / "ap_logo_rim.png", optimize=True)
     print("logo art written under", IMG)
 
 
