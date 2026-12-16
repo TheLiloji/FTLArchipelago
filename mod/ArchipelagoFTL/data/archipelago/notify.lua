@@ -75,16 +75,7 @@ function apNotifyPlaceRun()
 end
 
 local function toastHeight(text, w)
-    local lines
-    local ok, size = pcall(function()
-        return apUi.lineCount(10, w, text)
-    end)
-    if ok and size ~= nil and tonumber(size.y) then
-        lines = math.max(1, math.floor((size.y + 4) / 14))
-    else
-        lines = math.max(1, math.ceil(apUi.width(10, text) / w))
-    end
-    return 12 + lines * 14
+    return 12 + apUi.lineCount(10, w, text) * 14
 end
 
 -- FTL's own clock: SpeedFactor counts sixteenths of a second. A long stall (loading) does not wipe the messages.

@@ -1018,6 +1018,22 @@ _G.Graphics = {
             sim.draws[#sim.draws].centered = true
             return drawing
         end,
+        -- The wrapped text's size, word by word, as FTL breaks it: one line is the font's number in pixels.
+        easy_measurePrintLines = function(size, _, _, lineLength, text)
+            local measure = Graphics.freetype.easy_measureWidth
+            local lines, current, widest = 1, "", 0
+            for word in tostring(text):gmatch("%S+") do
+                local tried = current == "" and word or (current .. " " .. word)
+                if current ~= "" and measure(size, tried) > lineLength then
+                    widest = math.max(widest, measure(size, current))
+                    lines, current = lines + 1, word
+                else
+                    current = tried
+                end
+            end
+            widest = math.max(widest, measure(size, current))
+            return { x = widest, y = lines * (tonumber(size) or 10) }
+        end,
         easy_measureWidth = function(size, text)
             -- FTL's outlined button fonts are 14 and 19 pixels a letter, not half their number.
             local perLetter = ({ [62] = 14, [63] = 19 })[tonumber(size)]

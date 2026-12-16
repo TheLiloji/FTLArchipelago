@@ -852,6 +852,17 @@ test("a label too long for one line goes on two instead of being cut", function(
     equals(#sim.draws, 1, "a label that fits stays on one line")
 end)
 
+test("text: the lines of a wrapped text come from FTL's height, not from its width", function()
+    local measure = Graphics.freetype.easy_measurePrintLines
+    Graphics.freetype.easy_measurePrintLines = function(_, _, _, _, text)
+        return { x = 50, y = text == "A" and 15 or 30 }
+    end
+    equals(apUi.lineCount(9, 200, "2/7, manca il progetto"), 2, "FTL broke it in two though the width fits one line")
+    Graphics.freetype.easy_measurePrintLines = function() error("no such function") end
+    equals(apUi.lineCount(10, 100, string.rep("x", 30)), 2, "without it, the width over the room")
+    Graphics.freetype.easy_measurePrintLines = measure
+end)
+
 test("text: under Multiverse a line with accented letters leaves fonts 5, 10 and 13 for font 0", function()
     local game = _G.apGameName
     _G.apGameName = "FTL Multiverse"

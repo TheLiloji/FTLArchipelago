@@ -756,9 +756,11 @@ local function drawClassLegend(right, y, room)
         words[#words + 1] = { code = pair[1], word = word, w = width(9, word) }
         total = total + words[#words].w + (#words > 1 and 10 or 0)
     end
-    if total > room then
+    if total + 12 > room then
         return
     end
+    -- On a dark strip, so the grey of filler reads on the brown label as it does in the list.
+    rect(right - total - 6, y + 1, total + 12, 14, "window", 0.8)
     for index = #words, 1, -1 do
         local entry = words[index]
         textRight(9, right, y, entry.w, CLASS_TONE[entry.code], entry.word)
@@ -1092,7 +1094,7 @@ local function drawSystems(x, y, w, h)
             status = apT("hud.system.received", { n = row.received })
         end
         -- A long status (a translation) takes two lines rather than an ellipsis.
-        local statusLines = width(9, status) > innerW and 2 or 1
+        local statusLines = math.max(1, math.min(2, ui.lineCount(9, innerW, status)))
         local lines = statusLines + ((known and (not row.locked or counted)) and 1 or 0) + (row.start > 0 and 1 or 0)
         local ly = wy + math.floor((wh - lines * 16) / 2) + 2
         ui.wrapped(9, tx, ly, innerW, row.locked and "dim" or (full and "good" or "text"), status)
