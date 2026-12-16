@@ -1110,8 +1110,9 @@ function sim.drawnParagraph(value)
 end
 
 function sim.drawnText(fragment)
+    local plain = (_G.apUi and apUi.glyphs and _G.apGameName == "FTL Multiverse") and apUi.glyphs(10, fragment) or nil
     for _, line in ipairs(sim.drawn) do
-        if line:find(fragment, 1, true) then return true end
+        if line:find(fragment, 1, true) or (plain and line:find(plain, 1, true)) then return true end
     end
     return false
 end
