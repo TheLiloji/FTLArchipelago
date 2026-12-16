@@ -59,6 +59,27 @@ local function languageButtonAt(x, y)
     return false
 end
 
+-- FTL's welcome window opens over the home screen of a profile it has never seen. Without the module Lua cannot
+-- see it, and FTL's setting for it stays off: a profile the mod has never seen is taken as new, until the window's
+-- only choice (or the key 1, or Enter) closes it.
+local welcomeOpen = nil
+-- Its choice is the last line of its text: lower in the longer translations (y 377 in English, 397 in French).
+local WELCOME_CHOICE = { x = 340, y = 366, w = 400, h = 95 }
+local function welcomeGuessed()
+    if welcomeOpen == nil then
+        local ok, seen = pcall(function() return Hyperspace.metaVariables.ap_profile_seen end)
+        if not ok then
+            welcomeOpen = false
+        else
+            -- With the module the window itself is read (apNetMenuWindowOpen): no guess.
+            local _, open = pcall(function() return Hyperspace.App.menu.optionScreen.bOpen end)
+            welcomeOpen = seen ~= 1 and type(open) ~= "boolean"
+            pcall(function() Hyperspace.metaVariables.ap_profile_seen = 1 end)
+        end
+    end
+    return welcomeOpen == true
+end
+
 local function inside(area, x, y)
     return x >= area.x and x <= area.x + area.w and y >= area.y and y <= area.y + area.h
 end
@@ -77,6 +98,13 @@ local function homeShown()
 end
 
 function apMenuGuessClick(x, y)
+    if welcomeOpen == true then
+        if x >= WELCOME_CHOICE.x and x <= WELCOME_CHOICE.x + WELCOME_CHOICE.w and y >= WELCOME_CHOICE.y
+            and y <= WELCOME_CHOICE.y + WELCOME_CHOICE.h then
+            welcomeOpen = false
+        end
+        return
+    end
     -- A window of the mod (the missing module, the seed question, Saves) takes the click itself.
     if _G.apConnectQuestionOpen and apConnectQuestionOpen() then return end
     if screensVisible() or not homeShown() then
@@ -112,7 +140,7 @@ function apMenuGuessClick(x, y)
 end
 
 function apMenuGuessReset()
-    guessedScreen, guessedSub = nil, nil
+    guessedScreen, guessedSub, welcomeOpen = nil, nil, nil
 end
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
@@ -121,6 +149,7 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
 end)
 
 script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
+    if welcomeOpen == true and (key == 49 or key == 13 or key == 271) then welcomeOpen = false end
     if key == 27 then
         if guessedSub ~= nil then guessedSub = nil else guessedScreen = nil end
     end
@@ -145,6 +174,7 @@ function apMenuSubScreen()
             return true
         end
     end
+    if homeShown() and welcomeGuessed() then return true end
     if guessedScreen ~= nil then
         if screensVisible() or not homeShown() then
             guessedScreen, guessedSub = nil, nil

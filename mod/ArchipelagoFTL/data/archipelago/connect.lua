@@ -951,6 +951,10 @@ script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
         end
         return Defines.Chain.PREEMPT
     end
+    if onMenu and key == Defines.SDL.KEY_ESCAPE and _G.apSavesIsOpen and apSavesIsOpen() then
+        apSavesEscape()
+        return Defines.Chain.PREEMPT
+    end
     if not onMenu or seedActive() or (_G.apHomeFolded and apHomeFolded()) then
         return Defines.Chain.CONTINUE
     end

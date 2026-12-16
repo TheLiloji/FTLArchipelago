@@ -653,6 +653,28 @@ test("save profiles: the Saves menu lists the saves, loads one and archives anot
     sim.profiles.ids = { "main" }
 end)
 
+test("save profiles: Escape closes the Saves menu, connected or not, its archive question first", function()
+    apContractResetForTesting()
+    apConnectResetForTesting()
+    sim.profiles.on = true
+    sim.profiles.ids = { "main", "seed-1", "solo" }
+    sim.started = false
+    for _, connected in ipairs({ false, true }) do
+        if connected then applySeed({}) end
+        sim.renderMenu()
+        check(apSavesOpen(), "it opens")
+        local archive3 = { x = 250 + 780 - 20 - 112 + 5, y = 160 + 96 + 2 * 58 + 15 }
+        sim.click(archive3.x, archive3.y)
+        sim.keyDown(27)
+        check(apSavesIsOpen(), "Escape drops the archive question, the window stays")
+        sim.keyDown(27)
+        check(not apSavesIsOpen(), "a second Escape closes it" .. (connected and " (connected)" or ""))
+    end
+    apSavesCloseForTesting()
+    sim.profiles.on = false
+    sim.profiles.ids = { "main" }
+end)
+
 test("save profiles: an older module has no Saves menu and keeps the old reset", function()
     sim.profiles.on = false
     apConnectResetForTesting()

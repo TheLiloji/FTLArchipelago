@@ -355,6 +355,15 @@ function apSavesIsOpen()
     return open
 end
 
+-- Escape: the archive question first if it is up, else the window.
+function apSavesEscape()
+    if confirmArchive ~= nil then
+        confirmArchive = nil
+    else
+        open = false
+    end
+end
+
 function apSavesClick(x, y)
     if not open then
         return false

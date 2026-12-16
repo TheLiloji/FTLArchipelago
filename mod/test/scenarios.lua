@@ -7544,6 +7544,7 @@ test("home screen: without our library, clicks on FTL's buttons tell which windo
     apConnectResetForTesting()
     apMenuGuessReset()
     sim.officialLibrary = true
+    Hyperspace.metaVariables.ap_profile_seen = 1
     sim.subScreen = nil
     sim.renderMenu()
     check(#sim.drawn > 0, "on the bare home screen, the panel shows")
@@ -7592,6 +7593,7 @@ test("home screen: without our library, clicks on FTL's buttons tell which windo
     sim.renderMenu()
     check(#sim.drawn > 0, "the credits end at any click")
     sim.officialLibrary = nil
+    apMenuGuessReset()
     sim.click(1100, 538)
     sim.renderMenu()
     check(#sim.drawn > 0, "with our library the window itself is read, no guess")
@@ -7603,6 +7605,7 @@ test("home screen: without our library, OK of the missing module window does not
     local present = sim.net.present
     sim.net.present = false
     sim.officialLibrary = true
+    Hyperspace.metaVariables.ap_profile_seen = 1
     apConnectResetForTesting()
     sim.renderMenu()
     check(apConnectQuestionOpen(), "the window opens on its own")
@@ -7613,8 +7616,30 @@ test("home screen: without our library, OK of the missing module window does not
     sim.renderMenu()
     check(#sim.drawn > 0, "and the panel stays")
     sim.officialLibrary = nil
+    apMenuGuessReset()
     sim.net.present = present
     apConnectResetForTesting()
+end)
+
+test("home screen: without our library, a profile never seen keeps the panel off FTL's welcome window", function()
+    apContractResetForTesting()
+    apConnectResetForTesting()
+    apMenuGuessReset()
+    sim.officialLibrary = true
+    Hyperspace.metaVariables.ap_profile_seen = 0
+    sim.renderMenu()
+    equals(#sim.drawn, 0, "a new profile: FTL's welcome window is up, the mod stays silent")
+    sim.click(900, 300)
+    sim.renderMenu()
+    equals(#sim.drawn, 0, "a click beside its choice leaves it up")
+    sim.click(400, 377)
+    sim.renderMenu()
+    check(#sim.drawn > 0, "its choice closes it: the panel shows")
+    apMenuGuessReset()
+    sim.renderMenu()
+    check(#sim.drawn > 0, "the next launch knows the profile: no wait")
+    sim.officialLibrary = nil
+    apMenuGuessReset()
 end)
 
 test("a check outside the seed is logged only once", function()
