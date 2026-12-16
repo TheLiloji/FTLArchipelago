@@ -144,6 +144,10 @@ function apLangAvailable()
     return codes
 end
 
+function apLangCode()
+    return state.code
+end
+
 function apLangStatus()
     log(TAG .. "language " .. state.code .. " (" .. state.source .. "), supported: "
         .. table.concat(apLangAvailable(), ", "))

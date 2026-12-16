@@ -8099,6 +8099,40 @@ test("home screen: without the network module, a window says what to copy where,
     sim.net.present = present
 end)
 
+test("home screen: in every language, no word of the panel is cut, connected or not", function()
+    for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(code, "test")
+        onTheHomeScreen()
+        local restoreSaves = stub("apSavesSupported", function() return true end)
+        sim.renderMenu()
+        restoreSaves()
+        local cut = nil
+        for _, draw in ipairs(sim.draws) do
+            if draw.text and draw.text:find("...", 1, true) and draw.x < 410 then cut = draw.text end
+        end
+        check(cut == nil, code .. ": form drawn whole" .. (cut and (" (" .. cut .. ")") or ""))
+        local saves = apConnectAreaForTesting("saves")
+        local button = apConnectAreaForTesting("button")
+        check(sim.drawnText(apUi.upper(apT("saves.button"))), code .. ": with SAVES among the buttons")
+        check(saves.w <= 0 or not (saves.y == button.y and saves.x < button.x + button.w),
+            code .. ": SAVES does not sit on CONNECT")
+        _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+        applySeed({ goal = { kind = "victories", count = 5, archives = 10 } })
+        apLangSet(code, "test")
+        restoreSaves = stub("apSavesSupported", function() return true end)
+        sim.renderMenu()
+        restoreSaves()
+        check(sim.drawnText(apUi.upper(apT("saves.button"))), code .. ": SAVES in the status window too")
+        cut = nil
+        for _, draw in ipairs(sim.draws) do
+            if draw.text and draw.text:find("...", 1, true) and draw.x < 410 then cut = draw.text end
+        end
+        check(cut == nil, code .. ": status drawn whole" .. (cut and (" (" .. cut .. ")") or ""))
+        apContractResetForTesting()
+    end
+    apLangSet("en", "test")
+end)
+
 test("home screen: a click on the logo folds the window away, a second one brings it back", function()
     onTheHomeScreen()
     sim.renderMenu()

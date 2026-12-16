@@ -413,7 +413,15 @@ local function geometry()
     local lines = messageLines(w)
     local textH = 0
     for _, line in ipairs(lines) do textH = textH + LINE_H + (line[3] and 4 or 0) end
-    local wellH = PAD + #FIELDS * ROW_H + ROW_H + BUTTON_H + 10 + textH + PAD
+    -- The home screen's own word buttons, CONNECT first like CONTINUE: one row when every word fits whole,
+    -- else CONNECT and DEMO MODE on the first and SAVES under them (long translations).
+    local first = { apT(attempt ~= nil and "connect.button.busy" or "connect.button"), apT("connect.solo") }
+    local words = { first[1] }
+    if profilesOn() then words[#words + 1] = apT("saves.button") end
+    words[#words + 1] = first[2]
+    local twoRows = #words > 2 and not ui.menuRowFits(words, w)
+    local rowsH = BUTTON_H + (twoRows and BUTTON_H + 6 or 0)
+    local wellH = PAD + #FIELDS * ROW_H + ROW_H + rowsH + 10 + textH + PAD
     local height = HEADER + wellH + ui.GAME_RIM
     local g = { window = { x = WINDOW.x, y = top, w = WINDOW.w, h = height }, fields = {}, lines = lines }
     g.panel = g.window
@@ -425,30 +433,43 @@ local function geometry()
     end
     g.auto = { x = x, y = y + 3, w = w, h = 16 }
     y = y + ROW_H - 2
-    -- The home screen's own word buttons, CONNECT first like CONTINUE: one row, one font.
-    local words = { apT(attempt ~= nil and "connect.button.busy" or "connect.button") }
-    if profilesOn() then words[#words + 1] = apT("saves.button") end
-    words[#words + 1] = apT("connect.solo")
     local areas
-    g.buttonFont, areas = ui.menuRow(words, x, y, w, BUTTON_H)
-    g.button, g.solo = areas[1], areas[#areas]
-    g.saves = profilesOn() and areas[2] or { x = -100, y = -100, w = 0, h = 0 }
-    g.message = { x = x, y = y + BUTTON_H + 10, w = w, h = textH }
+    if twoRows then
+        g.buttonFont, areas = ui.menuRow(first, x, y, w, BUTTON_H)
+        g.button, g.solo = areas[1], areas[2]
+        local _, under = ui.menuRow({ apT("saves.button") }, x, y + BUTTON_H + 6, w, BUTTON_H)
+        g.saves = under[1]
+    else
+        g.buttonFont, areas = ui.menuRow(words, x, y, w, BUTTON_H)
+        g.button, g.solo = areas[1], areas[#areas]
+        g.saves = profilesOn() and areas[2] or { x = -100, y = -100, w = 0, h = 0 }
+    end
+    g.message = { x = x, y = y + rowsH + 10, w = w, h = textH }
 
     local rows = statusRows(w)
-    local rowsH = 0
-    for _, row in ipairs(rows) do rowsH = rowsH + row.h end
-    local statusWellH = PAD + 18 + 10 + rowsH + 12 + BUTTON_H + PAD - 2
+    local linesH = 0
+    for _, row in ipairs(rows) do linesH = linesH + row.h end
+    local leaveWords = { apT(_G.apSoloEnabled and "connect.solo.stop" or "connect.disconnect") }
+    if profilesOn() then leaveWords[2] = apT("saves.button") end
+    -- Both words on one line when they fit whole, else one under the other.
+    local stacked = #leaveWords > 1 and not ui.menuRowFits(leaveWords, w)
+    local leaveH = BUTTON_H + (stacked and BUTTON_H + 6 or 0)
+    local statusWellH = PAD + 18 + 10 + linesH + 12 + leaveH + PAD - 2
     local statusH = HEADER + statusWellH + ui.GAME_RIM
     g.status = { x = WINDOW.x, y = top, w = WINDOW.w, h = statusH }
     g.statusWell = ui.gameWellOf(g.status, HEADER)
     g.rows = rows
-    local buttonsY = g.statusWell.y + g.statusWell.h - PAD - BUTTON_H + 2
-    local leaveWords = { apT(_G.apSoloEnabled and "connect.solo.stop" or "connect.disconnect") }
-    if profilesOn() then leaveWords[2] = apT("saves.button") end
-    g.statusFont, areas = ui.menuRow(leaveWords, x, buttonsY, w, BUTTON_H)
-    g.leave = areas[1]
-    g.savesStatus = areas[2] or { x = -100, y = -100, w = 0, h = 0 }
+    local buttonsY = g.statusWell.y + g.statusWell.h - PAD - leaveH + 2
+    if stacked then
+        g.statusFont, areas = ui.menuRow({ leaveWords[1] }, x, buttonsY, w, BUTTON_H)
+        g.leave = areas[1]
+        local _, under = ui.menuRow({ leaveWords[2] }, x, buttonsY + BUTTON_H + 6, w, BUTTON_H)
+        g.savesStatus = under[1]
+    else
+        g.statusFont, areas = ui.menuRow(leaveWords, x, buttonsY, w, BUTTON_H)
+        g.leave = areas[1]
+        g.savesStatus = areas[2] or { x = -100, y = -100, w = 0, h = 0 }
+    end
 
     g.question = QUESTION
     local buttonsTop = QUESTION.y + QUESTION.h - ui.GAME_RIM - PAD - QUESTION_BUTTON_H

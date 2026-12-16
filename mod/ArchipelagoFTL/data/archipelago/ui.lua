@@ -495,6 +495,13 @@ function ui.menuButton(area, label, disabled, align, font)
     return w
 end
 
+-- Whether a row of home screen buttons holds its words whole, 16 pixels apart.
+function ui.menuRowFits(labels, w)
+    local total = 0
+    for _, label in ipairs(labels) do total = total + ui.width(ui.FONT_BUTTON, ui.upper(label)) end
+    return total + 16 * (#labels - 1) <= w
+end
+
 -- A row of home screen buttons across a width: all in the button font, the first
 -- word on the left, the last on the right, the others spread evenly between. Returns the font and one area per
 -- word, in order.

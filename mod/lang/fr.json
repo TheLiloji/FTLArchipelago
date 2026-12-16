@@ -44,7 +44,7 @@
     "connect.need_slot": "Indiquez votre nom de slot.",
     "connect.solo": "Mode démo",
     "connect.solo.stop": "Arrêter la démo",
-    "connect.title": "SE CONNECTER À UN MULTIWORLD",
+    "connect.title": "REJOINDRE UN MULTIWORLD",
     "connect.trying": "Connexion à {uri}...",
     "contract.partial": "Ceux-là vont arriver et ne rien faire : {list}",
     "contract.reason.foreign": "ce profil FTL garde des vaisseaux débloqués en dehors d'Archipelago",
