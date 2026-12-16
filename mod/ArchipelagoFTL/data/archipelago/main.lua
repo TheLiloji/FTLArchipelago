@@ -63,8 +63,8 @@ end
 -- see it, and FTL's setting for it stays off: a profile the mod has never seen is taken as new, until the window's
 -- only choice (or the key 1, or Enter) closes it.
 local welcomeOpen = nil
--- Its choice is the last line of its text: lower in the longer translations (y 377 in English, 397 in French).
-local WELCOME_CHOICE = { x = 340, y = 366, w = 400, h = 95 }
+-- FTL answers only on the text of its choice, "1. Continue...": measured to the pixel on Windows.
+local WELCOME_CHOICE = { x = 352, y = 380, w = 105, h = 32 }
 local function welcomeGuessed()
     if welcomeOpen == nil then
         local ok, seen = pcall(function() return Hyperspace.metaVariables.ap_profile_seen end)
@@ -149,7 +149,8 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
 end)
 
 script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
-    if welcomeOpen == true and (key == 49 or key == 13 or key == 271) then welcomeOpen = false end
+    -- The key 1 picks its choice; Enter does nothing there.
+    if welcomeOpen == true and key == 49 then welcomeOpen = false end
     if key == 27 then
         if guessedSub ~= nil then guessedSub = nil else guessedScreen = nil end
     end
