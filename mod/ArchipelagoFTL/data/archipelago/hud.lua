@@ -134,26 +134,28 @@ function apGoalText()
     end
 
     local difficulty = _G.apGoalDifficulty and _G.apGoalDifficulty() or nil
-    local rules = difficulty and apT("hud.goal.difficulty", { difficulty = difficulty })
-        or apT("hud.goal.difficulty.any")
-    local archives = _G.apGoalArchives and _G.apGoalArchives() or nil
-    if archives ~= nil then
-        rules = rules .. ", " .. apT("hud.goal.archives",
-            { done = math.min(archives, _G.apReceivedArchives and _G.apReceivedArchives() or 0), total = archives })
-    end
-    lines[#lines + 1] = { text = rules, tone = "dim" }
+    lines[#lines + 1] = { text = difficulty and apT("hud.goal.difficulty", { difficulty = difficulty })
+        or apT("hud.goal.difficulty.any"), tone = "dim" }
 
     local won = _G.apGoalWonWith and apGoalWonWith() or {}
     if #won > 0 and progress ~= nil and not progress.reached then
         lines[#lines + 1] = { text = apT("hud.goal.won", { ships = shipList(won) }), tone = "good" }
     end
 
+    -- The two counts the goal is made of, each with its own gauge: victories, then the Archives when the seed
+    -- asks for them.
+    local archives = _G.apGoalArchives and _G.apGoalArchives() or nil
+    local done = progress and progress.done or 0
     return {
         headline = headline,
+        statement = apT("hud.goal", { n = total }),
         reached = progress ~= nil and progress.reached,
         lines = lines,
-        done = progress and progress.done or 0,
+        done = done,
         total = progress and progress.total or total,
+        archives = archives ~= nil and {
+            done = math.min(archives, _G.apReceivedArchives and _G.apReceivedArchives() or 0), total = archives,
+        } or nil,
     }
 end
 
@@ -187,25 +189,42 @@ script.on_render_event(
 )
 
 local SCREEN_H = 720
-local SCREEN_W = 1280
--- The goal sits in the left column too, under the title and above the connection panel: a window of the game
--- (light frame, dark well) as wide as the panel.
-local GOAL = { x = 12, y = 144, w = 396 }
-local GOAL_HEADER = 38
-local GOAL_PAD = 12
-local GOAL_FONTS = { 18, 12, 10 }
-local GOAL_SUB_FONT = 10
-local GOAL_SUB_H = 16
 
--- The home screen's title answers FTL's own: the game's logo and buttons on the right, Archipelago's on the
--- left, at the top of the left column (x 12 to 408). Logo and name side by side, on the same middle line, in a
--- window of the game like the goal and the connection panel under them, so they stand on a dark ground.
+-- The home screen's left column answers FTL's own logo and buttons on the right: Archipelago's logo, free on
+-- the background, its name under it in the game's title font, and under them one window (connection, or the
+-- seed's state and goal, drawn by connect.lua). Nothing sits low on the left, where other mods draw (Multiverse's
+-- band of planets). A click on the logo folds the window away, leaving one line of state under the name.
+local COLUMN = { x = 12, w = 396 }
+local CENTRE = COLUMN.x + COLUMN.w / 2
+local LOGO = "ap_logo.png"
+local LOGO_SIZE = 116
+local LOGO_Y = 10
 local TITLE_FONT = 63
 local TITLE_SMALL_FONT = 62
-local TITLE_WINDOW = { x = 12, y = 12, w = 396, h = 136 }
-local LOGO = "ap_logo.png"
-local LOGO_SIZE = 76
-local LOGO_GAP = 14
+local TITLE_Y = LOGO_Y + LOGO_SIZE + 4
+local TITLE_AREA = { x = CENTRE - 130, y = LOGO_Y, w = 260, h = TITLE_Y + 28 - LOGO_Y }
+local FOLDED_LINE_Y = TITLE_Y + 34
+-- Where the window under the title starts.
+local STACK_TOP = TITLE_Y + 38
+local FOLD_KEY = "ap_home_folded"
+
+function apHomeStackTop()
+    return STACK_TOP
+end
+
+function apHomeTitleArea()
+    return TITLE_AREA
+end
+
+function apHomeFolded()
+    local ok, value = pcall(function() return Hyperspace.metaVariables[FOLD_KEY] end)
+    return ok and value == 1
+end
+
+function apHomeToggleFold()
+    local folded = apHomeFolded()
+    pcall(function() Hyperspace.metaVariables[FOLD_KEY] = folded and 0 or 1 end)
+end
 
 local function atMainMenuHome()
     local ok, shown = pcall(function()
@@ -229,27 +248,46 @@ local function logo()
     return loadedLogo or nil
 end
 
+-- One line of state while the window is folded: a coloured mark, who is playing and the checks.
+local function foldedLine()
+    local ui = apUi
+    local text, tone
+    if _G.apSoloEnabled then
+        text, tone = apT("dash.status.solo"), "good"
+    elseif hasSeed() and _G.apNetConnected and apNetConnected() then
+        text, tone = apT("dash.status.online", { slot = tostring(_G.apOwnSlotName and apOwnSlotName() or "?") }), "good"
+    elseif hasSeed() then
+        text, tone = apT("dash.status.offline"), "warn"
+    else
+        text, tone = apT("dash.status.noseed"), "dim"
+    end
+    local counts = hasSeed() and _G.apCheckCount and apCheckCount() or nil
+    if counts and counts.total > 0 then
+        text = text .. "   " .. apT("dash.checks.count", { done = counts.sent, total = counts.total })
+    end
+    local w = math.min(ui.width(10, text), COLUMN.w - 40)
+    local left = math.floor(CENTRE - (w + 14) / 2)
+    ui.rect(left, FOLDED_LINE_Y + 3, 8, 8, tone)
+    ui.text(10, left + 14, FOLDED_LINE_Y, w, "text", text)
+end
+
 local function drawTitle()
     local ui = apUi
-    ui.gameWindow(TITLE_WINDOW.x, TITLE_WINDOW.y, TITLE_WINDOW.w, TITLE_WINDOW.h)
-    local well = ui.gameWellOf(TITLE_WINDOW)
-    ui.gameWell(well.x, well.y, well.w, well.h)
-    local middle = well.y + well.h / 2
+    local over = ui.hovered(TITLE_AREA)
     local texture = logo()
-    local logoW = texture and (LOGO_SIZE + LOGO_GAP) or 0
-    local title = ui.upper(apT("hud.title"))
-    local font = TITLE_FONT
-    if logoW + ui.width(font, title) > well.w - 24 then font = TITLE_SMALL_FONT end
-    local titleW = math.min(ui.width(font, title), well.w - 24 - logoW)
-    -- Logo and name centred together in the well, on its middle line (the button fonts draw ~4 px low).
-    local left = math.floor(well.x + (well.w - logoW - titleW) / 2)
     if texture then
-        Graphics.CSurface.GL_BlitPixelImage(texture, left, math.floor(middle - LOGO_SIZE / 2), LOGO_SIZE, LOGO_SIZE,
+        Graphics.CSurface.GL_BlitPixelImage(texture, math.floor(CENTRE - LOGO_SIZE / 2), LOGO_Y, LOGO_SIZE, LOGO_SIZE,
             0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
-    local textH = font == TITLE_FONT and 24 or 18
-    ui.text(font, left + logoW, math.floor(middle - textH / 2) - 4, titleW, "game_light", title)
+    -- Light like the game's own buttons, yellow under the mouse: it can be clicked.
+    local title = ui.upper(apT("hud.title"))
+    local font = ui.width(TITLE_FONT, title) <= COLUMN.w - 24 and TITLE_FONT or TITLE_SMALL_FONT
+    ui.textCenter(font, CENTRE, TITLE_Y, COLUMN.w - 24, over and "game_yellow" or "game_light", title)
+    if apHomeFolded() then
+        foldedLine()
+    end
 end
+
 local WELCOME_MARGIN = 10
 local BANNER_STEP = 14
 
@@ -263,46 +301,8 @@ script.on_render_event(
                 return
             end
             local bottom = SCREEN_H - WELCOME_MARGIN - BANNER_STEP
-
             pcall(drawTitle)
             if _G.apNotifyPlaceMenu then _G.apNotifyPlaceMenu() end
-
-            _G.apGoalBoxBottom = nil
-            local questionOpen = _G.apConnectQuestionOpen and apConnectQuestionOpen()
-            if hasSeed() and not questionOpen then
-
-                local goalText = apGoalText()
-                if goalText ~= nil then
-                    local goal, reached, subLines = goalText.headline, goalText.reached, goalText.lines
-                    if _G.apAdvancedEditionOff and _G.apAdvancedEditionOff() then
-                        subLines[#subLines + 1] = { text = apT("hud.advanced_off"), tone = "warn" }
-                    end
-                    local ui = apUi
-                    local inner = GOAL.w - ui.GAME_RIM * 2 - 12
-                    local goalFont = ui.fittingFont(GOAL_FONTS, inner, goal)
-                    local lines = {}
-                    for _, item in ipairs(subLines) do
-                        for _, line in ipairs(ui.lines(GOAL_SUB_FONT, item.text, inner, 3)) do
-                            lines[#lines + 1] = { text = line, tone = item.tone }
-                        end
-                    end
-                    local wellH = GOAL_PAD + 24 + #lines * GOAL_SUB_H + GOAL_PAD
-                    local height = GOAL_HEADER + wellH + ui.GAME_RIM
-                    _G.apGoalBoxBottom = GOAL.y + height
-                    ui.gameWindow(GOAL.x, GOAL.y, GOAL.w, height)
-                    ui.gameHeader({ x = GOAL.x, y = GOAL.y, w = GOAL.w }, apT("dash.goal.title"))
-                    local well = ui.gameWellOf({ x = GOAL.x, y = GOAL.y, w = GOAL.w, h = height }, GOAL_HEADER)
-                    ui.gameWell(well.x, well.y, well.w, well.h)
-                    local centre = well.x + well.w / 2
-                    ui.textCenter(goalFont, centre, well.y + GOAL_PAD + (18 - goalFont) // 2, inner,
-                        reached and "good" or "game_light", goal)
-                    for index, item in ipairs(lines) do
-                        ui.textCenter(GOAL_SUB_FONT, centre, well.y + GOAL_PAD + 26 + (index - 1) * GOAL_SUB_H,
-                            inner, item.tone, item.text)
-                    end
-                end
-            end
-
             if _G.apModBanner then
                 apUi.text(9, 24, bottom + 4, 372, "dim", _G.apModBanner())
             end
@@ -313,4 +313,4 @@ script.on_render_event(
     end
 )
 
-log(TAG .. "main menu title and goal loaded")
+log(TAG .. "main menu title loaded")

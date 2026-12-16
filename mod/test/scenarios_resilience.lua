@@ -886,11 +886,8 @@ test("solo: the Solo Mode button really starts solo mode, even with an active fi
     sim.renderMenu()
     local started = 0
     local restore = stub("apSoloStart", function() started = started + 1 end)
-    for y = 560, 715, 2 do
-        for x = 220, 305, 4 do
-            if started == 0 then sim.click(x, y) end
-        end
-    end
+    local solo = apConnectAreaForTesting("solo")
+    sim.click(solo.x + 4, solo.y + 6)
     restore()
     equals(started, 1, "a click on the button starts solo mode")
 

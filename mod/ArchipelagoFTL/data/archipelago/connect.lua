@@ -10,19 +10,21 @@ end
 local ui = apUi
 
 -- The panel is a window of the game: the light frame of its Options window around a dark well, the hangar's
--- labels and the pause menu's buttons. WINDOW is its outside, glow included; the well sits in it.
-local WINDOW = { x = 12, w = 396, bottom = 694 }
+-- labels, and the home screen's own word buttons (CONNECT like CONTINUE). WINDOW is its outside, glow included;
+-- it hangs under the Archipelago logo (hud.lua), the well sits in it.
+local WINDOW = { x = 12, w = 396 }
 local HEADER = 38
 local PAD = 12
--- The content stands further in than the well's own rim, so the slots around fields and buttons keep clear of it.
+-- The content stands further in than the well's own rim, so the slots around fields keep clear of it.
 local INSET = 14
-local ROW_H = 32
+local ROW_H = 34
 local LABEL_W = 100
-local BUTTON_H = 24
+local BUTTON_H = ui.MENU_BUTTON_H
 local LINE_H = 16
-local STATUS_H = 208
 local QUESTION = { x = 320, y = 190, w = 640, h = 250 }
 local QUESTION_BUTTON_H = 26
+-- The window explaining a missing network module, in the middle of the screen.
+local MODULE_W = 700
 
 local FIELDS = {
     { key = "uri", label = "connect.field.address", value = "archipelago.gg", max = 40 },
@@ -291,6 +293,23 @@ local function declineReset()
     end
 end
 
+-- The network module is missing (Hyperspace's own library in the FTL folder): nothing else can work, so a
+-- window says it in the middle of the screen as soon as the home screen shows, with what to copy where. Once
+-- closed, a red line in the panel opens it again. Demo mode needs no module.
+local moduleShown = nil
+-- The module could not even start a connection: the same cause, whatever the module says about itself.
+local connectFailed = false
+
+local function moduleMissing()
+    local missing = connectFailed or (_G.apNetModuleMissing ~= nil and apNetModuleMissing() == true)
+    return missing and _G.apSoloEnabled ~= true
+end
+
+local function moduleWindowOpen()
+    if moduleShown == nil then moduleShown = moduleMissing() end
+    return moduleShown and moduleMissing()
+end
+
 local function currentQuestion()
     if soloQuestion then
         local saved = _G.apSoloSaved and _G.apSoloSaved() or { done = 0, total = 0 }
@@ -311,7 +330,7 @@ end
 
 -- A window of the home screen is open (the seed question, the Saves menu): the title and messages step aside.
 function apConnectQuestionOpen()
-    return currentQuestion() ~= nil or (_G.apSavesIsOpen ~= nil and apSavesIsOpen())
+    return currentQuestion() ~= nil or moduleWindowOpen() or (_G.apSavesIsOpen ~= nil and apSavesIsOpen())
 end
 
 local function hangarOpen()
@@ -325,41 +344,77 @@ local function hangarOpen()
     return open == true
 end
 
--- The network module is missing (Hyperspace's own library in the FTL folder): said as soon as the home screen
--- shows, not only after a click on Connect, since nothing else can work. Demo mode still does.
-local function moduleMissing()
-    return _G.apNetModuleMissing ~= nil and apNetModuleMissing() == true and _G.apSoloEnabled ~= true
+local function home()
+    local top = _G.apHomeStackTop and apHomeStackTop() or 150
+    return top, _G.apHomeFolded ~= nil and apHomeFolded()
 end
 
--- The lines under the buttons: the last message, or the keys. A long message (the network module missing)
--- takes the keys' place and the window grows to hold it.
+-- The lines under the buttons: the last message, or the keys. The missing module is one red line instead.
 local function messageLines(width)
     local lines = {}
-    local said = message
-    if said == nil and moduleMissing() then said = apT("connect.no_module") end
-    if said == apT("connect.no_module") then
+    if moduleMissing() then
         lines[1] = { apT("connect.no_module.title"), "bad", 12 }
-        for _, line in ipairs(ui.lines(9, said, width, 20)) do lines[#lines + 1] = { line, "text" } end
+        lines[2] = { apT("home.module.again"), "dim" }
         return lines
     end
-    if said ~= nil then
-        for _, line in ipairs(ui.lines(9, said, width, 20)) do lines[#lines + 1] = { line, messageTone } end
+    if message ~= nil then
+        for _, line in ipairs(ui.lines(9, message, width, 20)) do lines[#lines + 1] = { line, messageTone } end
     end
-    if said == nil or #lines <= 2 then
+    if message == nil or #lines <= 2 then
         for _, line in ipairs(ui.lines(9, apT("connect.keys"), width, 20)) do lines[#lines + 1] = { line, "dim" } end
     end
     return lines
 end
 
+-- The seed's state and its goal, in the window that replaces the form once connected: each line with its font,
+-- its tone and the height it takes. Kind "meter" draws a gauge.
+local function statusRows(w)
+    local rows = {}
+    local goal = _G.apGoalText and apGoalText() or nil
+    if goal ~= nil then
+        rows[#rows + 1] = { kind = "gap", h = 10 }
+        local headline = goal.reached and goal.headline or goal.statement
+        local font = ui.fittingFont({ 18, 12, 10 }, w, headline)
+        rows[#rows + 1] = { text = headline, font = font, tone = goal.reached and "good" or "game_light",
+                            h = font == 18 and 28 or 22 }
+        rows[#rows + 1] = { kind = "meter", label = apT("home.goal.victories"), done = goal.done, total = goal.total,
+                            h = 18 }
+        if goal.archives ~= nil then
+            rows[#rows + 1] = { kind = "meter", label = apT("home.goal.archives"), done = goal.archives.done,
+                                total = goal.archives.total, h = 18 }
+        end
+        for _, line in ipairs(goal.lines) do
+            for _, piece in ipairs(ui.lines(9, line.text, w, 2)) do
+                rows[#rows + 1] = { text = piece, font = 9, tone = line.tone, h = 15 }
+            end
+        end
+        if goal.archives ~= nil and goal.archives.done < goal.archives.total then
+            for _, piece in ipairs(ui.lines(9, apT("home.goal.archives.what"), w, 2)) do
+                rows[#rows + 1] = { text = piece, font = 9, tone = "dim", h = 15 }
+            end
+        end
+    end
+    if _G.apAdvancedEditionOff and apAdvancedEditionOff() then
+        for _, piece in ipairs(ui.lines(9, apT("hud.advanced_off"), w, 2)) do
+            rows[#rows + 1] = { text = piece, font = 9, tone = "warn", h = 15 }
+        end
+    end
+    if _G.apSeedSummaryLine then
+        rows[#rows + 1] = { kind = "gap", h = 6 }
+        rows[#rows + 1] = { text = apSeedSummaryLine(), font = 9, tone = "dim", h = 15 }
+    end
+    return rows
+end
+
 local function geometry()
+    local top = home()
     local wellX, wellW = WINDOW.x + ui.GAME_RIM, WINDOW.w - ui.GAME_RIM * 2
     local x, w = wellX + INSET, wellW - INSET * 2
     local lines = messageLines(w)
     local textH = 0
     for _, line in ipairs(lines) do textH = textH + LINE_H + (line[3] and 4 or 0) end
-    local wellH = PAD + #FIELDS * ROW_H + ROW_H + BUTTON_H + 14 + textH + PAD
+    local wellH = PAD + #FIELDS * ROW_H + ROW_H + BUTTON_H + 10 + textH + PAD
     local height = HEADER + wellH + ui.GAME_RIM
-    local top = WINDOW.bottom - height
     local g = { window = { x = WINDOW.x, y = top, w = WINDOW.w, h = height }, fields = {}, lines = lines }
     g.panel = g.window
     g.well = { x = wellX, y = top + HEADER, w = wellW, h = wellH }
@@ -369,18 +424,31 @@ local function geometry()
         y = y + ROW_H
     end
     g.auto = { x = x, y = y + 3, w = w, h = 16 }
-    g.saves = { x = x + w - 110, y = y, w = 110, h = 22 }
-    y = y + ROW_H
-    local primaryW = math.floor((w - 14) * 0.55)
-    g.button = { x = x, y = y, w = primaryW, h = BUTTON_H }
-    g.solo = { x = x + primaryW + 14, y = y, w = w - primaryW - 14, h = BUTTON_H }
-    g.message = { x = x, y = y + BUTTON_H + 14, w = w }
+    y = y + ROW_H - 2
+    -- The home screen's own word buttons, CONNECT first like CONTINUE: one row, one font.
+    local words = { apT(attempt ~= nil and "connect.button.busy" or "connect.button") }
+    if profilesOn() then words[#words + 1] = apT("saves.button") end
+    words[#words + 1] = apT("connect.solo")
+    local areas
+    g.buttonFont, areas = ui.menuRow(words, x, y, w, BUTTON_H)
+    g.button, g.solo = areas[1], areas[#areas]
+    g.saves = profilesOn() and areas[2] or { x = -100, y = -100, w = 0, h = 0 }
+    g.message = { x = x, y = y + BUTTON_H + 10, w = w, h = textH }
 
-    local statusTop = WINDOW.bottom - STATUS_H
-    g.status = { x = WINDOW.x, y = statusTop, w = WINDOW.w, h = STATUS_H }
+    local rows = statusRows(w)
+    local rowsH = 0
+    for _, row in ipairs(rows) do rowsH = rowsH + row.h end
+    local statusWellH = PAD + 18 + 10 + rowsH + 12 + BUTTON_H + PAD - 2
+    local statusH = HEADER + statusWellH + ui.GAME_RIM
+    g.status = { x = WINDOW.x, y = top, w = WINDOW.w, h = statusH }
     g.statusWell = ui.gameWellOf(g.status, HEADER)
-    g.leave = { x = x, y = WINDOW.bottom - ui.GAME_RIM - PAD - BUTTON_H, w = w - 124, h = BUTTON_H }
-    g.savesStatus = { x = x + w - 110, y = g.leave.y, w = 110, h = BUTTON_H }
+    g.rows = rows
+    local buttonsY = g.statusWell.y + g.statusWell.h - PAD - BUTTON_H + 2
+    local leaveWords = { apT(_G.apSoloEnabled and "connect.solo.stop" or "connect.disconnect") }
+    if profilesOn() then leaveWords[2] = apT("saves.button") end
+    g.statusFont, areas = ui.menuRow(leaveWords, x, buttonsY, w, BUTTON_H)
+    g.leave = areas[1]
+    g.savesStatus = areas[2] or { x = -100, y = -100, w = 0, h = 0 }
 
     g.question = QUESTION
     local buttonsTop = QUESTION.y + QUESTION.h - ui.GAME_RIM - PAD - QUESTION_BUTTON_H
@@ -388,6 +456,33 @@ local function geometry()
     g.resetYes = { x = QUESTION.x + ui.GAME_RIM + PAD, y = buttonsTop, w = buttonWidth, h = QUESTION_BUTTON_H }
     g.resetNo = { x = QUESTION.x + ui.GAME_RIM + PAD + buttonWidth + 18, y = buttonsTop, w = buttonWidth,
                   h = QUESTION_BUTTON_H }
+
+    -- The missing module's window: its steps, then two buttons, centred on the screen.
+    local mw = MODULE_W - ui.GAME_RIM * 2 - PAD * 2 - 8
+    local steps = {}
+    steps[#steps + 1] = { apT("home.module.why"), "text" }
+    for _, key in ipairs({ "home.module.step1", "home.module.step2", "home.module.step3", "home.module.step4" }) do
+        steps[#steps + 1] = { apT(key), "title" }
+    end
+    steps[#steps + 1] = { apT("home.module.demo"), "dim" }
+    local stepLines, stepsH = {}, 0
+    for index, step in ipairs(steps) do
+        local numbered = index > 1 and index < #steps
+        for part, piece in ipairs(ui.lines(10, step[1], mw - (numbered and 18 or 0), 6)) do
+            stepLines[#stepLines + 1] = { text = piece, tone = step[2], indent = numbered,
+                                          number = numbered and part == 1 and (index - 1) or nil }
+            stepsH = stepsH + 18
+        end
+        stepsH = stepsH + 8
+        stepLines[#stepLines].after = 8
+    end
+    local moduleH = HEADER + PAD + 6 + stepsH + 8 + QUESTION_BUTTON_H + PAD + ui.GAME_RIM
+    local mx, my = math.floor((1280 - MODULE_W) / 2), math.floor((720 - moduleH) / 2)
+    g.module = { x = mx, y = my, w = MODULE_W, h = moduleH, lines = stepLines }
+    local mbW = 220
+    local mbY = my + moduleH - ui.GAME_RIM - PAD - QUESTION_BUTTON_H
+    g.moduleOk = { x = mx + MODULE_W - ui.GAME_RIM - PAD - mbW, y = mbY, w = mbW, h = QUESTION_BUTTON_H }
+    g.moduleDemo = { x = mx + ui.GAME_RIM + PAD, y = mbY, w = mbW, h = QUESTION_BUTTON_H }
     return g
 end
 
@@ -422,6 +517,29 @@ local function drawQuestion(question)
     ui.gameButton("connect.question.no", g.resetNo, apT(question.no), false)
 end
 
+local function drawModule()
+    local g = geometry()
+    local m = g.module
+    ui.shade()
+    ui.gameWindow(m.x, m.y, m.w, m.h)
+    header(m, apT("connect.no_module.title"))
+    local well = ui.gameWellOf(m, HEADER)
+    ui.gameWell(well.x, well.y, well.w, well.h)
+    local x, y = well.x + PAD + 4, well.y + PAD + 6
+    for _, line in ipairs(m.lines) do
+        if line.number then
+            ui.text(10, x, y, 16, "game_yellow", tostring(line.number) .. ".")
+        end
+        ui.text(10, x + (line.indent and 18 or 0), y, well.w - PAD * 2 - 8 - (line.indent and 18 or 0), line.tone,
+            line.text)
+        y = y + 18 + (line.after or 0)
+    end
+    ui.gameSlot(g.moduleDemo)
+    ui.gameButton("connect.module.demo", g.moduleDemo, apT("connect.solo"), false)
+    ui.gameSlot(g.moduleOk)
+    ui.gameButton("connect.module.ok", g.moduleOk, apT("home.module.ok"), false)
+end
+
 local function drawField(index, field, box)
     local focused = index == focus
     local wrong = blamed[index] == true
@@ -448,22 +566,19 @@ local function drawForm()
     ui.gameWindow(win.x, win.y, win.w, win.h)
     header(win, apT("connect.title"))
     ui.gameWell(well.x, well.y, well.w, well.h)
+    _G.apHomeStackBottom = win.y + win.h
 
     for index, field in ipairs(FIELDS) do
         drawField(index, field, g.fields[index])
     end
 
-    local savesW = profilesOn() and (g.saves.w + 12) or 0
-    ui.gameCheckbox(g.auto.x, g.auto.y, autoActive(), apT("connect.auto"), g.auto.w - savesW, ui.hovered(g.auto))
+    ui.gameCheckbox(g.auto.x, g.auto.y, autoActive(), apT("connect.auto"), g.auto.w, ui.hovered(g.auto))
+    ui.menuButton(g.button, apT(attempt ~= nil and "connect.button.busy" or "connect.button"), attempt ~= nil, nil,
+        g.buttonFont)
     if profilesOn() then
-        ui.gameSlot(g.saves)
-        ui.gameButton("connect.saves", g.saves, apT("saves.button"), false, false)
+        ui.menuButton(g.saves, apT("saves.button"), false, nil, g.buttonFont)
     end
-    ui.gameSlot(g.button)
-    ui.gameButton("connect.go", g.button, apT(attempt ~= nil and "connect.button.busy" or "connect.button"), false,
-        attempt ~= nil)
-    ui.gameSlot(g.solo)
-    ui.gameButton("connect.solo", g.solo, apT("connect.solo"), false)
+    ui.menuButton(g.solo, apT("connect.solo"), false, nil, g.buttonFont)
 
     local y = g.message.y
     for _, line in ipairs(g.lines) do
@@ -478,9 +593,9 @@ local function drawStatus()
     local solo = _G.apSoloEnabled == true
     local online = _G.apNetConnected and apNetConnected()
     ui.gameWindow(s.x, s.y, s.w, s.h)
-    header(s, apT("hud.title"))
-    ui.gameWell(well.x, well.y, well.w, well.h)
+    _G.apHomeStackBottom = s.y + s.h
 
+    -- The title band says who is playing; a coloured mark in the well repeats the state.
     local status
     if solo then
         status = apT("dash.status.solo")
@@ -489,28 +604,48 @@ local function drawStatus()
     else
         status = apT("dash.status.offline")
     end
+    header(s, status)
+    ui.gameWell(well.x, well.y, well.w, well.h)
+
     local x, w = well.x + INSET, well.w - INSET * 2
     local y = well.y + PAD
-    ui.rect(x, y + 3, 8, 8, (solo or online) and "good" or "warn")
-    ui.text(12, x + 16, y, w - 16, "title", status)
-
     local counts = _G.apCheckCount and apCheckCount() or { sent = 0, total = 0 }
+    ui.rect(x, y + 3, 8, 8, (solo or online) and "good" or "warn")
+    ui.text(10, x + 14, y, w - 80, "text", apT("dash.checks.title"))
     if counts.total > 0 then
-        local line = apT("dash.checks.count", { done = counts.sent, total = counts.total })
-        ui.text(10, x, y + 26, w - 60, "text", apT("dash.checks.title") .. "  " .. line)
-        ui.textRight(10, x + w, y + 26, 60, "dim",
-            apT("dash.percent", { n = math.floor(100 * counts.sent / counts.total) }))
-        ui.bar(x, y + 44, w, 5, counts.sent / counts.total, counts.sent >= counts.total and "good" or "game_light")
+        ui.textRight(10, x + w, y, 140, "text", apT("dash.checks.count", { done = counts.sent, total = counts.total }))
+        ui.bar(x, y + 18, w, 5, counts.sent / counts.total, counts.sent >= counts.total and "good" or "game_light")
     end
-    if _G.apSeedSummaryLine then
-        ui.text(9, x, y + 56, w, "dim", apSeedSummaryLine())
+    y = y + 28
+    for _, row in ipairs(g.rows) do
+        if row.kind == "meter" then
+            local count = apT("dash.fraction", { done = row.done, total = row.total })
+            -- Every gauge ends at the same place, whatever its count.
+            local countW = math.max(ui.width(9, count), ui.width(9, apT("dash.fraction", { done = 88, total = 88 })))
+            local labelW = math.min(130, math.floor(w * 0.4))
+            ui.text(9, x, y + 1, labelW, "dim", row.label)
+            local full = row.total > 0 and row.done >= row.total
+            ui.textRight(9, x + w, y + 1, countW, full and "good" or "text", count)
+            local barX, barW = x + labelW + 8, w - labelW - countW - 18
+            -- Few to get: one pip each, like the game's power bars; many: a gauge.
+            if row.total > 0 and row.total <= 12 then
+                local gap = 3
+                local pipW = math.floor((barW - gap * (row.total - 1)) / row.total)
+                for pip = 1, row.total do
+                    ui.rect(barX + (pip - 1) * (pipW + gap), y + 4, pipW, 8,
+                        pip <= row.done and (full and "good" or "game_light") or "faint")
+                end
+            else
+                ui.bar(barX, y + 6, barW, 5, row.total > 0 and row.done / row.total or 0, full and "good" or "game_light")
+            end
+        elseif row.text then
+            ui.text(row.font, x, y, w, row.tone, row.text)
+        end
+        y = y + row.h
     end
-    ui.text(9, x, y + 74, w, "dim", apT("connect.keys.run"))
-    ui.gameSlot(g.leave)
-    ui.gameButton("connect.leave", g.leave, apT(solo and "connect.solo.stop" or "connect.disconnect"), false)
+    ui.menuButton(g.leave, apT(solo and "connect.solo.stop" or "connect.disconnect"), false, nil, g.statusFont)
     if profilesOn() then
-        ui.gameSlot(g.savesStatus)
-        ui.gameButton("connect.saves.status", g.savesStatus, apT("saves.button"), false)
+        ui.menuButton(g.savesStatus, apT("saves.button"), false, nil, g.statusFont)
     end
 end
 
@@ -633,7 +768,8 @@ function apConnectNow()
         attempt = { slot = values.slot }
     else
         attempt = nil
-        message, messageTone = apT("connect.no_module"), "warn"
+        message, messageTone = nil, "dim"
+        connectFailed, moduleShown = true, true
     end
     return ok
 end
@@ -652,6 +788,7 @@ function apConnectResetForTesting()
     soloTried = false
     soloQuestion = false
     resetAsked = false
+    moduleShown, connectFailed = nil, false
 end
 
 function apConnectAreaForTesting(name)
@@ -774,10 +911,14 @@ script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
         return Defines.Chain.PREEMPT
     end
     -- A question stands until it is answered: nothing behind it answers.
-    if onMenu and currentQuestion() ~= nil then
+    if onMenu and (currentQuestion() ~= nil or moduleWindowOpen()) then
+        if moduleWindowOpen() and (key == Defines.SDL.KEY_RETURN or key == Defines.SDL.KEY_KP_ENTER
+            or key == Defines.SDL.KEY_ESCAPE) then
+            moduleShown = false
+        end
         return Defines.Chain.PREEMPT
     end
-    if not onMenu or seedActive() then
+    if not onMenu or seedActive() or (_G.apHomeFolded and apHomeFolded()) then
         return Defines.Chain.CONTINUE
     end
     -- Text typed before this key (same frame) goes in first, in the field it was typed in.
@@ -871,7 +1012,23 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
         return Defines.Chain.PREEMPT
     end
     local g = geometry()
+    if moduleWindowOpen() then
+        if inside(g.moduleOk, x, y) then
+            moduleShown = false
+        elseif inside(g.moduleDemo, x, y) then
+            moduleShown = false
+            toggleSolo()
+        end
+        return Defines.Chain.PREEMPT
+    end
     local question = currentQuestion()
+    if question == nil and _G.apHomeTitleArea and inside(apHomeTitleArea(), x, y) then
+        apHomeToggleFold()
+        return Defines.Chain.PREEMPT
+    end
+    if question == nil and _G.apHomeFolded and apHomeFolded() then
+        return Defines.Chain.CONTINUE
+    end
     if question ~= nil then
         if inside(g.resetYes, x, y) then
             question.accept()
@@ -910,6 +1067,10 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
     end
     if inside(g.solo, x, y) then
         toggleSolo()
+        return Defines.Chain.PREEMPT
+    end
+    if moduleMissing() and inside(g.message, x, y) then
+        moduleShown = true
         return Defines.Chain.PREEMPT
     end
     return Defines.Chain.CONTINUE
@@ -1007,7 +1168,8 @@ script.on_render_event(
             return
         end
         onMenu = true
-        setCapture(not seedActive() and currentQuestion() == nil)
+        local folded = _G.apHomeFolded ~= nil and apHomeFolded()
+        setCapture(not seedActive() and not folded and currentQuestion() == nil and not moduleWindowOpen())
         takeTyped()
 
         -- Backspace held: after a short wait, one more character goes every few frames.
@@ -1019,12 +1181,16 @@ script.on_render_event(
         end
 
         local question = currentQuestion()
-        if seedActive() then
+        if folded then
+            _G.apHomeStackBottom = home() + 14
+        elseif seedActive() then
             pcall(drawStatus)
         else
             pcall(drawForm)
         end
-        if question ~= nil then
+        if moduleWindowOpen() then
+            pcall(drawModule)
+        elseif question ~= nil then
             pcall(drawQuestion, question)
         elseif _G.apSavesDraw then
             apSavesDraw()

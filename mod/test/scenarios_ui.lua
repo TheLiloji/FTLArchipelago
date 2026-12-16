@@ -67,7 +67,7 @@ test("home screen: with a seed, a status card replaces the form", function()
     sim.started = false
     applySeed({ loc = { ["shop:1"] = "Archipelago Shop 1" } })
     sim.renderMenu()
-    check(sim.drawnText(apT("dash.status.offline")), "it says the seed is kept offline")
+    check(sim.drawnText(apUi.upper(apT("dash.status.offline"))), "it says the seed is kept offline, in its title")
     check(sim.drawnText(apUi.upper(apT("connect.disconnect"))), "with the button to leave it")
     check(not sim.drawnText(apT("connect.field.slot")), "and no form")
 end)
@@ -388,7 +388,7 @@ test("the goal says in plain words that each victory needs another ship", functi
                       goal = { kind = "victories", count = 2 }, seed_hash = "plain-goal" })
     apLangResolve("fr")
     local goal = apGoalText()
-    equals(goal.headline, "Objectif : battre le vaisseau amiral 2 fois", "the headline says what to do")
+    equals(goal.headline, "Battre le vaisseau amiral 2 fois", "the headline says what to do")
     equals(goal.lines[1].text, "Une disposition différente à chaque victoire", "then the rule")
     equals(goal.lines[2].text, "Difficulté : au choix", "then the difficulty")
 

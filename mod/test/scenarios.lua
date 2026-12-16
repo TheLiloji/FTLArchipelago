@@ -229,8 +229,8 @@ end)
 
 test("language: a quantity of one puts the sentence in the singular", function()
     apLangResolve("fr")
-    equals(apT("hud.goal", { n = 1 }), "Objectif : battre le vaisseau amiral", "goal in the singular")
-    equals(apT("hud.goal", { n = 3 }), "Objectif : battre le vaisseau amiral 3 fois", "and plural beyond that")
+    equals(apT("hud.goal", { n = 1 }), "Battre le vaisseau amiral", "goal in the singular")
+    equals(apT("hud.goal", { n = 3 }), "Battre le vaisseau amiral 3 fois", "and plural beyond that")
     equals(apT("check.resent", { n = 1 }), "1 check rattrapé auprès du serveur.", "one check")
     check(apT("trap.fuel_leak", { n = 1 }):find("cellule perdue", 1, true) ~= nil,
           "one cell lost, not '1 cellules perdues'")
@@ -252,8 +252,8 @@ end)
 
 test("language: an integer arriving as a float still prints without a decimal point", function()
     apLangResolve("fr")
-    equals(apT("hud.goal", { n = 3.0 }), "Objectif : battre le vaisseau amiral 3 fois", "not '3.0 fois'")
-    equals(apT("hud.goal", { n = 1.0 }), "Objectif : battre le vaisseau amiral",
+    equals(apT("hud.goal", { n = 3.0 }), "Battre le vaisseau amiral 3 fois", "not '3.0 fois'")
+    equals(apT("hud.goal", { n = 1.0 }), "Battre le vaisseau amiral",
            "and the singular recognizes the float as one")
     equals(apT("trap.hull_damage", { n = 2.0 }), "Intégrité de coque : -2. Aucun impact enregistré.",
            "in an ordinary sentence too")
@@ -6490,7 +6490,7 @@ test("the panel shows WHERE the goal stands, not just what it asks for", functio
     applySeed({ goal = { kind = "victories", count = 3 } })
     apToggleHud()
     sim.renderGui()
-    check(sim.drawnText("defeat the Flagship 3 times"), "with no victory yet, what to do")
+    check(sim.drawnText("Defeat the Flagship 3 times"), "with no victory yet, what to do")
     apToggleHud()
 
     local restore = stub("apNetSendGoal", function() return true end)
@@ -6565,7 +6565,7 @@ test("the main menu says what to do as long as no run is loaded", function()
     sim.renderMenu()
     check(sim.drawnText(apUi.upper(apT("connect.title"))), "the connection form is there")
     check(sim.drawnText(apUi.upper(apT("connect.button"))), "with its button")
-    check(sim.drawnText("TAB"), "and the keys are named")
+    check(sim.drawnText("Ctrl+V"), "and the paste key is named")
     check(sim.drawnText(apUi.upper(apT("connect.solo"))), "and the solo mode button, to play without a server")
 end)
 
@@ -7717,10 +7717,8 @@ test("home screen: the auto-connect switch survives a crash", function()
     sim.net.last = { uri = "localhost:38281", slot = "Navigator" }
 
     sim.renderMenu()
-    for y = 0, 719 do
-        if sim.durable["ap_autoconnect"] == "1" then break end
-        sim.click(200, y)
-    end
+    local auto = apConnectAreaForTesting("auto")
+    sim.click(auto.x + 4, auto.y + 4)
     check(sim.durable["ap_autoconnect"] == "1",
         "the switch goes into the module's memory, not just the FTL profile")
 
@@ -8003,7 +8001,7 @@ end)
 test("home screen: clicking a field gives it focus", function()
     onTheHomeScreen()
     local found = false
-    for y = 380, 700 do
+    for y = apHomeStackTop(), 700 do
         sim.click(200, y)
         if apConnectState().focus == 1 then found = true; break end
     end
@@ -8037,50 +8035,96 @@ test("home screen: the button sends address, port and slot to the network module
     equals(received.slot, "Navigator", "and the slot is the one that was typed")
 end)
 
-test("home screen: with no network module, the panel blames the mod, not the player", function()
+test("home screen: with no network module, a click on Connect opens the window that blames the mod", function()
     onTheHomeScreen()
     sim.type("Navigator")
     local restore = stub("apNetConnect", function() return false end)
     apConnectNow()
     restore()
-
-    equals(apConnectState().message, apT("connect.no_module"), "the message names the real cause")
+    check(apConnectQuestionOpen(), "the explanation is open over the home screen")
     sim.renderMenu()
-    check(sim.drawnParagraph(apT("connect.no_module")), "it is on screen")
-    check(not sim.drawnParagraph(apT("connect.keys")), "and takes the place of the keys, so the lines do not overlap")
+    check(sim.drawnText(apUi.upper(apT("connect.no_module.title"))), "it names the real cause in its title")
+    local ok = apConnectAreaForTesting("moduleOk")
+    sim.click(ok.x + 10, ok.y + 10)
+    check(not apConnectQuestionOpen(), "OK closes it")
 end)
 
-test("home screen: without the network module the explanation is there at once, the window grows to hold it", function()
+test("home screen: without the network module, a window says what to copy where, in every language", function()
     onTheHomeScreen()
     sim.renderMenu()
-    local usual = apConnectAreaForTesting("window")
-    check(not sim.drawnText(apT("connect.no_module.title")), "with the module, nothing about it")
+    check(not sim.drawnText(apUi.upper(apT("connect.no_module.title"))), "with the module, nothing about it")
     local present = sim.net.present
     sim.net.present = false
+    apConnectResetForTesting()
     sim.renderMenu()
-    check(sim.drawnText(apT("connect.no_module.title")), "the problem is named before any click")
-    check(sim.drawnParagraph(apT("connect.no_module")), "with what to copy where, whole")
-    check(not sim.drawnParagraph(apT("connect.keys")), "in the place of the keys")
-    local window = apConnectAreaForTesting("window")
-    check(window.y < usual.y and window.y + window.h == usual.y + usual.h, "the window grows upwards to hold it")
-    for _, draw in ipairs(sim.draws) do
-        if draw.y >= window.y and draw.y < window.y + window.h and draw.x < window.x + window.w then
-            check(draw.x + (draw.maxWidth or 0) <= window.x + window.w - 10, draw.text .. " stays inside")
-        end
+    check(sim.drawnText(apUi.upper(apT("connect.no_module.title"))), "the problem is named before any click")
+    for _, key in ipairs({ "home.module.why", "home.module.step2", "home.module.step3", "home.module.demo" }) do
+        check(sim.drawnParagraph(apT(key)), key .. " is written whole")
     end
     for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
         apLangSet(code, "test")
         sim.renderMenu()
-        local grown = apConnectAreaForTesting("window")
-        check(sim.drawnParagraph(apT("connect.no_module")), code .. ": written whole")
-        check(grown.y >= 170, code .. ": the window stays under the home screen's logo (top " .. grown.y .. ")")
+        local box = apConnectAreaForTesting("module")
+        check(box.y >= 10 and box.y + box.h <= 710, code .. ": the window fits the screen")
+        for _, key in ipairs({ "home.module.why", "home.module.step1", "home.module.step2", "home.module.step3",
+                               "home.module.step4", "home.module.demo" }) do
+            check(sim.drawnParagraph(apT(key)), code .. ": " .. key .. " written whole")
+        end
+        for _, draw in ipairs(sim.draws) do
+            if draw.y >= box.y and draw.y < box.y + box.h and draw.x >= box.x then
+                check(draw.x + (draw.maxWidth or 0) <= box.x + box.w - 20, code .. ": " .. draw.text .. " stays inside")
+            end
+        end
     end
     apLangSet("en", "test")
+    local ok = apConnectAreaForTesting("moduleOk")
+    sim.click(ok.x + 10, ok.y + 10)
+    sim.renderMenu()
+    check(not apConnectQuestionOpen(), "once closed it stays closed")
+    check(sim.drawnText(apT("connect.no_module.title")), "and a red line in the panel keeps the problem in sight")
+    local line = apConnectAreaForTesting("message")
+    sim.click(line.x + 10, line.y + 6)
+    check(apConnectQuestionOpen(), "a click on that line opens the explanation again")
+    local demo = apConnectAreaForTesting("moduleDemo")
+    local started = 0
+    local restore = stub("apSoloStart", function() started = started + 1 end)
+    sim.click(demo.x + 10, demo.y + 10)
+    restore()
+    equals(started, 1, "its demo mode button starts demo mode, which needs no module")
     _G.apSoloEnabled = true
     sim.renderMenu()
-    check(not sim.drawnText(apT("connect.no_module.title")), "demo mode needs no module: not said then")
+    check(not apConnectQuestionOpen() and not sim.drawnText(apT("connect.no_module.title")),
+        "demo mode needs no module: not said then")
     _G.apSoloEnabled = nil
     sim.net.present = present
+end)
+
+test("home screen: a click on the logo folds the window away, a second one brings it back", function()
+    onTheHomeScreen()
+    sim.renderMenu()
+    check(sim.drawnText(apUi.upper(apT("connect.title"))), "the form is there at first")
+    local title = apHomeTitleArea()
+    sim.click(title.x + title.w / 2, title.y + title.h / 2)
+    sim.renderMenu()
+    check(not sim.drawnText(apUi.upper(apT("connect.title"))), "folded: no window under the logo")
+    check(sim.drawnText(apT("dash.status.noseed")), "only one line of state under the name")
+    sim.type("Navigator")
+    equals(apConnectState().slot, "", "folded, typing goes to the game, not to a hidden field")
+    sim.click(title.x + title.w / 2, title.y + title.h / 2)
+    sim.renderMenu()
+    check(sim.drawnText(apUi.upper(apT("connect.title"))), "a second click brings the form back")
+end)
+
+test("home screen: once connected, the goal shows its victories and Archives as two gauges", function()
+    _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+    applySeed({ goal = { kind = "victories", count = 3, archives = 4 } })
+    sim.renderMenu()
+    check(sim.drawnText(apT("hud.goal", { n = 3 })), "the goal itself, without a Goal: before it")
+    check(sim.drawnText(apT("home.goal.victories")), "a gauge for the victories")
+    check(sim.drawnText(apT("home.goal.archives")), "and one for the Archives")
+    check(sim.drawnText(apT("dash.fraction", { done = 0, total = 4 })), "with its count")
+    check(sim.drawnParagraph(apT("home.goal.archives.what")), "and what Archives are, while some are missing")
+    check(not sim.drawnText("TAB"), "no key help on the home screen once connected")
 end)
 
 test("home screen: the password isn't shown and isn't logged", function()
