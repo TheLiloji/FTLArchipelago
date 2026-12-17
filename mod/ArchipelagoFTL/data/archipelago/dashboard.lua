@@ -139,35 +139,100 @@ local function card(x, y, w, h, tone, edge)
     end
 end
 
--- One of the game's windows with a label: its light frame, a brown band holding the title, the dark well under
--- it with the honeycomb, faint. Returns the box the old cards were drawn in (title at +10, first line at +32,
--- 16 pixels in), so their drawing lands in the well. raw is a title already translated.
+-- One of the game's windows with a label, as FTL labels WEAPONS or SUBSYSTEMS: its light frame, a tab of the
+-- frame's own colour hanging from the top rim, cut at 45 degrees, its word in the game's outlined font in dark
+-- ink, and the dark well with the honeycomb, faint, around and under the tab. Returns the box the old cards were
+-- drawn in (title at +10, first line at +32, 16 pixels in), so their drawing lands in the well. raw is a title
+-- already translated.
 local PANE_LABEL_H = 24
--- 10 pixels of glow, then 10 of the light frame around the band and the well, as the game's windows leave.
+-- 10 pixels of glow, then 10 of the light frame around the tab and the well, as the game's windows leave.
 local PANE_RIM = 20
+local TAB_H = 28
+local TAB_PAD = 12
+-- Steps of the 45 degree cut, in pixels, like the stairs of the game's own pixel art.
+local TAB_STEP = 2
 local linkTone = nil
+
+-- The frame's light colour, taken from the window picture itself (Multiverse's is blue), or a tone: yellow
+-- under the mouse, as FTL's buttons turn.
+local function frameFill(x, y, w, h, tone)
+    if w <= 0 or h <= 0 then return end
+    local pic = not tone and ui.gamePicture("options") or nil
+    if pic then
+        ui.blitPart(pic, 100, 30, 1, 1, x, y, w, h)
+    else
+        ui.rect(x, y, w, h, tone or "game_light")
+    end
+end
+
+-- The tab of a pane's title over the top of its well (band: where the tab may go). Returns the tab's box.
+-- The game's outlined font when the word fits, else its bold plain one, still in capitals; the small outlined
+-- one last.
+local TAB_FONTS = { ui.FONT_BUTTON, 12, ui.FONT_BUTTON_SMALL }
+local TAB_TEXT_H = { [ui.FONT_BUTTON] = 18, [12] = 12, [ui.FONT_BUTTON_SMALL] = 10 }
+-- below: the tab stands on the bottom rim instead (WEAPONS, SUBSYSTEMS), its cut going up.
+local function tabFontIndex(room, title)
+    for index, candidate in ipairs(TAB_FONTS) do
+        if ui.width(candidate, ui.upper(title)) <= room then return index end
+    end
+    return #TAB_FONTS
+end
+
+-- font: forced, the same for windows side by side, or { font = , cut = , pad = } to force the cut and the room on
+-- each side of the word as well.
+local function titleTab(band, title, centred, lead, tone, below, font)
+    local word = ui.upper(title)
+    local forcedCut, pad = nil, TAB_PAD
+    if type(font) == "table" then
+        -- A long name takes the room beside it before it is cut short.
+        pad = math.max(4, math.min(font.pad, math.floor((band.w - lead - ui.width(font.font, word)) / 2)))
+        font, forcedCut = font.font, font.cut
+    end
+    local h = math.min(TAB_H, band.h)
+    local sides = centred and 2 or 1
+    -- The biggest font the word fits in, its cut given up if need be.
+    font = font or TAB_FONTS[tabFontIndex(band.w - 2 * pad - lead, title)]
+    -- A narrow window (a tile of the overview) gives its cut up before its word.
+    local spare = band.w - 2 * pad - lead - ui.width(font, word)
+    local cut = math.max(0, math.min(h, forcedCut or h, math.floor(spare / sides)))
+    cut = cut - cut % TAB_STEP
+    local tw = math.min(ui.width(font, word), band.w - 2 * pad - lead - sides * cut)
+    local tabW = tw + 2 * pad + lead
+    local left = centred and band.x + math.floor((band.w - tabW) / 2) or band.x
+    local fill = tone == "game_yellow" and "game_yellow" or nil
+    local top = below and band.y + band.h - h or band.y
+    frameFill(left, top, tabW, h, fill)
+    for step = 0, cut - 1, TAB_STEP do
+        local columnH = cut - step - TAB_STEP
+        local columnY = below and top + h - columnH or top
+        frameFill(left + tabW + step, columnY, TAB_STEP, columnH, fill)
+        if centred then frameFill(left - step - TAB_STEP, columnY, TAB_STEP, columnH, fill) end
+    end
+    local ty = top + math.floor((h - TAB_TEXT_H[font]) / 2) - (ui.FONT_BUTTON_DROP[font] or 0)
+    ui.text(font, left + pad + lead, ty, tw, "ink", word)
+    return { x = left, y = top, w = tabW, h = h }
+end
+
 local function pane(x, y, w, h, key, params, centred, raw, titleFont, titleTone)
     titleTone, linkTone = titleTone or linkTone, nil
     ui.gameWindow(x, y, w, h)
     local band = { x = x + PANE_RIM, y = y + PANE_RIM, w = w - 2 * PANE_RIM, h = PANE_LABEL_H }
-    ui.gamePanel(band.x, band.y, band.w, band.h)
-    local title = raw or apT(key, params)
-    local room = band.w - 20 - (raw and not centred and 14 or 0)
-    local font = titleFont or ui.fittingFont({ 12, 10, 9 }, room, title)
-    local ty = band.y + (font == 12 and 5 or 6)
-    if centred then
-        textCenter(font, band.x + math.floor(band.w / 2), ty, room, titleTone or "game_light", title)
-    else
-        text(font, band.x + 10 + (raw and 14 or 0), ty, room, titleTone or "game_light", title)
-    end
+    -- No title (a tile of the overview): the window and its well alone.
+    local title = raw or (key and apT(key, params)) or ""
+    local lead = (raw and not centred) and 14 or 0
     if h <= PANE_RIM * 2 + PANE_LABEL_H then
+        band.h = h - 2 * PANE_RIM
+        ui.gameWell(band.x, band.y, band.w, band.h)
+        if title ~= "" then titleTab(band, title, centred, lead, titleTone, false, titleFont) end
         return band.x, band.y, band.w, band.h
     end
-    local top = PANE_RIM + PANE_LABEL_H + 6
-    local well = { x = x + PANE_RIM, y = y + top, w = w - 2 * PANE_RIM, h = h - top - PANE_RIM }
+    local well = { x = x + PANE_RIM, y = y + PANE_RIM, w = w - 2 * PANE_RIM, h = h - 2 * PANE_RIM }
     ui.gameWell(well.x, well.y, well.w, well.h)
-    hexPart(well.x + 6, well.y + 6, well.w - 12, well.h - 12, 0.4)
-    return well.x - 4, well.y - 22, well.w + 8, well.h + 22
+    local top = PANE_RIM + PANE_LABEL_H + 6
+    hexPart(well.x + 6, y + top + 6, well.w - 12, h - top - PANE_RIM - 12, 0.4)
+    band.h = TAB_H
+    if title ~= "" then titleTab(band, title, centred, lead, titleTone, false, titleFont) end
+    return well.x - 4, y + top - 22, well.w + 8, h - top - PANE_RIM + 22
 end
 
 local function label(x, y, w, key, params)
@@ -385,18 +450,19 @@ local function startLevels()
     return levels
 end
 
+-- The state in one word for the label of the window under the buttons, its tone, and the line under it.
 local function statusLine()
     if _G.apSoloEnabled then
-        return apT("dash.status.solo"), "good"
+        return apT("dash.side.solo"), "good", apT("dash.status.solo")
     end
     if _G.apNetConnected and apNetConnected() and hasSeed() then
         local slot = _G.apOwnSlotName and apOwnSlotName() or "?"
-        return apT("dash.status.online", { slot = tostring(slot) }), "good"
+        return apT("dash.side.online"), "good", tostring(slot), 12
     end
     if hasSeed() then
-        return apT("dash.status.offline"), "warn"
+        return apT("dash.side.offline"), "warn", apT("dash.status.offline")
     end
-    return apT("dash.status.noseed"), "dim"
+    return apT("dash.side.noseed"), "dim", apT("dash.status.noseed")
 end
 
 local JOURNAL_SAVED = 40
@@ -595,13 +661,25 @@ local function drawChecksCard(x, y, w, h, book)
     end
 end
 
-local function drawTile(x, y, w, h, key, value, sub, tone, titleFont)
-    x, y, w, h = pane(x, y, w, h, key, nil, true, nil, titleFont)
+-- A tile of the overview, as the game's counters (scrap, fuel): the number big, its name under it.
+local function drawTile(x, y, w, h, key, value, sub, tone)
+    local labelTone = linkTone or "game_light"
+    x, y, w, h = pane(x, y, w, h, nil, nil, true)
     local font = ui.fittingFont({ 24, 18, 13 }, w - 24, value)
-    local valueY = y + 22 + math.floor((h - 22 - (sub and 14 or 0) - font - 4) / 2) - 5
-    textCenter(font, x + math.floor(w / 2), valueY, w - 24, tone or "text", value)
+    local labelLines = math.min(2, ui.lineCount(10, w - 24, apT(key)))
+    -- The big digits print about half their size below the y given.
+    local drop = math.floor(font / 2)
+    local block = font + 6 + labelLines * 14 + (sub and 14 or 0)
+    -- The well runs from 8 pixels above the box pane gives back to its bottom.
+    local top = y - 8 + math.floor((h + 8 - block) / 2)
+    textCenter(font, x + math.floor(w / 2), top - drop, w - 24, tone or "text", value)
+    local ly = top + font + 6
+    for _, line in ipairs(ui.lines(10, apT(key), w - 24, 2)) do
+        textCenter(10, x + math.floor(w / 2), ly, w - 24, labelTone, line)
+        ly = ly + 14
+    end
     if sub then
-        textCenter(9, x + math.floor(w / 2), y + h - 18, w - 24, "dim", sub)
+        textCenter(9, x + math.floor(w / 2), ly, w - 24, "dim", sub)
     end
 end
 
@@ -858,33 +936,26 @@ local function drawOverview(x, y, w, h)
     local systemsTotal = #(((_G.apGameData or {}).systems) or {})
     local function tileX(index) return x + (index - 1) * (tileW - OVERLAP) end
     local archives = _G.apGoalArchives and apGoalArchives() or nil
-    -- The four labels in one font: the largest every one of them fits in.
-    local tileFont = 12
-    for _, key in ipairs({ "dash.tile.ships", "dash.tile.systems", "dash.tile.starts",
-                           archives ~= nil and "dash.tile.archives" or "dash.tile.hints" }) do
-        local fits = ui.fittingFont({ 12, 10, 9 }, tileW - 2 * PANE_RIM - 20, apT(key))
-        if fits < tileFont then tileFont = fits end
-    end
     link("page:2", tileX(1), tileY, tileW, tileH)
     drawTile(tileX(1), tileY, tileW, tileH, "dash.tile.ships",
-        apT("dash.fraction", { done = openLayouts, total = totalLayouts }), nil, nil, tileFont)
+        apT("dash.fraction", { done = openLayouts, total = totalLayouts }))
     link("page:3:systems", tileX(2), tileY, tileW, tileH)
     drawTile(tileX(2), tileY, tileW, tileH, "dash.tile.systems",
-        apT("dash.fraction", { done = unlockedSystems, total = systemsTotal }), nil, nil, tileFont)
+        apT("dash.fraction", { done = unlockedSystems, total = systemsTotal }))
     link("page:3:starts", tileX(3), tileY, tileW, tileH)
     drawTile(tileX(3), tileY, tileW, tileH, "dash.tile.starts",
         apT("dash.plus", { n = startLevels() + reactor }),
         reactor > 0 and apT("dash.tile.reactor", { n = reactor }) or nil,
-        startLevels() + reactor > 0 and "good" or nil, tileFont)
+        startLevels() + reactor > 0 and "good" or nil)
     local lastW = x + leftW - tileX(4)
     link("page:5:archives", tileX(4), tileY, lastW, tileH)
     if archives ~= nil then
         drawTile(tileX(4), tileY, lastW, tileH, "dash.tile.archives",
             apT("dash.fraction", { done = math.min(archives, _G.apReceivedArchives and apReceivedArchives() or 0),
-                                   total = archives }), nil, nil, tileFont)
+                                   total = archives }))
     else
         local hintCount = #(_G.apHintsForDisplay and apHintsForDisplay(999) or {})
-        drawTile(tileX(4), tileY, lastW, tileH, "dash.tile.hints", tostring(hintCount), nil, nil, tileFont)
+        drawTile(tileX(4), tileY, lastW, tileH, "dash.tile.hints", tostring(hintCount))
     end
     local catY = tileY + tileH - OVERLAP
     -- The categories take the room their rows need; the hints have the rest.
@@ -948,10 +1019,10 @@ end
 
 -- A ship in its own window, its name on the label: its layouts side by side, in colour once unlocked, then what
 -- is left to do with it.
-local function drawShipPane(row, x, y, w, h)
+local function drawShipPane(row, x, y, w, h, titleFont)
     local any = row.playable
     local spent = row.remaining == 0
-    local px, py, pw, ph = pane(x, y, w, h, nil, nil, true, row.label)
+    local px, py, pw, ph = pane(x, y, w, h, nil, nil, true, row.label, titleFont)
     local wx, wy, ww = px + 4, py + 22, pw - 8
     local passes = sectorPasses()
     local count = #row.layouts
@@ -1041,6 +1112,9 @@ local function drawFilter(x, y, w)
 end
 
 local SHIP_COLUMNS, SHIP_PANE_H = 4, 196
+-- Every ship's name in the same font and the same tab, whatever the language and the ships shown: the outlined
+-- font of the other tabs is too wide for half of them ("CROISEUR FÉDÉRATION", "FEDERATION CRUISER").
+local SHIP_TAB = { font = 12, cut = 8, pad = 7 }
 
 -- A window on top with the count and the filter, then a window for each ship, four in a row; a seed with more
 -- ships than fit (Multiverse) scrolls.
@@ -1066,7 +1140,7 @@ local function drawShips(x, y, w, h)
                 local px = rx + (column - 1) * (cw - OVERLAP)
                 state.shipTargets[#state.shipTargets + 1] = row.base
                 link("ship:" .. #state.shipTargets, px, ry, cw, SHIP_PANE_H)
-                drawShipPane(row, px, ry, cw, SHIP_PANE_H)
+                drawShipPane(row, px, ry, cw, SHIP_PANE_H, SHIP_TAB)
             end
         end)
 end
@@ -1093,8 +1167,121 @@ local function systemIcon(id, lit)
     return iconTextures[path] or nil
 end
 
--- The count on a label window, then a window for each system, four in a row: its name on the label, its icon,
--- what came of it and its upgrades as pips.
+-- What came of a system, in words: never a "?" when the seed gives no count of its upgrades.
+local function systemStatus(row)
+    local known = row.total ~= nil and row.total > 0
+    local counted = row.aboard or row.received > 0
+    if row.locked and counted and known then
+        return apT("dash.system.aboard", { received = row.received, total = row.total })
+    elseif row.locked and row.received > 0 then
+        -- No known count of upgrades (no progressive upgrades in this seed, or the demo).
+        return apT(row.received == 1 and "hud.system.received.one" or "hud.system.received", { n = row.received })
+    elseif row.locked and counted then
+        return apT("dash.system.on_board")
+    elseif row.locked then
+        return apT("dash.system.locked")
+    elseif known and row.received >= row.total then
+        return apT("hud.system.max")
+    elseif known then
+        return apT("hud.system.progress", { received = row.received, total = row.total })
+    end
+    return apT("hud.system.received", { n = row.received })
+end
+
+-- FTL's own split of the ship's systems, the order of its bottom bar.
+local SYSTEM_GROUPS = {
+    { "shields", "engines", "medbay", "clonebay", "oxygen", "teleporter", "cloaking", "artillery", "mind",
+      "hacking", "weapons", "drones" },
+    { "pilot", "sensors", "doors", "battery" },
+}
+local SYSTEM_COLUMN_W = 80
+local BAR_W, BAR_H, BAR_GAP = 32, 10, 4
+
+-- A system's upgrades as FTL draws a system's power: bars stacked from the bottom, green when received, empty
+-- frames for the ones the seed still holds. Returns nothing when the seed gives no count.
+local function powerBars(row, centre, bottom, maxH)
+    if not (row.total and row.total > 0) then return end
+    local step = math.max(4, math.min(BAR_H + BAR_GAP, math.floor(maxH / row.total)))
+    local barH = math.max(2, step - BAR_GAP)
+    local full = row.received >= row.total
+    for level = 1, row.total do
+        local by = bottom - level * step + BAR_GAP
+        local bx = math.floor(centre - BAR_W / 2)
+        if level <= row.received then
+            rect(bx, by, BAR_W, barH, "good")
+        else
+            outline(bx, by, BAR_W, barH, row.locked and "faint" or "dim", 1)
+        end
+    end
+end
+
+-- A window of system columns, as the game's bottom bar: bars over each icon, the label on a tab under them.
+-- Each column can be pointed at and clicked: the window beside says what it is.
+local function systemBay(x, y, w, h, rows, key)
+    ui.gameWindow(x, y, w, h)
+    local well = { x = x + PANE_RIM, y = y + PANE_RIM, w = w - 2 * PANE_RIM, h = h - 2 * PANE_RIM }
+    ui.gameWell(well.x, well.y, well.w, well.h)
+    hexPart(well.x + 6, well.y + 6, well.w - 12, well.h - TAB_H - 12, 0.4)
+    local columnW = math.floor(well.w / math.max(1, #rows))
+    local iconTop = well.y + well.h - TAB_H - 8 - ICON_SIZE
+    for index, row in ipairs(rows) do
+        local cx = well.x + (index - 1) * columnW
+        local centre = cx + math.floor(columnW / 2)
+        state.systemTargets[#state.systemTargets + 1] = row.id
+        local area = link("system:" .. #state.systemTargets, cx + 2, well.y + 4, columnW - 4, iconTop + ICON_SIZE - well.y - 4)
+        linkTone = nil
+        local chosen = state.system == row.id
+        if chosen or hovered(area) then
+            rect(area.x, area.y, area.w, area.h, chosen and "hover" or "faint", chosen and 1 or 0.6)
+            if chosen then outline(area.x, area.y, area.w, area.h, "game_yellow", 2) end
+        end
+        local icon = systemIcon(row.id, not row.locked or row.aboard)
+        if icon then
+            Graphics.CSurface.GL_BlitPixelImage(icon, centre - ICON_SIZE / 2, iconTop, ICON_SIZE, ICON_SIZE, 0,
+                Graphics.GL_Color(1, 1, 1, 1), false)
+        else
+            textCenter(10, centre, iconTop + ICON_SIZE / 2 - 6, columnW - 8, row.locked and "dim" or "text", row.name)
+        end
+        powerBars(row, centre, iconTop + 6, iconTop - well.y - 14)
+    end
+    titleTab({ x = well.x, y = well.y, w = well.w, h = well.h }, apT(key), false, 0, nil, true)
+end
+
+-- The window of the system pointed at or chosen: its name, what came of it and its checks, ticked when sent.
+local function systemDetail(x, y, w, h, row)
+    local px, py, pw, ph = pane(x, y, w, h, nil, nil, false, row.name, nil, row.locked and "dim" or nil)
+    local lx, ly = px + 16, py + 32
+    local icon = systemIcon(row.id, not row.locked or row.aboard)
+    local tx = lx
+    if icon then
+        Graphics.CSurface.GL_BlitPixelImage(icon, lx - 8, ly - 10, ICON_SIZE, ICON_SIZE, 0,
+            Graphics.GL_Color(1, 1, 1, 1), false)
+        tx = lx + ICON_SIZE
+    end
+    local known = row.total ~= nil and row.total > 0
+    local full = known and row.received >= row.total
+    ui.wrapped(12, tx, ly + 4, px + pw - 16 - tx, row.locked and "dim" or (full and "good" or "text"), systemStatus(row))
+    if row.start > 0 then
+        text(10, tx, ly + 26, px + pw - 16 - tx, "good", apT("dash.system.start", { n = row.start }))
+    end
+    ly = ly + ICON_SIZE
+    local checks = {}
+    for key, name in pairs(((_G.apContractState or {}).locNames) or {}) do
+        if tostring(key):match("sys:([%a_]+)") == row.id then
+            checks[#checks + 1] = { name = tostring(name), sent = sentCheck(key) }
+        end
+    end
+    table.sort(checks, function(a, b) return a.name < b.name end)
+    for _, check in ipairs(checks) do
+        if ly + 16 > py + ph - 8 then break end
+        rect(lx, ly + 4, 8, 8, check.sent and "good" or "faint")
+        text(10, lx + 16, ly, pw - 48, check.sent and "good" or "text", check.name)
+        ly = ly + 18
+    end
+end
+
+-- The count on a label window, then the systems as the game's bottom bar shows them: SYSTEMS and SUBSYSTEMS,
+-- bars of upgrades over each icon. The one pointed at (or clicked) is told in words in the window beside.
 local function drawSystems(x, y, w, h)
     local rows, unlocked, reactor = systemRows()
     local topH = 64
@@ -1106,73 +1293,40 @@ local function drawSystems(x, y, w, h)
         note = apT("dash.need_run")
     end
     if note then
-        local titleW = width(12, apT("dash.systems.header", { done = unlocked, total = #rows }))
-        textRight(10, bx + bw - 12, by + 6, bw - titleW - 40, noteTone == "good" and "good" or "game_light", note)
+        local titleW = width(ui.FONT_BUTTON, ui.upper(apT("dash.systems.header", { done = unlocked, total = #rows })))
+        textRight(10, bx + bw - 12, by + 6, bw - titleW - 60, noteTone == "good" and "good" or "game_light", note)
     end
+    local byId, placed = {}, {}
+    for _, row in ipairs(rows) do byId[row.id] = row end
+    local groups = { {}, {} }
+    for index, ids in ipairs(SYSTEM_GROUPS) do
+        for _, id in ipairs(ids) do
+            if byId[id] then groups[index][#groups[index] + 1] = byId[id]; placed[id] = true end
+        end
+    end
+    -- A system the game data has but the bar does not (a mod's own) joins the first group.
+    for _, row in ipairs(rows) do
+        if not placed[row.id] then groups[1][#groups[1] + 1] = row end
+    end
+    state.systemTargets = {}
     local top = y + topH - OVERLAP
-    local columns = 4
-    local rowsCount = math.ceil(#rows / columns)
-    local cardW = math.floor((w + OVERLAP * (columns - 1)) / columns)
-    local cardH = math.floor((y + h - top + OVERLAP * (rowsCount - 1)) / math.max(1, rowsCount))
-    for index, row in ipairs(rows) do
-        local col = (index - 1) % columns
-        local line = (index - 1) // columns
-        local cx = x + col * (cardW - OVERLAP)
-        local cy = top + line * (cardH - OVERLAP)
-        local thisW = col == columns - 1 and (x + w - cx) or cardW
-        local known = row.total ~= nil and row.total > 0
-        local full = known and row.received >= row.total
-        local px, py, pw, ph = pane(cx, cy, thisW, cardH, nil, nil, true, row.name, nil,
-            row.locked and "dim" or "game_light")
-        local wx, wy, ww, wh = px + 4, py + 22, pw - 8, ph - 22
-        local icon = systemIcon(row.id, not row.locked or row.aboard)
-        local iconSize = math.min(ICON_SIZE, wh - 12)
-        local tx = wx + 12
-        if icon then
-            Graphics.CSurface.GL_BlitPixelImage(icon, wx + 8, wy + math.floor((wh - iconSize) / 2), iconSize,
-                iconSize, 0, Graphics.GL_Color(1, 1, 1, 1), false)
-            tx = wx + 16 + iconSize
-        end
-        local innerW = wx + ww - 12 - tx
-        local status
-        -- A system the ship starts with, or whose upgrades came before its blueprint, counts them like the others.
-        local counted = row.aboard or row.received > 0
-        if row.locked and counted and known then
-            status = apT("dash.system.aboard", { received = row.received, total = row.total })
-        elseif row.locked and row.received > 0 then
-            -- No known count of upgrades (no progressive upgrades in this seed, or the demo): never a "?".
-            status = apT(row.received == 1 and "hud.system.received.one" or "hud.system.received", { n = row.received })
-        elseif row.locked and counted then
-            status = apT("dash.system.on_board")
-        elseif row.locked then
-            status = apT("dash.system.locked")
-        elseif full then
-            status = apT("hud.system.max")
-        elseif known then
-            status = apT("hud.system.progress", { received = row.received, total = row.total })
-        else
-            status = apT("hud.system.received", { n = row.received })
-        end
-        -- A long status (a translation) takes two lines rather than an ellipsis.
-        -- Font 10 on two lines at most; a longer translation takes the small font.
-        local statusFont = ui.lineCount(10, innerW, status) <= 2 and 10 or 9
-        local statusLines = math.max(1, math.min(2, ui.lineCount(statusFont, innerW, status)))
-        local lines = statusLines + ((known and (not row.locked or counted)) and 1 or 0) + (row.start > 0 and 1 or 0)
-        local ly = wy + math.floor((wh - lines * 16) / 2) + 2
-        ui.wrapped(statusFont, tx, ly, innerW, row.locked and "dim" or (full and "good" or "text"), status)
-        ly = ly + 16 * statusLines + 2
-        if known and (not row.locked or counted) then
-            local pipGap = 3
-            local pipW = math.max(4, math.min(18, math.floor((innerW - 2 - pipGap * (row.total - 1)) / row.total)))
-            for pip = 1, row.total do
-                rect(tx + (pip - 1) * (pipW + pipGap), ly, pipW, 8,
-                    pip <= row.received and (full and "good" or "border") or "faint")
-            end
-            ly = ly + 18
-        end
-        if row.start > 0 then
-            text(10, tx, ly, innerW, "good", apT("dash.system.start", { n = row.start }))
-        end
+    local bayH = math.floor((y + h - top + OVERLAP) / 2)
+    systemBay(x, top, w, bayH, groups[1], "dash.systems.group.main")
+    local lowTop = top + bayH - OVERLAP
+    local subW = math.min(w, 2 * PANE_RIM + SYSTEM_COLUMN_W * math.max(1, #groups[2]) + 16)
+    if #groups[2] > 0 then
+        systemBay(x, lowTop, subW, bayH, groups[2], "dash.systems.group.sub")
+    else
+        subW = 0
+    end
+    local pointed = nil
+    for index, id in ipairs(state.systemTargets) do
+        local area = state.areas["system:" .. index]
+        if area and hovered(area) then pointed = id end
+    end
+    local shown = byId[pointed or state.system or ""] or groups[1][1] or rows[1]
+    if shown then
+        systemDetail(x + subW - OVERLAP, lowTop, w - subW + OVERLAP, bayH, shown)
     end
 end
 
@@ -1998,7 +2152,10 @@ end
 -- Under the buttons, what matters at a glance: who the player is online as, the ship flown and what is left
 -- for it, checks waiting for the server.
 local function drawSide()
-    local entries = {}
+    local status, tone, detail, detailFont = statusLine()
+    -- The player's name (or the state in full) in the window, not on its label: there a long translation shrank
+    -- until nobody could read it.
+    local entries = { { font = detailFont or 9, text = detail, tone = "text", h = detailFont and 22 or nil } }
     local book = checkBook()
     if book.total > 0 then
         entries[#entries + 1] = { kind = "count", h = 44 }
@@ -2024,7 +2181,6 @@ local function drawSide()
     for _, entry in ipairs(entries) do inner = inner + (entry.h or 18) end
     local top = navBottom() - OVERLAP
     local h = math.min(SIDE_BOTTOM - top, PANE_RIM * 2 + PANE_LABEL_H + 6 + math.max(inner, 20))
-    local status, tone = statusLine()
     state.sideBottom = top + h
     if book.total > 0 then link("side", NAV.x, top, NAV.w, h) end
     local x, y, w = pane(NAV.x, top, NAV.w, h, nil, nil, false, status)
@@ -2071,7 +2227,7 @@ local function setOpen(value)
     -- A line left half-typed does not wait for the next opening, where a page key would add to it.
     state.chatInput, state.shift, state.ctrl = "", false, false
     -- One ship's checks are a look asked for once: the next opening shows them all again.
-    if not value then state.focus, state.mark = nil, nil end
+    if not value then state.focus, state.mark, state.system = nil, nil, nil end
     if not value and state.capturing then
         state.capturing = false
         apNetCaptureText("chat", false)
@@ -2109,6 +2265,10 @@ end
 
 function apDashboardOpen()
     return state.open
+end
+
+function apDashboardSystemForTesting(id)
+    state.system = id
 end
 
 function apDashboardPageForTesting()
@@ -2333,6 +2493,9 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
                 state.focus, state.category = nil, 1
             elseif kind == "filter" then
                 toggleUnlockedOnly()
+            elseif kind == "system" then
+                local id = (state.systemTargets or {})[tonumber(index)]
+                state.system = state.system ~= id and id or nil
             end
         end
     end

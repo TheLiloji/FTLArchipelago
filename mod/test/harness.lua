@@ -1052,7 +1052,7 @@ _G.Graphics = {
         end,
         easy_measureWidth = function(size, text)
             -- FTL's outlined button fonts are 14 and 19 pixels a letter, not half their number.
-            local perLetter = ({ [62] = 14, [63] = 19 })[tonumber(size)]
+            local perLetter = ({ [61] = 7, [62] = 14, [63] = 19 })[tonumber(size)]
             return #tostring(text) * (perLetter or math.max(4, math.floor((tonumber(size) or 10) / 2)))
         end,
     },
@@ -1111,10 +1111,24 @@ end
 
 function sim.drawnText(fragment)
     local plain = (_G.apUi and apUi.glyphs and _G.apGameName == "FTL Multiverse") and apUi.glyphs(10, fragment) or nil
+    -- Window titles are written in capitals, on the game's tabs (an id in lower case is never a title).
+    local upper = (_G.apUi and apUi.upper and fragment:find("%u")) and apUi.upper(fragment) or nil
     for _, line in ipairs(sim.drawn) do
-        if line:find(fragment, 1, true) or (plain and line:find(plain, 1, true)) then return true end
+        if line:find(fragment, 1, true) or (plain and line:find(plain, 1, true))
+            or (upper and line == apUi.upper(line) and line:find(upper, 1, true)) then return true end
     end
     return false
+end
+
+-- The systems page tells one system at a time, the one chosen: what it says of it.
+function sim.systemStatus(id)
+    apDashboardSystemForTesting(id)
+    sim.renderGui()
+    local name = apUi.upper(_G.apSystemLabel and apSystemLabel(id) or id)
+    for index, line in ipairs(sim.drawn) do
+        if line == name then return sim.drawn[index + 1], sim.drawn[index + 2] end
+    end
+    return nil
 end
 
 local function replayRender(id, ...)

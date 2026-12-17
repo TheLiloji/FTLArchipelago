@@ -722,6 +722,27 @@ test("dashboard: with no known count of upgrades, a system on the ship reads on 
     check(not sim.drawnText("?"), "no question mark anywhere on the systems page")
 end)
 
+test("dashboard: the systems page lays them out as the game's bar, and a click tells one in its window", function()
+    applySeed({ caps = { shields = 4, doors = 3 } })
+    _G.apInventory = { ships = {}, systemCaps = { shields = 3 }, startingUpgrades = {}, shopAvailability = {} }
+    sim.startRun(true)
+    apToggleHud()
+    apDashboardPage(3)
+    sim.renderGui()
+    check(sim.drawnText(apT("dash.systems.group.main")), "the systems on their tab")
+    check(sim.drawnText(apT("dash.systems.group.sub")), "the subsystems on theirs")
+    local doors = nil
+    for index = 1, 16 do
+        local area = apDashboardAreaForTesting("system:" .. index)
+        if area and index == 15 then doors = area end
+    end
+    check(doors ~= nil, "each system can be clicked")
+    sim.click(doors.x + 4, doors.y + 4)
+    sim.renderGui()
+    check(sim.drawnText(apUi.upper(apSystemLabel("doors"))), "the click tells the door system in the window beside")
+    apToggleHud()
+end)
+
 test("dashboard: upgrades received before the blueprint are counted, not shown as locked", function()
     applySeed({ caps = { cloaking = 3 } })
     _G.apInventory = { ships = {}, systemCaps = { cloaking = 3 }, blueprints = {}, startingUpgrades = {}, shopAvailability = {} }
@@ -729,10 +750,9 @@ test("dashboard: upgrades received before the blueprint are counted, not shown a
     check(not apSystemUnlocked("cloaking"), "no cloaking blueprint in this test")
     apToggleHud()
     apDashboardPage(3)
-    sim.renderGui()
-    apToggleHud()
-    check(sim.drawnText(apT("dash.system.aboard", { received = 2, total = 3 })),
+    equals(sim.systemStatus("cloaking"), apT("dash.system.aboard", { received = 2, total = 3 }),
         "cloaking reads 2/3, blueprint missing, not locked")
+    apToggleHud()
 end)
 
 test("dashboard: the ships page only lists the seed's layouts", function()
@@ -835,7 +855,7 @@ test("dashboard: a seed with many ships scrolls the ships page instead of drawin
     openDashboard("ships")
     local names, counts = {}, {}
     for _, draw in ipairs(sim.draws) do
-        if draw.text == apShipLabel("PLAYER_SHIP_HARD") then names[#names + 1] = draw end
+        if draw.text == apUi.upper(apShipLabel("PLAYER_SHIP_HARD")) then names[#names + 1] = draw end
         local value = tostring(draw.text)
         if value == apT("dash.ships.clear") or value:find(apT("dash.ships.remaining", { n = 0 }):gsub("0", ""), 1, true) then
             counts[#counts + 1] = draw
@@ -1188,7 +1208,8 @@ end
 
 local function positionOf(names, wanted)
     for index, name in ipairs(names) do
-        if name == wanted then return index end
+        -- Card names are written in capitals, on the game's tabs.
+        if name == wanted or name == apUi.upper(wanted) then return index end
     end
     return nil
 end
@@ -1569,6 +1590,10 @@ test("dashboard: in every language, each page button on the left holds its whole
         end
         local close = apDashboardAreaForTesting("close")
         check(apUi.width(apUi.FONT_BUTTON, apUi.upper(apT("dash.close"))) <= close.w - 8, code .. ": and CLOSE too")
+        for _, key in ipairs({ "dash.side.online", "dash.side.offline", "dash.side.noseed", "dash.side.solo" }) do
+            check(apUi.width(12, apUi.upper(apT(key))) <= 150,
+                code .. ": " .. apT(key) .. " fits its label under the buttons without the small font")
+        end
     end
     apLangSet("en", "test")
     closeDashboard()

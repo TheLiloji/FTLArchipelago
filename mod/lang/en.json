@@ -124,6 +124,8 @@
     "dash.system.on_board": "On board",
     "dash.system.start": "+{n} at start",
     "dash.systems.header": "Systems: {done} of {total} unlocked",
+    "dash.systems.group.main": "Systems",
+    "dash.systems.group.sub": "Subsystems",
     "dash.systems.reactor": "Reactor +{n} at start",
     "dash.tab.checks": "{n}  Checks",
     "dash.tab.journal": "{n}  Journal",
@@ -520,6 +522,10 @@
     "home.goal.archives": "Archives",
     "home.goal.archives.what": "Archives are items to find in the multiworld.",
     "dash.side.sector": "Sector {n}",
+    "dash.side.online": "Online",
+    "dash.side.offline": "Offline",
+    "dash.side.noseed": "No seed",
+    "dash.side.solo": "Demo",
     "dash.checks.all_ships": "All ships"
   }
 }
