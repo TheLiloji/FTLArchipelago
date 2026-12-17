@@ -519,6 +519,10 @@
     "home.goal.archives": "Archives",
     "home.goal.archives.what": "Les Archives sont des objets à trouver dans le multiworld.",
     "dash.side.sector": "Secteur {n}",
+    "dash.side.online": "En ligne",
+    "dash.side.offline": "Hors ligne",
+    "dash.side.noseed": "Sans seed",
+    "dash.side.solo": "Démo",
     "dash.checks.all_ships": "Tous les vaisseaux"
   }
 }

@@ -520,6 +520,10 @@
     "home.goal.archives": "Archivos",
     "home.goal.archives.what": "Los Archivos son objetos que hay que encontrar en el multiworld.",
     "dash.side.sector": "Sector {n}",
+    "dash.side.online": "En línea",
+    "dash.side.offline": "Sin conexión",
+    "dash.side.noseed": "Sin seed",
+    "dash.side.solo": "Demo",
     "dash.checks.all_ships": "Todas las naves"
   }
 }

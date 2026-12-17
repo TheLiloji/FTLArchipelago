@@ -1458,6 +1458,10 @@ test("dashboard: in every language, each page button on the left holds its whole
         end
         local close = apDashboardAreaForTesting("close")
         check(apUi.width(apUi.FONT_BUTTON, apUi.upper(apT("dash.close"))) <= close.w - 8, code .. ": and CLOSE too")
+        for _, key in ipairs({ "dash.side.online", "dash.side.offline", "dash.side.noseed", "dash.side.solo" }) do
+            check(apUi.width(12, apUi.upper(apT(key))) <= 150,
+                code .. ": " .. apT(key) .. " fits its label under the buttons without the small font")
+        end
     end
     apLangSet("en", "test")
     closeDashboard()

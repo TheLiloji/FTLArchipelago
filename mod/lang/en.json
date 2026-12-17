@@ -520,6 +520,10 @@
     "home.goal.archives": "Archives",
     "home.goal.archives.what": "Archives are items to find in the multiworld.",
     "dash.side.sector": "Sector {n}",
+    "dash.side.online": "Online",
+    "dash.side.offline": "Offline",
+    "dash.side.noseed": "No seed",
+    "dash.side.solo": "Demo",
     "dash.checks.all_ships": "All ships"
   }
 }

@@ -178,21 +178,26 @@ local function tabFontIndex(room, title)
     return #TAB_FONTS
 end
 
--- font: forced, the same for windows side by side, or { font = , cut = } to force the cut as well.
+-- font: forced, the same for windows side by side, or { font = , cut = , pad = } to force the cut and the room on
+-- each side of the word as well.
 local function titleTab(band, title, centred, lead, tone, below, font)
     local word = ui.upper(title)
-    local forcedCut = nil
-    if type(font) == "table" then font, forcedCut = font.font, font.cut end
+    local forcedCut, pad = nil, TAB_PAD
+    if type(font) == "table" then
+        -- A long name takes the room beside it before it is cut short.
+        pad = math.max(4, math.min(font.pad, math.floor((band.w - lead - ui.width(font.font, word)) / 2)))
+        font, forcedCut = font.font, font.cut
+    end
     local h = math.min(TAB_H, band.h)
     local sides = centred and 2 or 1
     -- The biggest font the word fits in, its cut given up if need be.
-    font = font or TAB_FONTS[tabFontIndex(band.w - 2 * TAB_PAD - lead, title)]
+    font = font or TAB_FONTS[tabFontIndex(band.w - 2 * pad - lead, title)]
     -- A narrow window (a tile of the overview) gives its cut up before its word.
-    local spare = band.w - 2 * TAB_PAD - lead - ui.width(font, word)
+    local spare = band.w - 2 * pad - lead - ui.width(font, word)
     local cut = math.max(0, math.min(h, forcedCut or h, math.floor(spare / sides)))
     cut = cut - cut % TAB_STEP
-    local tw = math.min(ui.width(font, word), band.w - 2 * TAB_PAD - lead - sides * cut)
-    local tabW = tw + 2 * TAB_PAD + lead
+    local tw = math.min(ui.width(font, word), band.w - 2 * pad - lead - sides * cut)
+    local tabW = tw + 2 * pad + lead
     local left = centred and band.x + math.floor((band.w - tabW) / 2) or band.x
     local fill = tone == "game_yellow" and "game_yellow" or nil
     local top = below and band.y + band.h - h or band.y
@@ -204,7 +209,7 @@ local function titleTab(band, title, centred, lead, tone, below, font)
         if centred then frameFill(left - step - TAB_STEP, columnY, TAB_STEP, columnH, fill) end
     end
     local ty = top + math.floor((h - TAB_TEXT_H[font]) / 2) - (ui.FONT_BUTTON_DROP[font] or 0)
-    ui.text(font, left + TAB_PAD + lead, ty, tw, "ink", word)
+    ui.text(font, left + pad + lead, ty, tw, "ink", word)
     return { x = left, y = top, w = tabW, h = h }
 end
 
@@ -444,18 +449,19 @@ local function startLevels()
     return levels
 end
 
+-- The state in one word for the label of the window under the buttons, its tone, and the line under it.
 local function statusLine()
     if _G.apSoloEnabled then
-        return apT("dash.status.solo"), "good"
+        return apT("dash.side.solo"), "good", apT("dash.status.solo")
     end
     if _G.apNetConnected and apNetConnected() and hasSeed() then
         local slot = _G.apOwnSlotName and apOwnSlotName() or "?"
-        return apT("dash.status.online", { slot = tostring(slot) }), "good"
+        return apT("dash.side.online"), "good", tostring(slot), 12
     end
     if hasSeed() then
-        return apT("dash.status.offline"), "warn"
+        return apT("dash.side.offline"), "warn", apT("dash.status.offline")
     end
-    return apT("dash.status.noseed"), "dim"
+    return apT("dash.side.noseed"), "dim", apT("dash.status.noseed")
 end
 
 local JOURNAL_SAVED = 40
@@ -1096,6 +1102,9 @@ local function drawFilter(x, y, w)
 end
 
 local SHIP_COLUMNS, SHIP_PANE_H = 4, 196
+-- Every ship's name in the same font and the same tab, whatever the language and the ships shown: the outlined
+-- font of the other tabs is too wide for half of them ("CROISEUR FÉDÉRATION", "FEDERATION CRUISER").
+local SHIP_TAB = { font = 12, cut = 8, pad = 7 }
 
 -- A window on top with the count and the filter, then a window for each ship, four in a row; a seed with more
 -- ships than fit (Multiverse) scrolls.
@@ -1114,19 +1123,6 @@ local function drawShips(x, y, w, h)
         lines[line][#lines[line] + 1] = row
     end
     local step = SHIP_PANE_H - OVERLAP
-    -- Every card's name in one font: the largest all of them fit in.
-    local cardW = math.floor((w + OVERLAP * (SHIP_COLUMNS - 1)) / SHIP_COLUMNS)
-    local fontIndex = 1
-    for _, row in ipairs(rows) do
-        fontIndex = math.max(fontIndex, tabFontIndex(cardW - 2 * PANE_RIM - 2 * TAB_PAD, row.label))
-    end
-    -- And one cut: the one the longest name leaves.
-    local cut = TAB_H
-    for _, row in ipairs(rows) do
-        local spare = cardW - 2 * PANE_RIM - 2 * TAB_PAD - width(TAB_FONTS[fontIndex], ui.upper(row.label))
-        cut = math.max(0, math.min(cut, math.floor(spare / 2)))
-    end
-    local cardFont = { font = TAB_FONTS[fontIndex], cut = cut }
     scrollList("ships", { x = x, y = top, w = w, h = y + h - top, gap = -OVERLAP }, lines, step,
         function(line, rx, ry, rw)
             local cw = math.floor((rw + OVERLAP * (SHIP_COLUMNS - 1)) / SHIP_COLUMNS)
@@ -1134,7 +1130,7 @@ local function drawShips(x, y, w, h)
                 local px = rx + (column - 1) * (cw - OVERLAP)
                 state.shipTargets[#state.shipTargets + 1] = row.base
                 link("ship:" .. #state.shipTargets, px, ry, cw, SHIP_PANE_H)
-                drawShipPane(row, px, ry, cw, SHIP_PANE_H, cardFont)
+                drawShipPane(row, px, ry, cw, SHIP_PANE_H, SHIP_TAB)
             end
         end)
 end
@@ -2146,7 +2142,10 @@ end
 -- Under the buttons, what matters at a glance: who the player is online as, the ship flown and what is left
 -- for it, checks waiting for the server.
 local function drawSide()
-    local entries = {}
+    local status, tone, detail, detailFont = statusLine()
+    -- The player's name (or the state in full) in the window, not on its label: there a long translation shrank
+    -- until nobody could read it.
+    local entries = { { font = detailFont or 9, text = detail, tone = "text", h = detailFont and 22 or nil } }
     local book = checkBook()
     if book.total > 0 then
         entries[#entries + 1] = { kind = "count", h = 44 }
@@ -2172,7 +2171,6 @@ local function drawSide()
     for _, entry in ipairs(entries) do inner = inner + (entry.h or 18) end
     local top = navBottom() - OVERLAP
     local h = math.min(SIDE_BOTTOM - top, PANE_RIM * 2 + PANE_LABEL_H + 6 + math.max(inner, 20))
-    local status, tone = statusLine()
     state.sideBottom = top + h
     if book.total > 0 then link("side", NAV.x, top, NAV.w, h) end
     local x, y, w = pane(NAV.x, top, NAV.w, h, nil, nil, false, status)
