@@ -1202,7 +1202,7 @@ local function powerBars(row, centre, bottom, maxH)
         local by = bottom - level * step + BAR_GAP
         local bx = math.floor(centre - BAR_W / 2)
         if level <= row.received then
-            rect(bx, by, BAR_W, barH, full and "good" or "game_light")
+            rect(bx, by, BAR_W, barH, "good")
         else
             outline(bx, by, BAR_W, barH, row.locked and "faint" or "dim", 1)
         end
