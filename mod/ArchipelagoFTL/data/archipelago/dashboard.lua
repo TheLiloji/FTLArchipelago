@@ -1200,7 +1200,7 @@ local function powerBars(row, centre, bottom, maxH)
         if level <= row.received then
             rect(bx, by, BAR_W, barH, "good")
         else
-            outline(bx, by, BAR_W, barH, row.locked and "faint" or "dim", 1)
+            outline(bx, by, BAR_W, barH, row.locked and "panel_edge" or "dim", 1)
         end
     end
 end
