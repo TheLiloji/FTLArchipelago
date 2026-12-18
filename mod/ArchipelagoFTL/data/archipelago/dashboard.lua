@@ -180,6 +180,7 @@ end
 
 -- font: forced, the same for windows side by side, or { font = , cut = , pad = } to force the cut and the room on
 -- each side of the word as well.
+local TAB_CORNER = 6
 local function titleTab(band, title, centred, lead, tone, below, font)
     local word = ui.upper(title)
     local forcedCut, pad = nil, TAB_PAD
@@ -207,6 +208,12 @@ local function titleTab(band, title, centred, lead, tone, below, font)
         local columnY = below and top + h - columnH or top
         frameFill(left + tabW + step, columnY, TAB_STEP, columnH, fill)
         if centred then frameFill(left - step - TAB_STEP, columnY, TAB_STEP, columnH, fill) end
+    end
+    if fill and not below and not centred and left == band.x then
+        -- A yellow tab shows the well's cut corner it covers: cut its own the same way, in the frame's light.
+        for row = 0, TAB_CORNER - 1 do
+            frameFill(left, top + row, TAB_CORNER - row, 1)
+        end
     end
     local ty = top + math.floor((h - TAB_TEXT_H[font]) / 2) - (ui.FONT_BUTTON_DROP[font] or 0)
     ui.text(font, left + pad + lead, ty, tw, "ink", word)
