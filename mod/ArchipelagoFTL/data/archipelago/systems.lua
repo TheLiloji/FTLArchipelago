@@ -623,6 +623,24 @@ local function applyStartingUpgrades()
     end
 end
 
+-- Where a system stands in this run, for the dashboard: its level, the most Archipelago lets it reach now, the
+-- level the hull gave it and the free levels of the run's Head Starts. nil when it is not aboard.
+function apSystemRunInfo(name)
+    if not inRun() then return nil end
+    local info = nil
+    pcall(function()
+        local id = systemId(name)
+        local player = Hyperspace.ships.player
+        if id == nil or player == nil or not player:HasSystem(id) then return end
+        local system = player:GetSystem(id)
+        if system == nil then return end
+        local level = system.powerState.second
+        info = { level = level, cap = system.maxLevel or level, base = startingPower[name] or recordedStart(name) or 1,
+                 start = runStartingLevel(name), gameMax = originalMaxLevel[name] or system.maxLevel or level }
+    end)
+    return info
+end
+
 function apSystemsForgetStartingPower()
     startingPower = {}
 end

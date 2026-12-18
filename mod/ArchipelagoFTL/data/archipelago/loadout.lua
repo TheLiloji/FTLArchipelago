@@ -10,10 +10,10 @@ local PANEL = { x = 190, y = 86, w = 900, h = 548 }
 local COLUMN_GAP = 16
 local COLUMN_TOP = 90
 local COLUMN_BOTTOM = 70
-local ROW_H = 48
+local ROW_H = 46
 local ICON_W = 64
-local ROW_GAP = 6
-local LIST_OFFSET = 44
+local ROW_GAP = 5
+local LIST_OFFSET = 38
 local PAGER_H = 24
 local DONE_BUTTON = { w = 220, h = 34 }
 local CATEGORIES = { "weapon", "drone", "crew" }
@@ -216,34 +216,42 @@ local function close(reason)
     remember("extra", 0)
 end
 
+-- Laid out like the TAB: a window on top with the title and what to do, a window per column under it, their
+-- glows overlapping, and the game's DONE button below. column is the dark well of a column's window.
+local HEADER_H = 110
+local OVERLAP = 4
+local RIM = 20
+
 local function geometry(categories)
     categories = categories or CATEGORIES
     local g = { columns = {} }
-    local columnW = math.floor((PANEL.w - 40 - COLUMN_GAP * (#categories - 1)) / #categories)
-    local columnH = PANEL.h - COLUMN_TOP - COLUMN_BOTTOM
-    local perPage = math.floor((columnH - LIST_OFFSET - PAGER_H - 16) / (ROW_H + ROW_GAP))
+    g.header = { x = PANEL.x, y = PANEL.y, w = PANEL.w, h = HEADER_H }
+    local paneW = math.floor((PANEL.w + OVERLAP * (#categories - 1)) / #categories)
+    local paneY = PANEL.y + HEADER_H - OVERLAP
+    local paneH = PANEL.h - HEADER_H + OVERLAP - DONE_BUTTON.h - 22
     for index, category in ipairs(categories) do
-        local x = PANEL.x + 20 + (index - 1) * (columnW + COLUMN_GAP)
-        local y = PANEL.y + COLUMN_TOP
-        local pagerY = y + columnH - PAGER_H - 10
+        local px = PANEL.x + (index - 1) * (paneW - OVERLAP)
+        local x, y, w, h = px + RIM, paneY + RIM, paneW - 2 * RIM, paneH - 2 * RIM
+        local pagerY = y + h - PAGER_H - 8
         g.columns[category] = {
-            x = x, y = y, w = columnW, h = columnH,
+            pane = { x = px, y = paneY, w = paneW, h = paneH },
+            x = x, y = y, w = w, h = h,
             listY = y + LIST_OFFSET,
-            previous = { x = x + 12, y = pagerY, w = 32, h = PAGER_H },
-            next = { x = x + columnW - 44, y = pagerY, w = 32, h = PAGER_H },
+            previous = { x = x + 4, y = pagerY, w = 36, h = PAGER_H },
+            next = { x = x + w - 40, y = pagerY, w = 36, h = PAGER_H },
         }
+        g.perPage = math.floor((pagerY - (y + LIST_OFFSET) - 6) / (ROW_H + ROW_GAP))
     end
-    g.perPage = perPage
     g.done = {
         x = PANEL.x + math.floor((PANEL.w - DONE_BUTTON.w) / 2),
-        y = PANEL.y + PANEL.h - DONE_BUTTON.h - 18,
+        y = PANEL.y + PANEL.h - DONE_BUTTON.h - 6,
         w = DONE_BUTTON.w, h = DONE_BUTTON.h,
     }
     return g
 end
 
 local function rowArea(column, row)
-    return { x = column.x + 12, y = column.listY + (row - 1) * (ROW_H + ROW_GAP), w = column.w - 24, h = ROW_H }
+    return { x = column.x + 6, y = column.listY + (row - 1) * (ROW_H + ROW_GAP), w = column.w - 12, h = ROW_H }
 end
 
 function apLoadoutPoint(target, category, row)
@@ -320,15 +328,50 @@ local INFO_W = 300
 local function drawInfo(hovered)
     local x, y = ui.mouse()
     local text = hovered.entry.info and hovered.entry.info.text or ""
-    local lines = text ~= "" and ui.lines(9, text, INFO_W - 20, 12) or {}
-    local h = 40 + #lines * 13 + (#lines > 0 and 8 or 0)
+    local lines = text ~= "" and ui.lines(9, text, INFO_W - 44, 12) or {}
+    local h = 40 + 40 + #lines * 13 + (#lines > 0 and 8 or 0)
     x = math.min(x + 16, 1280 - INFO_W - 8)
     y = math.min(y + 16, 720 - h - 8)
-    ui.window(x, y, INFO_W, h)
-    ui.text(10, x + 10, y + 8, INFO_W - 20, "title", hovered.entry.label)
-    ui.text(9, x + 10, y + 26, INFO_W - 20, "good", hovered.stats)
+    ui.gameWindow(x, y, INFO_W, h)
+    ui.gameWell(x + RIM, y + RIM, INFO_W - 2 * RIM, h - 2 * RIM)
+    ui.text(10, x + 32, y + 28, INFO_W - 64, "title", hovered.entry.label)
+    ui.text(9, x + 32, y + 46, INFO_W - 64, "good", hovered.stats)
     for index, line in ipairs(lines) do
-        ui.text(9, x + 10, y + 40 + (index - 1) * 13, INFO_W - 20, "text", line)
+        ui.text(9, x + 32, y + 62 + (index - 1) * 13, INFO_W - 64, "text", line)
+    end
+end
+
+-- A received item in its slot, like the pause menu's buttons: yellow rim under the mouse, green once taken.
+local function drawRow(category, entry, area, available, isChosen)
+    local over = available and ui.hovered(area)
+    ui.gameWell(area.x, area.y, area.w, area.h)
+    if isChosen or over then
+        ui.outline(area.x + 1, area.y + 1, area.w - 2, area.h - 2, isChosen and "good" or "game_yellow", 2)
+    end
+    local alpha = (available or isChosen) and 1 or 0.4
+    local iconX, iconY, iconH = area.x + 8, area.y + 4, area.h - 8
+    if category == "weapon" then
+        ui.weaponArt(entry.bp, iconX, iconY, ICON_W, iconH, alpha)
+    elseif category == "drone" then
+        ui.droneArt(entry.bp, iconX, iconY, ICON_W, iconH, alpha)
+    elseif category == "system" then
+        ui.systemIcon(entry.system, iconX, iconY, ICON_W, iconH, alpha)
+    else
+        ui.raceSprite(entry.race, iconX + (ICON_W - 70) / 2, area.y + (area.h - 70) / 2, 70, alpha)
+    end
+    local tone = isChosen and "good" or (over and "game_yellow" or (available and "text" or "dim"))
+    local labelX, labelW = area.x + ICON_W + 12, area.w - ICON_W - 18
+    local stats = (category == "weapon" or category == "drone") and statsLine(entry, category) or nil
+    if stats then
+        -- A long name takes two lines: the first one rises, the stats stay where they are.
+        local tall = ui.width(10, entry.label) > labelW
+        ui.textTwoLines(10, labelX, area.y + (tall and 10 or 8), labelW, 14, tone, entry.label)
+        ui.text(9, labelX, area.y + (tall and 30 or 26), labelW, "dim", shortStats(entry))
+    else
+        ui.textTwoLines(10, labelX, area.y + 16, labelW, 14, tone, entry.label)
+    end
+    if ui.hovered(area) and stats then
+        hoveredEntry = { entry = entry, stats = stats }
     end
 end
 
@@ -337,22 +380,24 @@ local function draw()
     local catalog = receivedCatalog()
     local categories = categoriesShown(catalog)
     local g = geometry(categories)
+    local skin = _G.apGameSkin
     ui.hideGameTooltip()
-    ui.shade()
-    ui.window(PANEL.x, PANEL.y, PANEL.w, PANEL.h)
+    -- Darker than the pause menu, as under the TAB: the ship behind must not compete with the windows.
+    ui.rect(0, 0, 1280, 720, "ink", 0.9)
+
+    local title = ui.upper(apT(extraPick and "loadout.title.extra" or "loadout.title"))
+    local hx, hy, hw = skin.pane(g.header.x, g.header.y, g.header.w, g.header.h, nil, nil, false, title)
     if logoTexture == nil then
         local ok, texture = pcall(function() return Hyperspace.Resources:GetImageId(LOGO) end)
         logoTexture = (ok and texture) or false
     end
-    local titleX = PANEL.x + 20
+    local textX = hx + 16
     if logoTexture then
-        Graphics.CSurface.GL_BlitPixelImage(logoTexture, titleX, PANEL.y + 14, LOGO_SIZE, LOGO_SIZE,
+        Graphics.CSurface.GL_BlitPixelImage(logoTexture, textX, hy + 30, LOGO_SIZE, LOGO_SIZE,
             0, Graphics.GL_Color(1, 1, 1, 1), false)
-        titleX = titleX + LOGO_SIZE + 10
+        textX = textX + LOGO_SIZE + 12
     end
-    ui.text(24, titleX, PANEL.y + 14, PANEL.x + PANEL.w - 20 - titleX, "title",
-        apT(extraPick and "loadout.title.extra" or "loadout.title"))
-    ui.wrapped(10, PANEL.x + 20, PANEL.y + 54, PANEL.w - 40, "dim",
+    ui.wrapped(10, textX, hy + 32, hx + hw - 16 - textX, "text",
         apT(extraPick and "loadout.hint.extra"
             or (#categories > #CATEGORIES and "loadout.hint.systems" or "loadout.hint")))
 
@@ -360,8 +405,9 @@ local function draw()
         local column = g.columns[category]
         local list = catalog[category]
         local chosen = taken[category]
-        ui.rect(column.x, column.y, column.w, column.h, "card")
-        ui.rect(column.x, column.y, column.w, 2, chosen and "good" or "border")
+        local box = column.pane
+        skin.pane(box.x, box.y, box.w, box.h, nil, nil, false, ui.upper(apT(COLUMN_KEYS[category])), nil,
+            chosen and "game_yellow" or nil)
         local badge = chosen and apT("loadout.chosen") or apT("loadout.count", { n = #list })
         if category == "system" and not chosen then
             badge = apT("loadout.free_slots", { n = apSystemFreeSlots and apSystemFreeSlots() or 0 })
@@ -369,61 +415,32 @@ local function draw()
             -- Four columns leave no room for "N received": the number says it.
             badge = tostring(#list)
         end
-        local badgeW = ui.width(9, badge)
-        ui.text(13, column.x + 12, column.y + 14, column.w - 36 - badgeW, "title", apT(COLUMN_KEYS[category]))
-        ui.textRight(9, column.x + column.w - 12, column.y + 18, badgeW, chosen and "good" or "dim", badge)
+        local titleW = ui.width(ui.FONT_BUTTON, ui.upper(apT(COLUMN_KEYS[category]))) + 40
+        ui.textRight(9, column.x + column.w - 4, column.y + 10, math.max(20, column.w - titleW),
+            chosen and "good" or "dim", badge)
 
         if #list == 0 then
-            ui.wrapped(10, column.x + 12, column.listY, column.w - 24, "dim", apT(EMPTY_KEYS[category], { times = apRunStartTimes() }))
+            ui.wrapped(10, column.x + 10, column.listY, column.w - 20, "dim",
+                apT(EMPTY_KEYS[category], { times = apRunStartTimes() }))
         else
             local total = math.ceil(#list / g.perPage)
             local page = math.min(pages[category] or 1, total)
             for row = 1, g.perPage do
                 local entry = list[(page - 1) * g.perPage + row]
                 if entry == nil then break end
-                local area = rowArea(column, row)
-                local isChosen = chosen ~= nil and entry.label == chosen
-                local available = chosen == nil and roomFor(category)
-                local over = available and ui.hovered(area)
-                ui.rect(area.x, area.y, area.w, area.h, isChosen and "hover" or (over and "hover" or "window"))
-                ui.rect(area.x, area.y, 3, area.h, isChosen and "good" or (over and "border" or "faint"))
-                local alpha = (available or isChosen) and 1 or 0.4
-                local iconX, iconY, iconH = area.x + 8, area.y + 4, area.h - 8
-                if category == "weapon" then
-                    ui.weaponArt(entry.bp, iconX, iconY, ICON_W, iconH, alpha)
-                elseif category == "drone" then
-                    ui.droneArt(entry.bp, iconX, iconY, ICON_W, iconH, alpha)
-                elseif category == "system" then
-                    ui.systemIcon(entry.system, iconX, iconY, ICON_W, iconH, alpha)
-                else
-                    ui.raceSprite(entry.race, iconX + (ICON_W - 70) / 2, area.y + (area.h - 70) / 2, 70, alpha)
-                end
-                local stats = (category == "weapon" or category == "drone") and statsLine(entry, category) or nil
-                if stats then
-                    -- A long name takes two lines: the first one rises, the stats stay where they are.
-                    local labelW = area.w - ICON_W - 24
-                    local tall = ui.width(10, entry.label) > labelW
-                    ui.textTwoLines(10, area.x + ICON_W + 16, area.y + (tall and 10 or 9), labelW, 14,
-                        isChosen and "good" or (available and "text" or "dim"), entry.label)
-                    ui.text(9, area.x + ICON_W + 16, area.y + (tall and 31 or 27), labelW, "dim", shortStats(entry))
-                else
-                    ui.textTwoLines(10, area.x + ICON_W + 16, area.y + 17, area.w - ICON_W - 24, 14,
-                        isChosen and "good" or (available and "text" or "dim"), entry.label)
-                end
-                if ui.hovered(area) and stats then
-                    hoveredEntry = { entry = entry, stats = stats }
-                end
+                drawRow(category, entry, rowArea(column, row), chosen == nil and roomFor(category),
+                    chosen ~= nil and entry.label == chosen)
             end
             if total > 1 then
-                ui.button(column.previous, apT("loadout.previous"), "secondary", page <= 1)
-                ui.button(column.next, apT("loadout.next"), "secondary", page >= total)
+                ui.gameButton("loadout.prev." .. category, column.previous, apT("loadout.previous"), false, page <= 1)
+                ui.gameButton("loadout.next." .. category, column.next, apT("loadout.next"), false, page >= total)
                 ui.textCenter(9, column.x + column.w / 2, column.previous.y + 6, column.w - 100, "dim",
                     apT("loadout.page", { n = page, total = total }))
             end
         end
     end
 
-    ui.button(g.done, apT("loadout.done"), "primary")
+    ui.gameButton("loadout.done", g.done, apT("loadout.done"), false)
     if hoveredEntry then
         drawInfo(hoveredEntry)
     end
@@ -556,7 +573,9 @@ script.on_render_event(
             end
         end
         if open and uiFree() then
+            ui.override = _G.apGameSkin and apGameSkin.colours() or nil
             local ok, err = pcall(draw)
+            ui.override = nil
             if not ok then
                 close("render error: " .. tostring(err))
             end

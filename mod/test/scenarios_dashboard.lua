@@ -1610,3 +1610,34 @@ test("dashboard: tabs and buttons write capitals the way FTL does, accented lett
     string.upper = upper
     equals(result, "ÜBERSICHT", "a code page locale does not change the bytes of accented letters")
 end)
+
+test("dashboard: in a run, a system on the ship tells its level and how far it may go, a locked one what a store does", function()
+    applySeed({ caps = { shields = 4, cloaking = 2 } })
+    _G.apInventory = { ships = {}, systemCaps = { shields = 3 }, blueprints = { shields = true },
+                       startingUpgrades = { shields = 1 }, shopAvailability = {} }
+    sim.startRun(true)
+    local saved = _G.apSystemRunInfo
+    _G.apSystemRunInfo = function(name)
+        if name == "shields" then return { level = 3, cap = 5, base = 1, start = 1, gameMax = 8 } end
+        return nil
+    end
+    apToggleHud()
+    apDashboardPage(3)
+    sim.systemStatus("shields")
+    local aboard = false
+    pcall(function()
+        local list = Hyperspace.ships.player.vSystemList
+        for i = 0, list:size() - 1 do
+            if Hyperspace.ShipSystem.SystemIdToName(list[i].iSystemType) == "shields" then aboard = true end
+        end
+    end)
+    if aboard then
+        check(sim.drawnText(apT("dash.system.run.level", { level = 3, cap = 5 })), "shields: level 3 on the ship, up to 5")
+    end
+    check(sim.drawnText(apT("dash.system.start", { n = 1 })), "and its free level at the start of each run")
+    sim.systemStatus("cloaking")
+    check(sim.drawnText(apT("dash.system.note.refund")), "cloaking has no blueprint: a store purchase is refunded")
+    check(sim.drawnText(apT("dash.system.run.absent")), "and it is not on this ship")
+    _G.apSystemRunInfo = saved
+    apToggleHud()
+end)

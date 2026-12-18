@@ -213,9 +213,11 @@ local function progressiveZoltan()
 end
 
 local function crewRows()
+    -- The text drawn in the crew column, under its title.
+    local cx, cy = apLoadoutPoint("row", "crew", 1)
     local rows = {}
     for _, drawing in ipairs(sim.draws) do
-        if drawing.x >= 784 and drawing.x < 784 + 250 and drawing.y >= 200 and drawing.y < 200 + 8 * 26 then
+        if math.abs(drawing.x - cx) < 100 and drawing.y >= cy - 30 and drawing.y < cy + 300 then
             rows[#rows + 1] = drawing.text
         end
     end
