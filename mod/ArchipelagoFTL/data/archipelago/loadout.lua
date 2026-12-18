@@ -365,8 +365,8 @@ local function drawRow(category, entry, area, available, isChosen)
     if stats then
         -- A long name takes two lines: the first one rises, the stats stay where they are.
         local tall = ui.width(10, entry.label) > labelW
-        ui.textTwoLines(10, labelX, area.y + (tall and 10 or 8), labelW, 14, tone, entry.label)
-        ui.text(9, labelX, area.y + (tall and 30 or 26), labelW, "dim", shortStats(entry))
+        ui.textTwoLines(10, labelX, area.y + (tall and 4 or 8), labelW, 14, tone, entry.label)
+        ui.text(9, labelX, area.y + (tall and 32 or 26), labelW, "dim", shortStats(entry))
     else
         ui.textTwoLines(10, labelX, area.y + 16, labelW, 14, tone, entry.label)
     end
