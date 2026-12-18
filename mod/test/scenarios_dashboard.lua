@@ -1641,3 +1641,25 @@ test("dashboard: in a run, a system on the ship tells its level and how far it m
     _G.apSystemRunInfo = saved
     apToggleHud()
 end)
+
+test("dashboard: a system lists by name the items it still waits for, to ask a hint for them", function()
+    applySeed({ kinds = { "filler", "cap" }, caps = { shields = 4, cloaking = 2 }, items = {
+        ["Progressive Shields"] = { k = "cap", sys = "shields" },
+        ["Shields blueprint"] = { k = "cap", sys = "shields", n = 0 },
+        ["Cloaking blueprint"] = { k = "cap", sys = "cloaking", n = 0 },
+        ["Kestrel Cruiser: Progressive Shields"] = { k = "cap", sys = "shields", ship = "PLAYER_SHIP_HARD" },
+    } })
+    _G.apInventory = { ships = {}, systemCaps = { shields = 3 }, blueprints = { shields = true },
+                       startingUpgrades = {}, shopAvailability = {} }
+    sim.startRun(true)
+    apToggleHud()
+    apDashboardPage(3)
+    sim.systemStatus("shields")
+    check(sim.drawnText(apT("dash.system.to_receive")), "the list has its title")
+    check(sim.drawnText("Progressive Shields  x2"), "two Progressive Shields still to come (2 of 4 received)")
+    check(not sim.drawnText("Shields blueprint"), "the blueprint is in: not listed")
+    check(not sim.drawnText("Kestrel Cruiser: Progressive Shields"), "a ship's own copies are left out")
+    sim.systemStatus("cloaking")
+    check(sim.drawnText("Cloaking blueprint"), "a locked system waits for its blueprint")
+    apToggleHud()
+end)
