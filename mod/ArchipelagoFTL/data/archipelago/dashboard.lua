@@ -1213,13 +1213,18 @@ local function installedUpgrades(row)
     return math.max(0, math.min(row.received, run.level - run.base - run.start))
 end
 
--- A system's upgrades as FTL's upgrade screen draws them: bars stacked from the bottom. The free levels of the
--- Head Starts first, in blue; then the upgrades received, green; then empty frames for the ones the seed still
--- holds. In a run the ones on the ship are filled and the ones still to buy are green frames, as in the store.
+-- A system's levels as FTL's upgrade screen draws them: bars stacked from the bottom. First the free ones in
+-- blue: the levels the ship starts with (level 1 out of a run, the ship's own level in a run) and the Head Starts.
+-- Then the upgrades received, green; then empty frames for the ones the seed still holds. In a run the ones on
+-- the ship are filled and the ones still to buy are green frames, as in the store. A system the player does not
+-- have yet shows its base level as a frame: it is not free until its blueprint comes.
 local function powerBars(row, centre, bottom, maxH)
     local total = (row.total and row.total > 0) and row.total or row.received
+    local base = row.run and math.max(1, row.run.base or 1) or 1
+    local owned = row.aboard or not row.locked
     local free = row.start or 0
-    local count = free + total
+    local count = base + free + total
+    if row.run and row.run.gameMax then count = math.min(count, row.run.gameMax) end
     if count <= 0 then return end
     local step = math.max(4, math.min(BAR_H + BAR_GAP, math.floor(maxH / count)))
     local barH = math.max(2, step - BAR_GAP)
@@ -1228,10 +1233,11 @@ local function powerBars(row, centre, bottom, maxH)
     local bx = math.floor(centre - BAR_W / 2)
     for level = 1, count do
         local by = bottom - level * step + BAR_GAP
-        if level <= free then
+        local upgrade = level - base - free
+        if level <= base + free and owned then
             rect(bx, by, BAR_W, barH, "useful")
-        elseif level - free <= row.received then
-            if not inRunNow or level - free <= installed then
+        elseif upgrade >= 1 and upgrade <= row.received then
+            if not inRunNow or upgrade <= installed then
                 rect(bx, by, BAR_W, barH, "good")
             else
                 outline(bx, by, BAR_W, barH, "good", 2)
@@ -1311,6 +1317,9 @@ local function systemDetail(x, y, w, h, row)
         end
     elseif inRun() then
         notes[#notes + 1] = { apT("dash.system.run.absent"), "dim" }
+    end
+    if row.run and (row.run.base or 0) > 0 then
+        notes[#notes + 1] = { apT("dash.system.base", { n = row.run.base }), "useful" }
     end
     if row.start > 0 then
         notes[#notes + 1] = { apT("dash.system.start", { n = row.start }), "useful" }

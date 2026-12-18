@@ -120,6 +120,7 @@
     "dash.status.online": "En línea como {slot}",
     "dash.status.solo": "Modo demo",
     "dash.system.aboard": "{received}/{total}, falta el plano",
+    "dash.system.base": "Nivel {n} de serie, gratis con la nave",
     "dash.system.locked": "Bloqueado",
     "dash.system.on_board": "A bordo",
     "dash.system.start": "+{n} gratis al empezar cada partida",

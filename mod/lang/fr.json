@@ -119,6 +119,7 @@
     "dash.status.online": "En ligne : {slot}",
     "dash.status.solo": "Mode démo",
     "dash.system.aboard": "{received}/{total}, plan manquant",
+    "dash.system.base": "Niveau {n} de base, gratuit avec le vaisseau",
     "dash.system.locked": "Verrouillé",
     "dash.system.on_board": "À bord",
     "dash.system.start": "+{n} gratuit au début de chaque partie",

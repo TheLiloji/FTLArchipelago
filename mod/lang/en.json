@@ -120,6 +120,7 @@
     "dash.status.online": "Online as {slot}",
     "dash.status.solo": "Demo mode",
     "dash.system.aboard": "{received}/{total}, no blueprint yet",
+    "dash.system.base": "Level {n} comes free with the ship",
     "dash.system.locked": "Locked",
     "dash.system.on_board": "On board",
     "dash.system.start": "+{n} free at the start of each run",
