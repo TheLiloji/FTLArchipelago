@@ -1281,6 +1281,46 @@ local function systemBay(x, y, w, h, rows, key)
 end
 
 -- The window of the system pointed at or chosen: its name, what came of it and its checks, ticked when sent.
+-- A system's levels split as its bars are: the free ones (the ship's own, then the Head Starts), the upgrades
+-- received, the ones still to come. Each group is { from, to, kind }.
+local function levelGroups(row)
+    local total = (row.total and row.total > 0) and row.total or row.received
+    local base = row.run and math.max(1, row.run.base or 1) or 1
+    local owned = row.aboard or not row.locked
+    local free = row.start or 0
+    local count = base + free + total
+    if row.run and row.run.gameMax then count = math.min(count, row.run.gameMax) end
+    local groups, level = {}, 0
+    local function add(n, kind)
+        n = math.min(n, count - level)
+        if n <= 0 then return end
+        groups[#groups + 1] = { from = level + 1, to = level + n, kind = kind }
+        level = level + n
+    end
+    add(base, owned and "base" or "blueprint")
+    add(free, owned and "start" or "missing")
+    if inRun() and row.run then
+        -- In a run, as the bars: the upgrades already bought on the ship, then the ones still to buy.
+        local installed = installedUpgrades(row)
+        add(installed, "installed")
+        add(row.received - installed, "to_buy")
+    else
+        add(row.received, "received")
+    end
+    add(count - level, "missing")
+    return groups
+end
+
+local LEVEL_KINDS = {
+    base = { tone = "useful", fill = true, key = "dash.system.base" },
+    start = { tone = "useful", fill = true },
+    received = { tone = "good", fill = true, key = "dash.system.lv.received" },
+    installed = { tone = "good", fill = true, key = "dash.system.lv.installed" },
+    to_buy = { tone = "good", frame = "good", key = "dash.system.lv.to_buy" },
+    missing = { tone = "dim", key = "dash.system.lv.missing" },
+    blueprint = { tone = "dim", key = "dash.system.lv.blueprint" },
+}
+
 local function systemDetail(x, y, w, h, row)
     local px, py, pw, ph = pane(x, y, w, h, nil, nil, false, row.name, nil, row.locked and "dim" or nil)
     local lx, ly = px + 16, py + 32
@@ -1296,7 +1336,7 @@ local function systemDetail(x, y, w, h, row)
     local tw = px + pw - 16 - tx
     ui.wrapped(12, tx, ly + 4, tw, row.locked and "dim" or (full and "good" or "text"), systemStatus(row))
     ly = ly + 4 + ui.lineCount(12, tw, systemStatus(row)) * ui.lineHeight(12, 16) + 4
-    -- Then, a line each: where it stands on the ship, its free levels, and what a store does with it.
+    -- Then, a line each: where it stands on the ship, and what a store does with it.
     local notes = {}
     if row.run then
         local run = row.run
@@ -1308,12 +1348,6 @@ local function systemDetail(x, y, w, h, row)
     elseif inRun() then
         notes[#notes + 1] = { apT("dash.system.run.absent"), "dim" }
     end
-    if row.run and (row.run.base or 0) > 0 then
-        notes[#notes + 1] = { apT("dash.system.base", { n = row.run.base }), "useful" }
-    end
-    if row.start > 0 then
-        notes[#notes + 1] = { apT("dash.system.start", { n = row.start }), "useful" }
-    end
     if row.locked and row.aboard then
         notes[#notes + 1] = { apT("dash.system.note.no_upgrade"), "warn" }
     elseif row.locked then
@@ -1324,18 +1358,47 @@ local function systemDetail(x, y, w, h, row)
         ly = ly + ui.lineCount(10, tw, note[1]) * ui.lineHeight(10, 14) + 2
     end
     ly = math.max(ly + 8, py + 32 + ICON_SIZE)
-    local checks = {}
+
+    -- Two columns: the levels by kind, with the bars' own marks, then the checks this system sends.
+    local colW = math.floor((pw - 48) / 2)
+    local rx = lx + colW + 16
+    local top = ly
+    label(lx, top, colW, "dash.system.levels")
+    ly = top + 18
+    for _, group in ipairs(levelGroups(row)) do
+        local kind = LEVEL_KINDS[group.kind]
+        if kind.fill then
+            rect(lx, ly + 3, 14, 8, kind.tone)
+        else
+            outline(lx, ly + 3, 14, 8, kind.frame or "panel_edge", kind.frame and 2 or 1)
+        end
+        local range = group.from == group.to and apT("dash.system.lv.single", { a = group.from })
+            or apT("dash.system.lv.span", { a = group.from, b = group.to })
+        text(10, lx + 22, ly, 64, kind.tone == "dim" and "dim" or "text", range)
+        local what = kind.key and apT(kind.key) or apT("dash.system.start", { n = group.to - group.from + 1 })
+        local lines = ui.lineCount(10, colW - 92, what)
+        ui.wrapped(10, lx + 92, ly, colW - 92, kind.tone, what)
+        ly = ly + math.max(1, lines) * ui.lineHeight(10, 14) + 4
+    end
+
+    local checks, sentCount = {}, 0
     for key, name in pairs(((_G.apContractState or {}).locNames) or {}) do
         if tostring(key):match("sys:([%a_]+)") == row.id then
-            checks[#checks + 1] = { name = tostring(name), sent = sentCheck(key) }
+            local sent = sentCheck(key)
+            checks[#checks + 1] = { name = tostring(name), sent = sent }
+            if sent then sentCount = sentCount + 1 end
         end
     end
     table.sort(checks, function(a, b) return a.name < b.name end)
-    for _, check in ipairs(checks) do
-        if ly + 16 > py + ph - 8 then break end
-        rect(lx, ly + 4, 8, 8, check.sent and "good" or "faint")
-        text(10, lx + 16, ly, pw - 48, check.sent and "good" or "text", check.name)
-        ly = ly + 18
+    if #checks > 0 then
+        label(rx, top, colW, "dash.system.checks", { done = sentCount, total = #checks })
+        local cy = top + 18
+        for _, check in ipairs(checks) do
+            if cy + 16 > py + ph - 8 then break end
+            rect(rx, cy + 4, 8, 8, check.sent and "good" or "faint")
+            text(10, rx + 16, cy, colW - 16, check.sent and "good" or "text", check.name)
+            cy = cy + 16
+        end
     end
 end
 
