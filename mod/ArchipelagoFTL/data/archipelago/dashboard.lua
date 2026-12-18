@@ -1227,7 +1227,8 @@ local function powerBars(row, centre, bottom, maxH)
                 outline(bx, by, BAR_W, barH, "good", 2)
             end
         else
-            outline(bx, by, BAR_W, barH, row.locked and "panel_edge" or "dim", 1)
+            -- Not received yet: the same faint frame on every column, the padlock tells a locked system.
+            outline(bx, by, BAR_W, barH, "panel_edge", 1)
         end
     end
 end
