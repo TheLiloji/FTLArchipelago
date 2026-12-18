@@ -1311,6 +1311,27 @@ local function levelGroups(row)
     return groups
 end
 
+-- The items of the seed this system still waits for, by name: its blueprint while it is locked, then its
+-- Progressive copies not received yet (one item may carry several levels with full_system_upgrades). A ship's own
+-- copies ("Kestrel Cruiser: Progressive Shields") are left out: their count is per ship.
+local function itemsToReceive(row)
+    local list = {}
+    for name, descriptor in pairs(((_G.apContractState or {}).itemDescriptors) or {}) do
+        if type(descriptor) == "table" and descriptor.sys == row.id and descriptor.ship == nil
+            and (descriptor.k == "cap" or descriptor.k == "cap_unlock") then
+            if descriptor.n == 0 then
+                if row.locked then list[#list + 1] = { name = tostring(name), count = 1 } end
+            else
+                local per = math.max(1, tonumber(descriptor.n) or 1)
+                local left = math.ceil(math.max(0, (row.total or 0) - row.received) / per)
+                if left > 0 then list[#list + 1] = { name = tostring(name), count = left } end
+            end
+        end
+    end
+    table.sort(list, function(p, q) return p.name < q.name end)
+    return list
+end
+
 local LEVEL_KINDS = {
     base = { tone = "useful", fill = true, key = "dash.system.base" },
     start = { tone = "useful", fill = true },
@@ -1381,23 +1402,63 @@ local function systemDetail(x, y, w, h, row)
         ly = ly + math.max(1, lines) * ui.lineHeight(10, 14) + 4
     end
 
-    local checks, sentCount = {}, 0
-    for key, name in pairs(((_G.apContractState or {}).locNames) or {}) do
-        if tostring(key):match("sys:([%a_]+)") == row.id then
+    -- Right: what this system still waits for, by the items' own names (what a hint asks for), each with a
+    -- button that asks the server; under it the checks it sends, one chip each (install, then a level).
+    local cy = top
+    label(rx, cy, colW, "dash.system.to_receive")
+    cy = cy + 18
+    local wanted = itemsToReceive(row)
+    if #wanted == 0 then
+        text(10, rx, cy, colW, "dim", apT("dash.system.nothing_left"))
+        cy = cy + 18
+    end
+    local online = _G.apNetConnected ~= nil and apNetConnected()
+    for _, item in ipairs(wanted) do
+        local words = item.count > 1 and (item.name .. "  x" .. item.count) or item.name
+        local button = { x = rx + colW - 58, y = cy - 1, w = 58, h = 20 }
+        ui.wrapped(10, rx, cy + 2, colW - 66, "text", words)
+        state.askTargets[#state.askTargets + 1] = item.name
+        if online then link("ask:" .. #state.askTargets, button.x, button.y, button.w, button.h) end
+        linkTone = nil
+        ui.gameButton("dash.ask." .. item.name, button, apT("dash.system.hint"), false, not online, ui.FONT_BUTTON_SMALL)
+        cy = cy + math.max(24, ui.lineCount(10, colW - 66, words) * ui.lineHeight(10, 14) + 6)
+    end
+
+    local chips, sentCount = {}, 0
+    for key in pairs(((_G.apContractState or {}).locNames) or {}) do
+        local id, tier = tostring(key):match("sys:([%a_]+):?(%d*)$")
+        if id == row.id then
             local sent = sentCheck(key)
-            checks[#checks + 1] = { name = tostring(name), sent = sent }
-            if sent then sentCount = sentCount + 1 end
+            local level = tonumber(tier)
+            -- A per-ship Install check and the shared one read the same: one chip, sent when either is.
+            local place = level or 1
+            if chips[place] == nil then
+                chips[place] = { level = level, sent = sent }
+            else
+                chips[place].sent = chips[place].sent or sent
+            end
         end
     end
-    table.sort(checks, function(a, b) return a.name < b.name end)
-    if #checks > 0 then
-        label(rx, top, colW, "dash.system.checks", { done = sentCount, total = #checks })
-        local cy = top + 18
-        for _, check in ipairs(checks) do
-            if cy + 16 > py + ph - 8 then break end
-            rect(rx, cy + 4, 8, 8, check.sent and "good" or "faint")
-            text(10, rx + 16, cy, colW - 16, check.sent and "good" or "text", check.name)
-            cy = cy + 16
+    local ordered = {}
+    for _, chip in pairs(chips) do ordered[#ordered + 1] = chip end
+    table.sort(ordered, function(p, q) return (p.level or 1) < (q.level or 1) end)
+    for _, chip in ipairs(ordered) do if chip.sent then sentCount = sentCount + 1 end end
+    if #ordered > 0 then
+        cy = cy + 6
+        label(rx, cy, colW, "dash.system.checks", { done = sentCount, total = #ordered })
+        cy = cy + 18
+        local cx = rx
+        for _, chip in ipairs(ordered) do
+            local word = chip.level and tostring(chip.level) or apT("dash.system.chip.install")
+            local chipW = math.max(24, width(9, word) + 12)
+            if cx + chipW > rx + colW then cx, cy = rx, cy + 24 end
+            if chip.sent then
+                rect(cx, cy, chipW, 18, "good")
+            else
+                outline(cx, cy, chipW, 18, "panel_edge", 1)
+            end
+            textCenter(9, cx + chipW / 2, cy + 3, chipW - 4, chip.sent and "ink" or "text", word)
+            cx = cx + chipW + 4
         end
     end
 end
@@ -2323,7 +2384,7 @@ end
 
 local function drawWindow()
     state.areas = {}
-    state.shipTargets, state.hintTargets = {}, {}
+    state.shipTargets, state.hintTargets, state.askTargets = {}, {}, {}
     loadJournal()
     ui.hideGameTooltip()
     -- Darker than the pause menu: the game behind must not compete with the windows.
@@ -2621,6 +2682,12 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
                 state.focus, state.category = nil, 1
             elseif kind == "filter" then
                 toggleUnlockedOnly()
+            elseif kind == "ask" then
+                -- A hint for an item this system waits for: the server answers in the Chat page.
+                local item = (state.askTargets or {})[tonumber(index)]
+                if item and _G.apChatSend and apChatSend("!hint " .. item) and _G.apNotifyStatus then
+                    apNotifyStatus(apT("dash.system.hint_sent", { name = item }))
+                end
             elseif kind == "system" then
                 local id = (state.systemTargets or {})[tonumber(index)]
                 state.system = state.system ~= id and id or nil
