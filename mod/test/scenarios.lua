@@ -6436,7 +6436,7 @@ test("the panel shows what the player has earned", function()
           "especially not the game's cap or the level, that's what used to read wrong")
     check(not sim.drawnText("shields") and not sim.drawnText("cloaking"),
           "and no blueprint id in the list")
-    equals(start, "+2 at start", "the starting bonus sits on its system")
+    check(start ~= nil and sim.drawnText(apT("dash.system.start", { n = 2 })), "the starting bonus sits on its system")
     check(sim.drawnText("Reactor +4 at start"), "and the energy granted at the start")
     sim.keyDown(Defines.SDL.KEY_TAB)
 end)

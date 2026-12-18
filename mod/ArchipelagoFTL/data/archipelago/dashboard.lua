@@ -403,7 +403,8 @@ local function systemsAboard()
     pcall(function()
         local list = Hyperspace.ships.player.vSystemList
         for i = 0, list:size() - 1 do
-            aboard[Hyperspace.ShipSystem.SystemIdToName(list[i].iSystemType)] = true
+            local name = Hyperspace.ShipSystem.SystemIdToName(list[i].iSystemType)
+            aboard[name] = (_G.apSystemRunInfo and apSystemRunInfo(name)) or true
         end
     end)
     return aboard
@@ -429,7 +430,8 @@ local function systemRows()
             id = system.id,
             name = _G.apSystemLabel and apSystemLabel(system.id) or system.id,
             locked = not unlocked,
-            aboard = aboard[system.id] == true,
+            aboard = aboard[system.id] ~= nil,
+            run = type(aboard[system.id]) == "table" and aboard[system.id] or nil,
             received = math.max(0, cap - 1) + bonus,
             total = total,
             start = starts[system.id] or 0,
@@ -1187,21 +1189,47 @@ local SYSTEM_GROUPS = {
 local SYSTEM_COLUMN_W = 80
 local BAR_W, BAR_H, BAR_GAP = 32, 10, 4
 
--- A system's upgrades as FTL draws a system's power: bars stacked from the bottom, green when received, empty
--- frames for the ones the seed still holds. Returns nothing when the seed gives no count.
+-- Upgrades a system has used in this run: its levels above the hull's own and the free ones, at most what came.
+local function installedUpgrades(row)
+    local run = row.run
+    if run == nil then return 0 end
+    return math.max(0, math.min(row.received, run.level - run.base - run.start))
+end
+
+-- A system's upgrades as FTL's upgrade screen draws them: bars stacked from the bottom. The free levels of the
+-- Head Starts first, in blue; then the upgrades received, green; then empty frames for the ones the seed still
+-- holds. In a run the ones on the ship are filled and the ones still to buy are green frames, as in the store.
 local function powerBars(row, centre, bottom, maxH)
-    if not (row.total and row.total > 0) then return end
-    local step = math.max(4, math.min(BAR_H + BAR_GAP, math.floor(maxH / row.total)))
+    local total = (row.total and row.total > 0) and row.total or row.received
+    local free = row.start or 0
+    local count = free + total
+    if count <= 0 then return end
+    local step = math.max(4, math.min(BAR_H + BAR_GAP, math.floor(maxH / count)))
     local barH = math.max(2, step - BAR_GAP)
-    local full = row.received >= row.total
-    for level = 1, row.total do
+    local inRunNow = inRun()
+    local installed = installedUpgrades(row)
+    local bx = math.floor(centre - BAR_W / 2)
+    for level = 1, count do
         local by = bottom - level * step + BAR_GAP
-        local bx = math.floor(centre - BAR_W / 2)
-        if level <= row.received then
-            rect(bx, by, BAR_W, barH, "good")
+        if level <= free then
+            rect(bx, by, BAR_W, barH, "useful")
+        elseif level - free <= row.received then
+            if not inRunNow or level - free <= installed then
+                rect(bx, by, BAR_W, barH, "good")
+            else
+                outline(bx, by, BAR_W, barH, "good", 2)
+            end
         else
             outline(bx, by, BAR_W, barH, row.locked and "panel_edge" or "dim", 1)
         end
+    end
+end
+
+-- The game's padlock, on a system that has no blueprint yet.
+local function padlock(x, y)
+    local lock = ui.image("customizeUI/box_lock_on.png")
+    if lock then
+        Graphics.CSurface.GL_BlitPixelImage(lock, x, y, 16, 22, 0, Graphics.GL_Color(1, 1, 1, 1), false)
     end
 end
 
@@ -1233,6 +1261,7 @@ local function systemBay(x, y, w, h, rows, key)
             textCenter(10, centre, iconTop + ICON_SIZE / 2 - 6, columnW - 8, row.locked and "dim" or "text", row.name)
         end
         powerBars(row, centre, iconTop + 6, iconTop - well.y - 14)
+        if row.locked and not row.aboard then padlock(centre + 10, iconTop + 34) end
     end
     titleTab({ x = well.x, y = well.y, w = well.w, h = well.h }, apT(key), false, 0, nil, true)
 end
@@ -1250,11 +1279,34 @@ local function systemDetail(x, y, w, h, row)
     end
     local known = row.total ~= nil and row.total > 0
     local full = known and row.received >= row.total
-    ui.wrapped(12, tx, ly + 4, px + pw - 16 - tx, row.locked and "dim" or (full and "good" or "text"), systemStatus(row))
-    if row.start > 0 then
-        text(10, tx, ly + 26, px + pw - 16 - tx, "good", apT("dash.system.start", { n = row.start }))
+    local tw = px + pw - 16 - tx
+    ui.wrapped(12, tx, ly + 4, tw, row.locked and "dim" or (full and "good" or "text"), systemStatus(row))
+    ly = ly + 4 + ui.lineCount(12, tw, systemStatus(row)) * ui.lineHeight(12, 16) + 4
+    -- Then, a line each: where it stands on the ship, its free levels, and what a store does with it.
+    local notes = {}
+    if row.run then
+        local run = row.run
+        if run.level >= run.cap then
+            notes[#notes + 1] = { apT("dash.system.run.max", { level = run.level }), "text" }
+        else
+            notes[#notes + 1] = { apT("dash.system.run.level", { level = run.level, cap = run.cap }), "text" }
+        end
+    elseif inRun() then
+        notes[#notes + 1] = { apT("dash.system.run.absent"), "dim" }
     end
-    ly = ly + ICON_SIZE
+    if row.start > 0 then
+        notes[#notes + 1] = { apT("dash.system.start", { n = row.start }), "useful" }
+    end
+    if row.locked and row.aboard then
+        notes[#notes + 1] = { apT("dash.system.note.no_upgrade"), "warn" }
+    elseif row.locked then
+        notes[#notes + 1] = { apT("dash.system.note.refund"), "warn" }
+    end
+    for _, note in ipairs(notes) do
+        ui.wrapped(10, tx, ly, tw, note[2], note[1])
+        ly = ly + ui.lineCount(10, tw, note[1]) * ui.lineHeight(10, 14) + 2
+    end
+    ly = math.max(ly + 8, py + 32 + ICON_SIZE)
     local checks = {}
     for key, name in pairs(((_G.apContractState or {}).locNames) or {}) do
         if tostring(key):match("sys:([%a_]+)") == row.id then
@@ -2277,6 +2329,12 @@ function apDashboardAreaForTesting(name)
     if name == "window" then return WINDOW end
     return state.areas[name]
 end
+
+-- The TAB's windows, lent to the other Archipelago screens (the start-of-run menu) so they look the same.
+_G.apGameSkin = {
+    pane = function(...) return pane(...) end,
+    colours = function() return THEME_COLORS[themeName()] end,
+}
 
 local function turnPage(step)
     state.page = (state.page - 1 + step) % #PAGES + 1
