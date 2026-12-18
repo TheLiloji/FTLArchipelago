@@ -92,9 +92,11 @@ class TestBaseGameBundlesKeepBaseNames(FTLTestBase):
 class TestBaseGameRangesUnchanged(FTLTestBase):
     run_default_tests = False
 
-    def test_multiverse_does_not_widen_the_base_game_shop_options(self) -> None:
+    def test_the_shop_options_reach_the_whole_multiverse_catalogue(self) -> None:
+        # The defaults stay the base game's counts; the sliders go as far as Multiverse's catalogue.
         from ..options import ShopAugments, ShopDrones, ShopWeapons
-        self.assertEqual((ShopWeapons.range_end, ShopDrones.range_end, ShopAugments.range_end), (37, 14, 23))
+        self.assertEqual((ShopWeapons.range_end, ShopDrones.range_end, ShopAugments.range_end), (120, 25, 23))
+        self.assertEqual((ShopWeapons.default, ShopDrones.default, ShopAugments.default), (37, 14, 23))
 
     def test_ftl_multiverse_offers_every_multiverse_layout(self) -> None:
         from ..options import LayoutCount, VictoriesRequired

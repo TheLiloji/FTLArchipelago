@@ -88,7 +88,7 @@ an important package: it starts at 45 scrap and gets dearer faster than a useful
 
 Multiverse sells far more than the base game: by default a seed draws 37 of its 120 weapons, 14 of its 25 drones
 and all 22 augments, so 13 Weapon Bundles, 7 Drone Bundles and 8 Augment Bundles. The rest stays in ordinary
-stores. Shop Weapons, Shop Drones and Shop Augments set how many are drawn.
+stores. Shop Weapons, Shop Drones and Shop Augments set how many are drawn, up to all 120 weapons and 25 drones.
 
 **Crew members** are progressive items too (Crew Members, on by default), one per race. The first copy puts a
 crew member of that race aboard your current run; the second adds the race to the Archipelago menu; the third

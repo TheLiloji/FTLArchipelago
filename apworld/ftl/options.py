@@ -930,16 +930,25 @@ BLUEPRINT_LOGIC_OPTIONS: tuple[type[Choice], ...] = (
 )
 
 
+def _shop_count(family: str) -> int:
+    """The most a Shop slider can ask: Multiverse sells more than the base game (120 weapons), and a base game
+    seed simply takes the whole of its smaller catalogue when the slider goes past it."""
+    return max(len(data.SHOP_ITEMS_BY_FAMILY[family]), len(data.MV_SHOP_ITEMS_BY_FAMILY[family]))
+
+
 class ShopWeapons(Range):
     """How many of FTL's weapons are handed out by Archipelago instead of found in shops.
 
     The default is all of them: a weapon you have not received is not for sale anywhere. Lower it
     to leave part of the arsenal to ordinary shopping, or set 0 to leave weapons alone entirely.
+
+    With Multiverse the default draws 37 of its 120 weapons at random; raise it up to 120 to put every
+    Multiverse weapon in the item pool (a bigger Archipelago shop).
     """
 
     display_name = "Shop Weapons"
     range_start = 0
-    range_end = len(data.SHOP_ITEMS_BY_FAMILY["weapon"])
+    range_end = _shop_count("weapon")
     default = len(data.SHOP_ITEMS_BY_FAMILY["weapon"])
 
 
@@ -952,7 +961,7 @@ class ShopDrones(Range):
 
     display_name = "Shop Drones"
     range_start = 0
-    range_end = len(data.SHOP_ITEMS_BY_FAMILY["drone"])
+    range_end = _shop_count("drone")
     default = len(data.SHOP_ITEMS_BY_FAMILY["drone"])
 
 
@@ -961,7 +970,7 @@ class ShopAugments(Range):
 
     display_name = "Shop Augments"
     range_start = 0
-    range_end = len(data.SHOP_ITEMS_BY_FAMILY["augment"])
+    range_end = _shop_count("augment")
     default = len(data.SHOP_ITEMS_BY_FAMILY["augment"])
 
 
