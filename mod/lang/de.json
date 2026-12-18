@@ -119,6 +119,7 @@
     "dash.status.online": "Online als {slot}",
     "dash.status.solo": "Demomodus",
     "dash.system.aboard": "{received}/{total}, Bauplan fehlt",
+    "dash.system.base": "Stufe {n} gibt es gratis mit dem Schiff",
     "dash.system.locked": "Gesperrt",
     "dash.system.on_board": "An Bord",
     "dash.system.start": "+{n} gratis zu Beginn jedes Laufs",
