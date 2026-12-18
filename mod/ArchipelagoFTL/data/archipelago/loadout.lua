@@ -344,7 +344,8 @@ end
 -- A received item in its slot, like the pause menu's buttons: yellow rim under the mouse, green once taken.
 local function drawRow(category, entry, area, available, isChosen)
     local over = available and ui.hovered(area)
-    ui.gameWell(area.x, area.y, area.w, area.h)
+    -- The pause menu's slot, its light corners painted over: on the column's dark well they would show.
+    ui.gameSlot({ x = area.x + 4, y = area.y + 4, w = area.w - 8, h = area.h - 8 })
     if isChosen or over then
         ui.outline(area.x + 1, area.y + 1, area.w - 2, area.h - 2, isChosen and "good" or "game_yellow", 2)
     end
