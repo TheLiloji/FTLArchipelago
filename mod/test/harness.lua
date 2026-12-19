@@ -868,6 +868,8 @@ local function resetWorld()
         weapon_ARTILLERY_FED_title = "Artillery Beam",
         ACH_SECTOR_5_name = "Just Getting Started",
     }
+    -- From Hyperspace.ftl, not from the game: apart from the table checked against ftl.dat.
+    sim.gameTexts.confirm_report_crash = "A Hyperspace mod crash was detected."
 
     sim.shipNames = {
         PLAYER_SHIP_HARD = "The Kestrel",

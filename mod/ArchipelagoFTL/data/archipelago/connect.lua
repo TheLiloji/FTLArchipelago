@@ -305,9 +305,46 @@ local function moduleMissing()
     return missing and _G.apSoloEnabled ~= true
 end
 
+-- Hyperspace.ftl was not patched into the game ("None" in ftlman): the library runs, but Hyperspace's own texts are
+-- unknown to FTL. Multiverse hides it, it brings a hyperspace.xml of its own. Asked once, the texts never change.
+local dataMissingSeen = nil
+
+local function dataMissing()
+    if dataMissingSeen == nil then
+        local ok, text = pcall(function()
+            return Hyperspace.Global.GetInstance():GetTextLibrary():GetText("confirm_report_crash")
+        end)
+        dataMissingSeen = ok and type(text) == "string" and text:find("^Could not find") ~= nil
+    end
+    return dataMissingSeen
+end
+
+-- Missing data first: clicking Apply again also puts Hyperspace's library back, so its steps cover both problems.
+local INSTALL_PROBLEMS = {
+    data = { title = "connect.no_data.title", why = "home.data.why", again = "home.data.again",
+             steps = { "home.module.step1", "home.data.step2", "home.module.step2", "home.module.step3",
+                       "home.module.step4" } },
+    module = { title = "connect.no_module.title", why = "home.module.why", again = "home.module.again",
+               steps = { "home.module.step1", "home.module.step2", "home.module.step3", "home.module.step4" },
+               demo = "home.module.demo" },
+}
+
+local function installProblem()
+    if dataMissing() then return INSTALL_PROBLEMS.data end
+    if moduleMissing() then return INSTALL_PROBLEMS.module end
+    return nil
+end
+
+-- The red line of the panel. With the module there, connecting works: its messages are not hidden by the line.
+local function problemLine()
+    local problem = installProblem()
+    if problem ~= nil and message ~= nil and not moduleMissing() then return nil end
+    return problem
+end
+
 local function moduleWindowOpen()
-    if moduleShown == nil then moduleShown = moduleMissing() end
-    return moduleShown and moduleMissing()
+    if moduleShown == nil then moduleShown = installProblem() ~= nil end
+    return moduleShown and installProblem() ~= nil
 end
 
 local function currentQuestion()
@@ -349,12 +386,13 @@ local function home()
     return top, _G.apHomeFolded ~= nil and apHomeFolded()
 end
 
--- The lines under the buttons: the last message, or the keys. The missing module is one red line instead.
+-- The lines under the buttons: the last message, or the keys. A broken install is one red line instead.
 local function messageLines(width)
     local lines = {}
-    if moduleMissing() then
-        lines[1] = { apT("connect.no_module.title"), "bad", 12 }
-        lines[2] = { apT("home.module.again"), "dim" }
+    local problem = problemLine()
+    if problem ~= nil then
+        lines[1] = { apT(problem.title), "bad", 12 }
+        lines[2] = { apT(problem.again), "dim" }
         return lines
     end
     if message ~= nil then
@@ -490,17 +528,18 @@ local function geometry()
         end
     end
 
-    -- The missing module's window: its steps, then two buttons, centred on the screen.
+    -- The window of a broken install: its steps, then its buttons, centred on the screen.
+    local problem = installProblem() or INSTALL_PROBLEMS.module
     local mw = MODULE_W - ui.GAME_RIM * 2 - PAD * 2 - 8
     local steps = {}
-    steps[#steps + 1] = { apT("home.module.why"), "text" }
-    for _, key in ipairs({ "home.module.step1", "home.module.step2", "home.module.step3", "home.module.step4" }) do
+    steps[#steps + 1] = { apT(problem.why), "text" }
+    for _, key in ipairs(problem.steps) do
         steps[#steps + 1] = { apT(key), "text" }
     end
-    steps[#steps + 1] = { apT("home.module.demo"), "dim" }
+    if problem.demo then steps[#steps + 1] = { apT(problem.demo), "dim" } end
     local stepLines, stepsH = {}, 0
     for index, step in ipairs(steps) do
-        local numbered = index > 1 and index < #steps
+        local numbered = index > 1 and index <= #problem.steps + 1
         for part, piece in ipairs(ui.lines(10, step[1], mw - (numbered and 18 or 0), 6)) do
             stepLines[#stepLines + 1] = { text = piece, tone = step[2], indent = numbered,
                                           number = numbered and part == 1 and (index - 1) or nil }
@@ -515,7 +554,9 @@ local function geometry()
     local mbW = 220
     local mbY = my + moduleH - ui.GAME_RIM - PAD - QUESTION_BUTTON_H
     g.moduleOk = { x = mx + MODULE_W - ui.GAME_RIM - PAD - mbW, y = mbY, w = mbW, h = QUESTION_BUTTON_H }
-    g.moduleDemo = { x = mx + ui.GAME_RIM + PAD, y = mbY, w = mbW, h = QUESTION_BUTTON_H }
+    if problem.demo then
+        g.moduleDemo = { x = mx + ui.GAME_RIM + PAD, y = mbY, w = mbW, h = QUESTION_BUTTON_H }
+    end
     return g
 end
 
@@ -555,7 +596,7 @@ local function drawModule()
     local m = g.module
     ui.shade()
     ui.gameWindow(m.x, m.y, m.w, m.h)
-    header(m, apT("connect.no_module.title"))
+    header(m, apT((installProblem() or INSTALL_PROBLEMS.module).title))
     local well = ui.gameWellOf(m, HEADER)
     ui.gameWell(well.x, well.y, well.w, well.h)
     local x, y = well.x + PAD + 4, well.y + PAD + 6
@@ -567,8 +608,10 @@ local function drawModule()
             line.text)
         y = y + 18 + (line.after or 0)
     end
-    ui.gameSlot(g.moduleDemo)
-    ui.gameButton("connect.module.demo", g.moduleDemo, apT("connect.solo"), false)
+    if g.moduleDemo then
+        ui.gameSlot(g.moduleDemo)
+        ui.gameButton("connect.module.demo", g.moduleDemo, apT("connect.solo"), false)
+    end
     ui.gameSlot(g.moduleOk)
     ui.gameButton("connect.module.ok", g.moduleOk, apT("home.module.ok"), false)
 end
@@ -821,7 +864,7 @@ function apConnectResetForTesting()
     soloTried = false
     soloQuestion = false
     resetAsked = false
-    moduleShown, connectFailed = nil, false
+    moduleShown, connectFailed, dataMissingSeen = nil, false, nil
 end
 
 function apConnectAreaForTesting(name)
@@ -1052,7 +1095,7 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
     if moduleWindowOpen() then
         if inside(g.moduleOk, x, y) then
             moduleShown = false
-        elseif inside(g.moduleDemo, x, y) then
+        elseif g.moduleDemo and inside(g.moduleDemo, x, y) then
             moduleShown = false
             toggleSolo()
         end
@@ -1106,7 +1149,7 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
         toggleSolo()
         return Defines.Chain.PREEMPT
     end
-    if moduleMissing() and inside(g.message, x, y) then
+    if problemLine() ~= nil and inside(g.message, x, y) then
         moduleShown = true
         return Defines.Chain.PREEMPT
     end

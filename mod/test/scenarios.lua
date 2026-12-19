@@ -8230,6 +8230,47 @@ test("home screen: without the network module, a window says what to copy where,
     sim.net.present = present
 end)
 
+test("home screen: without Hyperspace.ftl in the game, a window says how to add it, in every language", function()
+    onTheHomeScreen()
+    sim.renderMenu()
+    check(not apConnectQuestionOpen(), "with Hyperspace's texts in the game, nothing about it")
+    local text = sim.gameTexts.confirm_report_crash
+    sim.gameTexts.confirm_report_crash = nil
+    apConnectResetForTesting()
+    sim.renderMenu()
+    check(apConnectQuestionOpen(), "the window is open before any click")
+    for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(code, "test")
+        sim.renderMenu()
+        local box = apConnectAreaForTesting("module")
+        check(box.y >= 10 and box.y + box.h <= 710, code .. ": the window fits the screen")
+        check(sim.drawnText(apUi.upper(apT("connect.no_data.title"))), code .. ": its title names the cause")
+        for _, key in ipairs({ "home.data.why", "home.module.step1", "home.data.step2", "home.module.step2",
+                               "home.module.step3", "home.module.step4" }) do
+            check(sim.drawnParagraph(apT(key)), code .. ": " .. key .. " written whole")
+        end
+    end
+    apLangSet("en", "test")
+    sim.renderMenu()
+    check(not sim.drawnParagraph(apT("home.module.demo")), "demo mode would not fix it: not offered")
+    local ok = apConnectAreaForTesting("moduleOk")
+    sim.click(ok.x + 10, ok.y + 10)
+    sim.renderMenu()
+    check(not apConnectQuestionOpen(), "once closed it stays closed")
+    check(sim.drawnText(apT("connect.no_data.title")), "and a red line in the panel keeps it in sight")
+    local line = apConnectAreaForTesting("message")
+    sim.click(line.x + 10, line.y + 6)
+    check(apConnectQuestionOpen(), "a click on that line opens the window again")
+    ok = apConnectAreaForTesting("moduleOk")
+    sim.click(ok.x + 10, ok.y + 10)
+    apConnectNow()
+    sim.renderMenu()
+    check(sim.drawnParagraph(apT("connect.need_slot")), "connecting still works, its message replaces the line")
+    check(not sim.drawnText(apT("connect.no_data.title")), "and the line gives it the room")
+    sim.gameTexts.confirm_report_crash = text
+    apConnectResetForTesting()
+end)
+
 test("home screen: in every language, no word of the panel is cut, connected or not", function()
     for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
         apLangSet(code, "test")
