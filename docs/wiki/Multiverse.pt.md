@@ -19,6 +19,11 @@ ftlman, marca os mods por esta ordem e depois clica em **Apply**.
 Usa a versão Multiverse do mod: a release cujo nome acaba em `-mv`, como `v0.5.0-mv.1`. O Hyperspace continua
 na 1.23.1, como no guia.
 
+> [!IMPORTANT]
+> Antes de **Apply**, confirma que o menu **Hyperspace** do ftlman indica **1.23.1**, não «None». O Multiverse arranca
+> sem ele, mas faltam textos e imagens. Depois volta a copiar a `Hyperspace.dll` (Windows) ou o `.so` (Linux) da
+> release: o Apply substitui-os sempre.
+
 O Multiverse e o jogo base partilham o perfil do FTL. Se jogas os dois, ou várias seeds, guarda a pasta
 `FasterThanLight` antes de trocar (vê «Proteger seus saves» no guia).
 

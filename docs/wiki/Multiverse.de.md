@@ -19,6 +19,11 @@ Folge der Installationsanleitung ([Windows](Setup-Windows.de.md), [Linux](Setup-
 Nimm die Multiverse-Version des Mods: das Release, dessen Name auf `-mv` endet, etwa `v0.5.0-mv.1`. Hyperspace
 bleibt bei 1.23.1, wie in der Anleitung.
 
+> [!IMPORTANT]
+> Prüfe vor **Apply**, dass im Menü **Hyperspace** von ftlman **1.23.1** steht, nicht „None". Multiverse startet auch
+> ohne, aber Texte und Bilder fehlen. Kopiere danach die `Hyperspace.dll` (Windows) oder die `.so` (Linux) aus dem
+> Release erneut: Apply ersetzt sie jedes Mal.
+
 Multiverse und das Grundspiel teilen sich das Profil von FTL. Wenn du beides oder mehrere Seeds spielst, sichere
 den Ordner `FasterThanLight` vor dem Wechsel (siehe „Spielstände sichern" in der Anleitung).
 
