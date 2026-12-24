@@ -947,7 +947,8 @@ class ShopChecks(Range):
 
     This is a total for the whole shop, not a number per ship. If your options create more items
     than there are checks, packages are added by themselves (up to 400) until every item has a
-    place. With Archipelago Shop per Ship, the packages are then split between the ships.
+    place. With Archipelago Shop per Ship, the packages are then split between the ships, and the shop
+    grows if needed so that every ship has a package at each Archipelago beacon.
     """
 
     display_name = "Archipelago Shop Checks (minimum)"
@@ -983,11 +984,13 @@ class ShopHints(Choice):
 
 class ShopPerShip(Choice):
     """Each package of the Archipelago shop belongs to one ship, and is only sold while you fly it.
-    This adds no packages: the shop's packages are split between the ships in the seed. A package you
-    did not buy is not lost: it comes back at a later AP STORE of a ship it belongs to.
+    The shop's packages are split between the ships in the seed. If there are too few for every ship to
+    find one at each Archipelago beacon (one per sector with Archipelago Shop by Sector), packages are
+    added until there are. A package you did not buy is not lost: it comes back at a later AP STORE of a
+    ship it belongs to.
 
     off: every ship sees the whole shop.
-    per_class: one owner per ship, whatever its layout (Kestrel).
+    per_class (default): one owner per ship, whatever its layout (Kestrel).
     per_layout: one owner per layout (Kestrel B).
     """
 
@@ -995,7 +998,7 @@ class ShopPerShip(Choice):
     option_off = 0
     option_per_class = 1
     option_per_layout = 2
-    default = option_off
+    default = option_per_class
 
 
 class FillerWeights(OptionCounter):

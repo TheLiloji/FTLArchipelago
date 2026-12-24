@@ -187,7 +187,8 @@ class TestSelectionIsReproducible(FTLTestBase):
 
 class TestShopChecks(FTLTestBase):
 
-    options = {"layout_count": 28, "shop_checks": 12, "systemsanity": "first_install", "shop_by_sector": True}
+    options = {"layout_count": 28, "shop_checks": 12, "systemsanity": "first_install", "shop_by_sector": True,
+               "shop_per_ship": "off"}
 
     def test_exactly_the_requested_number_exists(self) -> None:
         shop = [
@@ -238,7 +239,8 @@ def shop_hints(test, slots):
 
 class TestShopPrices(FTLTestBase):
 
-    options = {"layout_count": 28, "shop_checks": 12, "systemsanity": "first_install", "shop_by_sector": True}
+    options = {"layout_count": 28, "shop_checks": 12, "systemsanity": "first_install", "shop_by_sector": True,
+               "shop_per_ship": "off"}
 
     def test_every_slot_is_priced_by_importance_and_sphere(self) -> None:
         from Fill import distribute_items_restrictive
@@ -312,7 +314,8 @@ class TestVictoryCollectsEverything(FTLTestBase):
 
 
 class TestShopBySector(FTLTestBase):
-    options = {"shop_checks": 14, "sector_logic": "standard", "layout_count": 28, "shop_by_sector": True}
+    options = {"shop_checks": 14, "sector_logic": "standard", "layout_count": 28, "shop_by_sector": True,
+               "shop_per_ship": "off"}
 
     def test_each_slot_belongs_to_a_sector_from_one_to_seven(self) -> None:
         self.assertEqual([data.shop_sector(slot) for slot in range(1, 16)],
@@ -335,7 +338,7 @@ class TestShopBySector(FTLTestBase):
 
 
 class TestShopNotBySector(FTLTestBase):
-    options = {"shop_checks": 14, "sector_logic": "standard", "shop_by_sector": False}
+    options = {"shop_checks": 14, "sector_logic": "standard", "shop_by_sector": False, "shop_per_ship": "off"}
 
     def test_the_whole_shop_is_open_from_the_start(self) -> None:
         self.assertNotIn("sectors", self.world.fill_slot_data()["shop"])
@@ -380,7 +383,7 @@ class TestShopPerLayout(FTLTestBase):
 
 
 class TestShopForEveryShip(FTLTestBase):
-    options = {"shop_checks": 30}
+    options = {"shop_checks": 30, "shop_per_ship": "off"}
 
     def test_the_whole_shop_is_for_every_ship(self) -> None:
         self.assertNotIn("owners", self.world.fill_slot_data()["shop"])
@@ -515,6 +518,26 @@ class TestCrewLink(FTLTestBase):
     def test_a_world_without_the_option_counts_as_off(self) -> None:
         self.assertFalse(self.world._has_death_link(99))
         self.assertIs(self.world._has_death_link(self.player), True)
+
+
+class TestShopGrowsForEveryShip(FTLTestBase):
+    options = {"layout_count": 28, "shop_checks": 20}
+
+    def test_by_default_every_ship_has_a_package_at_each_archipelago_beacon(self) -> None:
+        shop = self.world.fill_slot_data()["shop"]
+        self.assertEqual(shop["per"], "per_class", "the shop is split by ship by default")
+        self.assertEqual(shop["sectors"], data.SHOP_SECTORS)
+        self.assertEqual(shop["slots"], data.SHOP_SECTORS * len(shop["owners"]), "20 packages grow to 7 per ship")
+        sold = {(data.shop_owner(slot, len(shop["owners"]), True), data.shop_sector(slot))
+                for slot in range(1, shop["slots"] + 1)}
+        self.assertEqual(len(sold), len(shop["owners"]) * data.SHOP_SECTORS)
+
+
+class TestShopGrowsForEveryLayoutWithoutSectors(FTLTestBase):
+    options = {"layout_count": 28, "shop_checks": 5, "shop_per_ship": "per_layout", "shop_by_sector": False}
+
+    def test_each_layout_gets_one_package(self) -> None:
+        self.assertGreaterEqual(self.world.options.shop_checks.value, len(data.LAYOUTS))
 
 
 class TestShopBySectorByDefault(FTLTestBase):

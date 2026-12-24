@@ -477,9 +477,10 @@ in logic from the start.
 
 #### Archipelago Shop per Ship
 
-`shop_per_ship` · `off`, `per_class`, `per_layout` · default `off`\
+`shop_per_ship` · `off`, `per_class`, `per_layout` · default `per_class`\
 Each package belongs to one ship (`per_class`) or one layout (`per_layout`), and is only sold while you fly it.
-It adds no packages, it splits them. A package you did not buy comes back later.
+The packages are split between the ships; if there are too few for every ship to find one at each AP STORE,
+packages are added until there are. A package you did not buy comes back later.
 
 #### Archipelago Shop Hints
 

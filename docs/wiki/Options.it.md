@@ -485,9 +485,10 @@ vende da tutto il negozio, che è quindi tutto in logica fin dall'inizio.
 
 #### Archipelago Shop per Ship
 
-`shop_per_ship` · `off`, `per_class`, `per_layout` · predefinito `off`\
+`shop_per_ship` · `off`, `per_class`, `per_layout` · predefinito `per_class`\
 Ogni pacco appartiene a una nave (`per_class`) o a un layout (`per_layout`), ed è in vendita solo mentre la
-piloti. Non aggiunge pacchi, li divide. Un pacco che non hai comprato torna più tardi.
+piloti. I pacchi vengono divisi tra le navi; se non bastano perché ogni nave ne trovi uno in ogni AP STORE,
+se ne aggiungono. Un pacco che non hai comprato torna più tardi.
 
 #### Archipelago Shop Hints
 

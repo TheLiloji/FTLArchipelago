@@ -26,6 +26,7 @@ accessibility: full
   cross_run_achievements: false
   shop_checks: 40
   shop_by_sector: false
+  shop_per_ship: 'off'
   system_blueprints: true
   progressive_systems: true
   head_starts: true

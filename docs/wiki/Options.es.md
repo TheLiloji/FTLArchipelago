@@ -485,9 +485,10 @@ la tienda, que queda entera en la lógica desde el principio.
 
 #### Archipelago Shop per Ship
 
-`shop_per_ship` · `off`, `per_class`, `per_layout` · por defecto `off`\
+`shop_per_ship` · `off`, `per_class`, `per_layout` · por defecto `per_class`\
 Cada paquete pertenece a una nave (`per_class`) o a un layout (`per_layout`), y solo se vende mientras la
-pilotas. No añade paquetes, los reparte. Un paquete que no compraste vuelve más tarde.
+pilotas. Los paquetes se reparten entre las naves; si no hay bastantes para que cada nave encuentre uno en cada
+AP STORE, se añaden paquetes. Un paquete que no compraste vuelve más tarde.
 
 #### Archipelago Shop Hints
 
