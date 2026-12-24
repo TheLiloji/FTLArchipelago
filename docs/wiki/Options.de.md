@@ -493,9 +493,10 @@ Shop, der damit von Anfang an komplett in der Logik ist.
 
 #### Archipelago Shop per Ship
 
-`shop_per_ship` · `off`, `per_class`, `per_layout` · Standard `off`\
+`shop_per_ship` · `off`, `per_class`, `per_layout` · Standard `per_class`\
 Jedes Paket gehört zu einem Schiff (`per_class`) oder einem Layout (`per_layout`) und wird nur verkauft, während
-du es fliegst. Es kommen keine Pakete hinzu, sie werden aufgeteilt. Ein Paket, das du nicht gekauft hast, kommt
+du es fliegst. Die Pakete werden auf die Schiffe aufgeteilt; reichen sie nicht für ein Paket pro Schiff in jedem
+AP STORE, kommen Pakete hinzu. Ein Paket, das du nicht gekauft hast, kommt
 später wieder.
 
 #### Archipelago Shop Hints

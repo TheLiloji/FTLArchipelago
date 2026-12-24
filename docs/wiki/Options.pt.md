@@ -486,9 +486,10 @@ toda na lógica desde o início.
 
 #### Archipelago Shop per Ship
 
-`shop_per_ship` · `off`, `per_class`, `per_layout` · por omissão `off`\
+`shop_per_ship` · `off`, `per_class`, `per_layout` · por omissão `per_class`\
 Cada pacote pertence a uma nave (`per_class`) ou a um layout (`per_layout`), e só é vendido enquanto a pilotas.
-Não junta pacotes, reparte-os. Um pacote que não compraste volta mais tarde.
+Os pacotes são repartidos pelas naves; se não chegarem para cada nave encontrar um em cada AP STORE,
+juntam-se pacotes. Um pacote que não compraste volta mais tarde.
 
 #### Archipelago Shop Hints
 

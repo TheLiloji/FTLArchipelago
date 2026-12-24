@@ -508,6 +508,12 @@ class FTLWorld(World):
                 self.player_name, dropped)
         wanted_slots = max(self.options.shop_checks.value,
                     items_needed - dropped + reserved - non_shop_checks)
+        if wanted_slots:
+            # With shop_per_ship, every owner gets a package at each Archipelago beacon (one per sector with
+            # shop_by_sector): a small shop split between many ships would leave most of their beacons empty.
+            per_owner = data.SHOP_SECTORS if self.options.shop_by_sector else 1
+            wanted_slots = max(wanted_slots, min(data.MAX_SHOP_SLOTS,
+                                                 per_owner * len(locations.shop_owners(self.options))))
         if wanted_slots > data.MAX_SHOP_SLOTS and self.options.progressive_systems_per_ship:
             left_out = items_needed - non_shop_checks - data.MAX_SHOP_SLOTS
             if left_out > 0:

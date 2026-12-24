@@ -545,6 +545,7 @@ class TestVictoriesBehindLockedShips(FTLTestBase):
         "layout_unlocks": "items",
         "sectorsanity": "disabled",
         "shop_checks": 0,
+        "shop_per_ship": "off",
         "ship_achievements": False,
         "general_achievements": "basic",
         "cross_run_achievements": True,
@@ -946,7 +947,7 @@ class TestMoreItemsThanChecksGrowsTheShop(FTLTestBase):
 class TestMoreChecksThanItemsAddsFiller(FTLTestBase):
     options = {"sectorsanity": "full", "sectorsanity_first_sector": 1, "general_achievements": "all",
                "systemsanity": "every_level", "shop_weapons": 0, "shop_drones": 0, "shop_augments": 0,
-               "crew_members": False}
+               "crew_members": False, "shop_per_ship": "off"}
 
     def test_the_shop_stays_at_its_floor_and_filler_fills_the_gap(self) -> None:
         self.assertEqual(self.world.options.shop_checks.value, 20, "the shop stays at its minimum")
@@ -1127,7 +1128,8 @@ class TestKestrelKeyIgnoredWhenStartingWithIt(FTLTestBase):
 
 
 class TestSectorLocksWithShopBySector(FTLTestBase):
-    options = {"sector_locks": True, "layout_count": 4, "shop_by_sector": True, "shop_checks": 40}
+    options = {"sector_locks": True, "layout_count": 4, "shop_by_sector": True, "shop_checks": 40,
+               "shop_per_ship": "off"}
 
     def test_a_pass_only_counts_for_a_ship_whose_key_came(self) -> None:
         slot = next(location for location in self.world.created_locations

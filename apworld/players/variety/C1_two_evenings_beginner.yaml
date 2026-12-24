@@ -27,6 +27,7 @@ accessibility: full
   cross_run_achievements: false
   shop_checks: 30
   shop_by_sector: false
+  shop_per_ship: 'off'
   minimum_filler: 5
   crew_members: false
   system_blueprints: true

@@ -495,9 +495,10 @@ vend toute la boutique, qui est alors entièrement dans la logique dès le dépa
 
 #### Archipelago Shop per Ship
 
-`shop_per_ship` · `off`, `per_class`, `per_layout` · défaut `off`\
+`shop_per_ship` · `off`, `per_class`, `per_layout` · défaut `per_class`\
 Chaque colis appartient à un vaisseau (`per_class`) ou à un layout (`per_layout`), et n'est vendu que quand tu le
-pilotes. Ça n'ajoute pas de colis, ça les répartit. Un colis que tu n'as pas acheté revient plus tard.
+pilotes. Les colis sont répartis entre les vaisseaux ; s'il n'y en a pas assez pour que chaque vaisseau en trouve un à
+chaque AP STORE, des colis sont ajoutés. Un colis que tu n'as pas acheté revient plus tard.
 
 #### Archipelago Shop Hints
 
