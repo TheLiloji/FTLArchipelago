@@ -955,6 +955,10 @@ _G.Defines = {
         PRE_CREATE_CHOICEBOX = "PRE_CREATE_CHOICEBOX",
         ON_KEY_UP = "ON_KEY_UP",
         ON_MOUSE_L_BUTTON_DOWN = "ON_MOUSE_L_BUTTON_DOWN",
+        ON_MOUSE_L_BUTTON_UP = "ON_MOUSE_L_BUTTON_UP",
+        ON_MOUSE_R_BUTTON_DOWN = "ON_MOUSE_R_BUTTON_DOWN",
+        ON_MOUSE_R_BUTTON_UP = "ON_MOUSE_R_BUTTON_UP",
+        GUI_MOUSE_MOVE = "GUI_MOUSE_MOVE",
         ON_MOUSE_SCROLL = "ON_MOUSE_SCROLL",
         DAMAGE_AREA_HIT = "DAMAGE_AREA_HIT",
         WEAPON_STATBOX = "WEAPON_STATBOX", WEAPON_DESCBOX = "WEAPON_DESCBOX",
@@ -1162,9 +1166,22 @@ function sim.renderTab(name)
 end
 
 _G.script = {
-    on_internal_event = function(id, fn)
+    -- Like Hyperspace: higher priority first, then the order of registration.
+    on_internal_event = function(id, fn, priority)
+        priority = priority or 0
         sim.handlers[id] = sim.handlers[id] or {}
-        table.insert(sim.handlers[id], fn)
+        sim.handlerPriority = sim.handlerPriority or {}
+        sim.handlerPriority[id] = sim.handlerPriority[id] or {}
+        local list, priorities = sim.handlers[id], sim.handlerPriority[id]
+        local at = #list + 1
+        for index = 1, #list do
+            if (priorities[index] or 0) < priority then
+                at = index
+                break
+            end
+        end
+        table.insert(list, at, fn)
+        table.insert(priorities, at, priority)
     end,
     on_init = function(fn) table.insert(sim.initHandlers, fn) end,
     on_load = function(fn) table.insert(sim.loadHandlers, fn) end,

@@ -1531,3 +1531,51 @@ test("dashboard: a system lists by name the items it still waits for, to ask a h
     check(sim.drawnText("Cloaking blueprint"), "a locked system waits for its blueprint")
     apToggleHud()
 end)
+
+-- An addon loaded before the mod (Onboard UI Rework) reads the clicks on the ship menu under the TAB.
+local function addonLoadedBefore(id, fn)
+    sim.handlers[id] = sim.handlers[id] or {}
+    sim.handlerPriority = sim.handlerPriority or {}
+    sim.handlerPriority[id] = sim.handlerPriority[id] or {}
+    local list, priorities = sim.handlers[id], sim.handlerPriority[id]
+    local at = #list + 1
+    for index = 1, #list do
+        if (priorities[index] or 0) <= 0 then
+            at = index
+            break
+        end
+    end
+    table.insert(list, at, fn)
+    table.insert(priorities, at, 0)
+    return function()
+        for index = #list, 1, -1 do
+            if list[index] == fn then
+                table.remove(list, index)
+                table.remove(priorities, index)
+            end
+        end
+    end
+end
+
+test("dashboard: a click on the TAB never reaches an addon's window under it", function()
+    sim.startRun(true)
+    dashboardSeed()
+    local bought = 0
+    local function buy()
+        bought = bought + 1
+        return Defines.Chain.PREEMPT
+    end
+    local removers = {
+        addonLoadedBefore("ON_MOUSE_L_BUTTON_DOWN", function(x, y) return buy() end),
+        addonLoadedBefore("ON_MOUSE_R_BUTTON_DOWN", function(x, y) return buy() end),
+    }
+    openDashboard(1)
+    sim.fireForTesting("ON_MOUSE_L_BUTTON_DOWN", 600, 400)
+    sim.fireForTesting("ON_MOUSE_R_BUTTON_DOWN", 600, 400)
+    check(apDashboardOpen(), "the click on the window keeps the TAB open")
+    equals(bought, 0, "neither click went through to the upgrade card under the TAB")
+    closeDashboard()
+    sim.fireForTesting("ON_MOUSE_R_BUTTON_DOWN", 190, 425)
+    equals(bought, 1, "with the TAB closed, the addon gets its clicks again")
+    for _, remove in ipairs(removers) do remove() end
+end)
