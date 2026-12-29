@@ -431,12 +431,10 @@ class TestVictorySelectionOutsideTheSeed(FTLTestBase):
         "victory_layouts": [_CHOSEN_VICTORIES[0].display],
         "ship_layouts": "type_a_only",
     }
-    auto_construct = False
 
-    def test_generation_is_refused_with_a_readable_message(self) -> None:
-        with self.assertRaises(OptionError) as raised:
-            self.world_setup()
-        self.assertIn(_CHOSEN_VICTORIES[0].display, str(raised.exception))
+    def test_ship_layouts_is_widened_and_the_layout_drawn(self) -> None:
+        self.assertGreaterEqual(self.world.options.ship_layouts.value, _CHOSEN_VICTORIES[0].variant)
+        self.assertIn(_CHOSEN_VICTORIES[0].blueprint, self.world.options.drawn_layouts)
 
 
 class TestGoalBeyondReach(FTLTestBase):
@@ -984,14 +982,43 @@ class TestExcludedShipsAndLayouts(FTLTestBase):
 
 class TestExcludingAShipThatMustBeIn(FTLTestBase):
 
-    options = {"excluded_layouts": ["Kestrel Cruiser"]}
-    auto_construct = False
+    options = {"excluded_layouts": ["Kestrel Cruiser", "Engi B"]}
 
-    def test_generation_is_refused_with_a_readable_message(self) -> None:
-        with self.assertRaises(OptionError) as raised:
-            self.world_setup()
-        self.assertIn("Kestrel Cruiser A", str(raised.exception))
-        self.assertIn("excluded_layouts", str(raised.exception))
+    def test_the_kestrel_stays_in_and_the_rest_of_the_exclusion_holds(self) -> None:
+        self.assertEqual(set(self.world.options.excluded_layouts.value), {"Engi B"})
+        self.assertIn("PLAYER_SHIP_HARD", self.world.options.drawn_layouts)
+        self.assertNotIn("PLAYER_SHIP_CIRCLE_2", self.world.options.drawn_layouts)
+
+
+class TestExcludingTheStartingShip(FTLTestBase):
+
+    options = {"start_ship": "engi_cruiser", "excluded_layouts": ["Engi A", "Zoltan Cruiser"]}
+
+    def test_the_starting_ship_stays_in(self) -> None:
+        self.assertEqual(set(self.world.options.excluded_layouts.value), {"Zoltan Cruiser"})
+        self.assertEqual(self.world.start_ship.blueprint, "PLAYER_SHIP_CIRCLE")
+
+
+class TestExcludingAVictoryLayout(FTLTestBase):
+
+    options = {"goal": "victory_selection", "victory_layouts": ["Mantis Cruiser B"],
+               "excluded_layouts": ["Mantis Cruiser"]}
+
+    def test_the_victory_layout_stays_in(self) -> None:
+        self.assertFalse(self.world.options.excluded_layouts.value)
+        self.assertIn("PLAYER_SHIP_MANTIS_2", self.world.options.drawn_layouts)
+
+
+class TestVictoryLayoutBeyondShipLayouts(FTLTestBase):
+
+    options = {"goal": "victory_selection", "victory_layouts": ["Kestrel Cruiser C", "Engi B"],
+               "ship_layouts": "type_a_only"}
+
+    def test_ship_layouts_is_widened_to_reach_it(self) -> None:
+        self.assertEqual(self.world.options.ship_layouts.value,
+                         self.world.options.ship_layouts.option_all_layouts)
+        self.assertIn("PLAYER_SHIP_HARD_3", self.world.options.drawn_layouts)
+        self.assertIn("PLAYER_SHIP_CIRCLE_2", self.world.options.drawn_layouts)
 
 
 class TestEventBeaconsDefault(FTLTestBase):

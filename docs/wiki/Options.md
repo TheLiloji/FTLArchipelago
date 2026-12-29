@@ -215,8 +215,8 @@ is raised to Victories Required if it is lower.
 
 `excluded_layouts` · a list · default empty\
 Ships or layouts you never want in the seed. Name a whole ship (`"Engi Cruiser"`) or one layout
-(`"Engi Cruiser B"`, or `"Engi B"`). Leaving out a Type A leaves out its whole ship. Your starting ship and the
-Kestrel A cannot be left out. Example: `excluded_layouts: ["Stealth Cruiser", "Lanius Cruiser C"]`.
+(`"Engi Cruiser B"`, or `"Engi B"`). Leaving out a Type A leaves out its whole ship. Your starting ship, the
+Kestrel A and the layouts of `victory_layouts` always stay in, even when listed here. Example: `excluded_layouts: ["Stealth Cruiser", "Lanius Cruiser C"]`.
 
 #### Layout Unlocks
 
@@ -639,7 +639,7 @@ Flagship checks are shared by all layouts of a cruiser. Base game only: under Mu
 
 `victory_layouts` · a list · default empty\
 With `victory_selection`, the layouts that must each win. Example:
-`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. They must be in the seed.
+`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. They are always in the seed: `ship_layouts` is widened when it does not reach one.
 
 #### Minimum Filler
 

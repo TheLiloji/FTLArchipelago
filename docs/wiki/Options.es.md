@@ -217,8 +217,8 @@ Victories Required si es más bajo.
 
 `excluded_layouts` · una lista · por defecto vacía\
 Las naves o los layouts que nunca quieres en la seed. Nombra una nave entera (`"Engi Cruiser"`) o un layout
-(`"Engi Cruiser B"`, o `"Engi B"`). Quitar un tipo A quita toda su nave. Tu nave inicial y el Kestrel A no se
-pueden quitar. Ejemplo: `excluded_layouts: ["Stealth Cruiser", "Lanius Cruiser C"]`.
+(`"Engi Cruiser B"`, o `"Engi B"`). Quitar un tipo A quita toda su nave. Tu nave inicial, el Kestrel A y los
+layouts de `victory_layouts` siempre se quedan, aunque estén aquí. Ejemplo: `excluded_layouts: ["Stealth Cruiser", "Lanius Cruiser C"]`.
 
 #### Layout Unlocks
 
@@ -652,7 +652,7 @@ de sector y del Flagship los comparten todos los layouts de un crucero. Solo jue
 
 `victory_layouts` · una lista · por defecto vacía\
 Con `victory_selection`, los layouts que tienen que ganar cada uno. Ejemplo:
-`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. Tienen que estar en la seed.
+`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. Siempre están en la seed: `ship_layouts` se amplía si no llega a alguno.
 
 #### Minimum Filler
 

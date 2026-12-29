@@ -217,8 +217,8 @@ hangar les marque **NOT IN SEED**. La valeur monte à Victories Required si elle
 
 `excluded_layouts` · une liste · défaut vide\
 Les vaisseaux ou les layouts que tu ne veux jamais dans la seed. Donne un vaisseau entier (`"Engi Cruiser"`) ou
-un layout (`"Engi Cruiser B"`, ou `"Engi B"`). Retirer un type A retire tout son vaisseau. Ton vaisseau de départ
-et le Kestrel A ne peuvent pas être retirés. Exemple : `excluded_layouts: ["Stealth Cruiser", "Lanius Cruiser C"]`.
+un layout (`"Engi Cruiser B"`, ou `"Engi B"`). Retirer un type A retire tout son vaisseau. Ton vaisseau de départ,
+le Kestrel A et les layouts de `victory_layouts` restent toujours, même s'ils sont listés ici. Exemple : `excluded_layouts: ["Stealth Cruiser", "Lanius Cruiser C"]`.
 
 #### Layout Unlocks
 
@@ -659,7 +659,7 @@ Multiverse, il devient `victory_count`.
 
 `victory_layouts` · une liste · défaut vide\
 Avec `victory_selection`, les layouts qui doivent chacun gagner. Exemple :
-`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. Ils doivent être dans la seed.
+`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. Ils sont toujours dans la seed : `ship_layouts` est élargi s'il n'en atteint pas un.
 
 #### Minimum Filler
 
