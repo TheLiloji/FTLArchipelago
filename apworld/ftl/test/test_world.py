@@ -198,6 +198,42 @@ class TestUniversalTrackerRebuildsTheSameWorld(FTLTestBase):
         self.assertEqual(tracker.options.sectorsanity_first_sector.value, 3)
 
 
+class TestUniversalTrackerWithAShopPastTheOption(TestUniversalTrackerRebuildsTheSameWorld):
+    """Few checks for many items: the shop grows past the 100 shop_checks allows, and the tracker still rebuilds."""
+
+    options = {"layout_count": 1, "sectorsanity": "disabled", "ship_achievement_checks": False, "general_achievement_checks": "disabled", "shop_checks": 100,
+               "systemsanity": "disabled", "beacon_checks": 0}
+
+    def test_same_locations_layouts_and_shop(self) -> None:
+        self.assertGreater(self.world.options.shop_checks.value, 100)
+        import json
+        slot_data = json.loads(json.dumps(self.world.fill_slot_data()))
+        rebuilt = self._rebuild(slot_data)
+        self.assertEqual(rebuilt.worlds[1].options.shop_checks.value, self.world.options.shop_checks.value)
+        self.assertEqual({location.name for location in self.multiworld.get_locations(self.player)},
+                         {location.name for location in rebuilt.get_locations(1)})
+
+
+class TestUniversalTrackerOpensSeedsOf060(TestUniversalTrackerRebuildsTheSameWorld):
+    """Seeds made with the 0.6.0 apworld (test/data, slot_data["tracker"] and their locations) rebuild with this one:
+    the same locations, a shop past 100 slots included. Options 0.6.0 did not have keep their default."""
+
+    options = {}
+
+    def test_same_locations_layouts_and_shop(self) -> None:
+        import json
+        from pathlib import Path
+        for path in sorted((Path(__file__).parent / "data").glob("seed_060_*.json")):
+            with self.subTest(seed=path.stem):
+                saved = json.loads(path.read_text(encoding="utf-8"))
+                rebuilt = self._rebuild({"tracker": saved["tracker"]})
+                tracker = rebuilt.worlds[1]
+                self.assertEqual(sorted(location.name for location in rebuilt.get_locations(1)), saved["locations"])
+                self.assertEqual([layout.blueprint for layout in tracker.selected_layouts],
+                                 saved["tracker"]["layouts"])
+                self.assertEqual(tracker.options.shop_checks.value, saved["tracker"]["options"]["shop_checks"])
+
+
 class TestLogicCopyForTheMod(FTLTestBase):
     options = {"sector_logic": "strict", "layout_count": 4, "systemsanity": "first_install"}
 
