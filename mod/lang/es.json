@@ -79,6 +79,7 @@
     "dash.run.fights.next": "Combates ganados: {n}. El próximo envía un check (quedan {left})",
     "dash.run.free_upgrades": "Las mejoras recibidas son gratis",
     "dash.run.install.now": "Sistemas desbloqueados instalados al momento",
+    "dash.run.achievement": "{name}: {desc}",
     "dash.run.install.start": "Sistemas desbloqueados instalados en cada partida",
     "dash.run.scrap": "La próxima partida empieza con +{n} de chatarra",
     "dash.run.title": "ESTA PARTIDA",

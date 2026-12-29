@@ -254,6 +254,16 @@ function apAchievementLabel(id)
     return textLibraryLookup(tostring(id) .. "_name") or tostring(id)
 end
 
+-- What an achievement asks, as the game words it: its text library (the base game's, in the game's language), or
+-- the description the mod read from Multiverse. nil when neither knows it.
+function apAchievementDesc(id)
+    if id == nil or id == "" then
+        return nil
+    end
+    return textLibraryLookup(tostring(id) .. "_desc")
+        or (((_G.apGameData or {}).achievementDescs or {})[tostring(id)])
+end
+
 function apHumaniseId(name)
     if name == nil or name == "" then
         return "?"

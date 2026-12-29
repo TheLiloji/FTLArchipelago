@@ -78,6 +78,7 @@
     "dash.run.fights.next": "Combats gagnés : {n}. Le prochain envoie un check ({left} restants)",
     "dash.run.free_upgrades": "Améliorations reçues installées gratuitement",
     "dash.run.install.now": "Systèmes débloqués installés dès réception",
+    "dash.run.achievement": "{name} : {desc}",
     "dash.run.install.start": "Systèmes débloqués installés à chaque run",
     "dash.run.scrap": "La prochaine run commence avec +{n} ferraille",
     "dash.run.title": "CETTE RUN",

@@ -79,6 +79,7 @@
     "dash.run.fights.next": "Combattimenti vinti: {n}. Il prossimo invia un check ({left} rimasti)",
     "dash.run.free_upgrades": "I potenziamenti ricevuti sono gratis",
     "dash.run.install.now": "Sistemi sbloccati installati subito",
+    "dash.run.achievement": "{name}: {desc}",
     "dash.run.install.start": "Sistemi sbloccati installati a ogni partita",
     "dash.run.scrap": "La prossima partita inizia con +{n} rottami",
     "dash.run.title": "QUESTA PARTITA",
