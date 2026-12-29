@@ -1051,7 +1051,7 @@ local function drawShipPane(row, x, y, w, h, titleFont)
         local typeLabel = passes == nil and apT("dash.ships.type", { letter = layout.letter })
             or apT("dash.ships.type.passes", { letter = layout.letter, n = math.min(2, passes[layout.name] or 0) })
         -- Two labels side by side must not touch ("Type A: 0/2Type C: 0/2"): too wide, the short form.
-        if passes ~= nil and ui.width(9, typeLabel) > miniW + miniGap - 6 then
+        if passes ~= nil and count > 1 and ui.width(9, typeLabel) > miniW + miniGap - 6 then
             typeLabel = apT("dash.ships.type.passes_short",
                 { letter = layout.letter, n = math.min(2, passes[layout.name] or 0) })
         end
