@@ -551,6 +551,7 @@
     "dash.checks.all_ships": "Todas as naves",
     "contract.version_mismatch": "Esta seed foi gerada com a apworld {seed}, o teu mod é o {mod}. Usa a mesma versão dos dois, senão algumas opções podem não funcionar bem.",
     "sector_locks.offline": "Estás offline: as saídas ficam fechadas como a seed manda, com os Sector Pass que esta nave tinha. Volta a ligar-te para abrir o resto.",
-    "check.offline_held": "Offline: os checks desta run esperam até voltares a ligar-te à sua seed."
+    "check.offline_held": "Offline: os checks desta run esperam até voltares a ligar-te à sua seed.",
+    "dash.ships.type.passes_short": "{letter}: {n}/2"
   }
 }

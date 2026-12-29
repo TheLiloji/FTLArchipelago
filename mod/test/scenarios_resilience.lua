@@ -1714,3 +1714,20 @@ test("a seed made with another apworld version says so once, an older seed witho
     check(not warnVersion(nil) and not warnVersion(apModVersion .. "-mv.2"), "nothing to say for those")
     applySeed({})
 end)
+
+test("an AP STORE package's bubble has no weapon stats, a real weapon keeps them", function()
+    local package = { name = "AP_GIFT_2", desc = { description = { data = "Next packages: sector 3", isLiteral = true } } }
+    local laser = { name = "LASER_BURST_2", desc = { description = { data = "A laser", isLiteral = false } } }
+    local function run(event, bp, text)
+        local out = text
+        for _, fn in ipairs(sim.handlers[event] or {}) do
+            local _, value = fn(bp, out)
+            if value ~= nil then out = value end
+        end
+        return out
+    end
+    equals(run("WEAPON_STATBOX", package, "Damage: 0\nCooldown: 99"), "", "no stats under a package")
+    equals(run("WEAPON_DESCBOX", package, "Next packages: sector 3\nDamage: 0"), "Next packages: sector 3",
+        "its bubble only says what it is")
+    equals(run("WEAPON_STATBOX", laser, "Damage: 1"), "Damage: 1", "a real weapon keeps its stats")
+end)

@@ -551,6 +551,7 @@
     "dash.checks.all_ships": "Todas las naves",
     "contract.version_mismatch": "Esta seed se generó con la apworld {seed}, tu mod es la {mod}. Usa la misma versión de las dos, o algunas opciones pueden no funcionar bien.",
     "sector_locks.offline": "Estás sin conexión: las salidas siguen cerradas como manda la seed, con los Sector Pass que tenía esta nave. Vuelve a conectarte para abrir el resto.",
-    "check.offline_held": "Sin conexión: los checks de esta partida esperan a que vuelvas a conectarte a su seed."
+    "check.offline_held": "Sin conexión: los checks de esta partida esperan a que vuelvas a conectarte a su seed.",
+    "dash.ships.type.passes_short": "{letter}: {n}/2"
   }
 }

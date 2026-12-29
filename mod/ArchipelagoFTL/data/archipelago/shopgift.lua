@@ -898,3 +898,30 @@ function apShopGiftsStatus()
 end
 
 giftLog("Archipelago shop module loaded (console: LUA apShopGiftsStatus())")
+
+-- A package of the AP STORE is a weapon to FTL, so its bubble would list the weapon stats of the placeholder (damage 0,
+-- cooldown 99): they mean nothing, so the bubble only says what the package is.
+local function isPackage(bp)
+    local ok, name = pcall(function() return tostring(bp.name) end)
+    return ok and name:match("^AP_GIFT_%d+$") ~= nil
+end
+
+script.on_internal_event(Defines.InternalEvents.WEAPON_STATBOX, function(bp, stats)
+    if isPackage(bp) then
+        return Defines.Chain.CONTINUE, ""
+    end
+    return Defines.Chain.CONTINUE, stats
+end)
+
+script.on_internal_event(Defines.InternalEvents.WEAPON_DESCBOX, function(bp, text)
+    if isPackage(bp) then
+        local ok, desc = pcall(function() return tostring(bp.desc.description:GetText()) end)
+        if not ok or desc == "" then
+            ok, desc = pcall(function() return tostring(bp.desc.description.data) end)
+        end
+        if ok and desc ~= nil and desc ~= "" then
+            return Defines.Chain.CONTINUE, desc
+        end
+    end
+    return Defines.Chain.CONTINUE, text
+end)
