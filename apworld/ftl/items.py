@@ -259,6 +259,21 @@ def build_item_pool(world: "FTLWorld") -> list[FTLItem]:
     room -= min(filler_floor(world), room)
     kept_optional = [name for _, _, name in optional[:room]]
 
+    # Filler-only checks take filler or traps, never a useful item: make room for enough of them.
+    excluded = sum(1 for location in world.created_locations if ftl_options.filler_only(options, location))
+
+    def excludable(name: str) -> bool:
+        return effective_classification(world, data.ITEMS_BY_NAME[name]) in ("filler", "trap")
+
+    short = (excluded - (capacity - len(required) - len(kept_optional))
+             - sum(1 for name in kept_optional if excludable(name)))
+    for index in range(len(kept_optional) - 1, -1, -1):
+        if short <= 0:
+            break
+        if not excludable(kept_optional[index]):
+            del kept_optional[index]
+            short -= 1
+
     filler_needed = capacity - len(required) - len(kept_optional)
     pool_names = required + kept_optional + roll_filler(world, filler_needed)
     return [create_item(world, name) for name in pool_names]

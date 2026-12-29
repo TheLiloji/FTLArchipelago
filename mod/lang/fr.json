@@ -494,6 +494,7 @@
     "event.runner.nothing": "Les journaux du coursier ne contiennent rien de neuf : pas de serveur, ou plus rien à trouver.",
     "event.runner.bought_nothing": "Le coursier n'a rien envoyé d'utile : pas de serveur, ou plus rien à trouver. Vos {scrap} ferraille sont remboursés.",
     "check.label.beacons": "Explorer {n} balises",
+    "check.label.blue_choice": "Choix bleu {n}",
     "hangar.needs_key": "PAS DE CLÉ",
     "hangar.kestrel_locked": "Kestrel A : pas encore de clé. Choisissez un autre vaisseau.",
     "run.refused.no_key": "PAS DE CLÉ : CETTE RUN NE COMPTE PAS",

@@ -328,6 +328,14 @@ settori 2, 4, 6 e 7.
 Esplorare i beacon manda check: Explore 25 Beacons, 50, 75... fino a questo numero. I beacon contano su tutte le
 run del seed, con qualsiasi nave, quindi anche una run persa conta.
 
+#### Blue Choice Checks
+
+`blue_choice_checks` · da 0 a 10 · predefinito `0`\
+Scegliere un'opzione blu in un evento, una che il tuo equipaggio, i tuoi sistemi o il tuo equipaggiamento rendono
+possibile, manda un check: Blue Choice 1, 2, 3... fino a questo numero. Contano su tutte le run del seed, al
+massimo uno per beacon. Contengono solo filler e trappole, perché una run può non trovare mai quello che chiede
+un'opzione blu.
+
 #### Combat Checks per Ship
 
 `combat_checks` · da 0 a 10 · predefinito `0`\

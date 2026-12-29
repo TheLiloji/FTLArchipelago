@@ -495,6 +495,7 @@
     "event.runner.nothing": "Los registros del mensajero no tienen nada nuevo: no hay servidor, o no queda nada por encontrar.",
     "event.runner.bought_nothing": "El mensajero no envió nada útil: no hay servidor, o no queda nada por encontrar. Te devuelven tus {scrap} de chatarra.",
     "check.label.beacons": "Explorar {n} balizas",
+    "check.label.blue_choice": "Opción azul {n}",
     "hangar.needs_key": "SIN LLAVE",
     "hangar.kestrel_locked": "Kestrel A: aún no tienes la llave. Elige otra nave.",
     "run.refused.no_key": "SIN LLAVE: ESTA PARTIDA NO CUENTA",

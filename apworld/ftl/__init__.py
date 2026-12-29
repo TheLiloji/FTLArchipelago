@@ -7,7 +7,7 @@ import re
 import zlib
 from typing import Any, ClassVar, Iterator, Mapping
 
-from BaseClasses import Region
+from BaseClasses import LocationProgressType, Region
 from Options import OptionError, PerGameCommonOptions
 from worlds.AutoWorld import World
 
@@ -273,6 +273,9 @@ class FTLWorld(World):
 
         for name, contents in plan.items():
             regions[name].add_locations(contents, FTLLocation)
+        for location in self.created_locations:
+            if options.filler_only(self.options, location):
+                self.get_location(location.name).progress_type = LocationProgressType.EXCLUDED
 
         menu = regions[locations.MENU_REGION]
         for layout in self.selected_layouts:
@@ -370,6 +373,9 @@ class FTLWorld(World):
         if self.options.beacon_checks.value > 0:
             kinds.add(data.KIND_BEACON_CHECKS)
             required_kinds.add(data.KIND_BEACON_CHECKS)
+        if self.options.blue_choice_checks.value > 0:
+            kinds.add(data.KIND_BLUE_CHOICES)
+            required_kinds.add(data.KIND_BLUE_CHOICES)
         if self.options.goal == options.Goal.option_ship_victory_count:
             kinds.add(data.KIND_SHIP_PROGRESSION)
             required_kinds.add(data.KIND_SHIP_PROGRESSION)

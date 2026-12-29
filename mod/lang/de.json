@@ -495,6 +495,7 @@
     "event.runner.nothing": "Die Logbücher des Kuriers enthalten nichts Neues: kein Server, oder nichts mehr zu finden.",
     "event.runner.bought_nothing": "Der Kurier hat nichts Brauchbares geschickt: kein Server, oder nichts mehr zu finden. Deine {scrap} Schrott werden erstattet.",
     "check.label.beacons": "{n} Leuchtfeuer erkunden",
+    "check.label.blue_choice": "Blaue Option {n}",
     "hangar.needs_key": "KEIN SCHLÜSSEL",
     "hangar.kestrel_locked": "Kestrel A: noch kein Schlüssel. Wähle ein anderes Schiff.",
     "run.refused.no_key": "KEIN SCHLÜSSEL: DIESER DURCHLAUF ZÄHLT NICHT",
