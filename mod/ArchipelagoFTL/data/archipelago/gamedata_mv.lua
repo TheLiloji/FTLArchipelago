@@ -28,6 +28,36 @@ if images then
     images.ACH_ACC_DOORSONG = "achievements/ach_event_doorsong.png"
     images.ACH_EVENT_HIGHWAYMAN = "achievements/ach_event_highwayman.png"
 end
+if _G.apGameData then
+    apGameData.achievementDescs = {
+        ACH_ACC_DATABASE = "Download the Federation Database and read the full mission debriefing at the start of your journey.",
+        ACH_ACC_25DEATHS = "Die 25 times.",
+        ACH_ACC_SIGNAL = "Receive the mysterious beacon.",
+        ACH_ACC_DIVE = "Dive 5 or more times in one run.",
+        ACH_ACC_TOURIST = "Visit 4 or more unique or secret sectors in one run.",
+        ACH_ACC_LAB = "Have 5 primary lab upgrades installed at once.",
+        ACH_ACC_UPG = "Have 8 internal upgrades installed at once.",
+        ACH_ACC_SOCIALIZE = "Talk to unique crew aboard your ship 30 times.",
+        ACH_ACC_OBSIDIAN = "Upgrade the Obsidian Armor to any of the three special final upgrades.",
+        ACH_ACC_ITB = "Get Gana, detonate the Renfield Bombs, and visit Earth all in one run.",
+        ACH_ACC_DETERGENT = "Complete the trials and tribulations of Detergent Mode.",
+        ACH_EVENT_DARWIN = "Pay to have your ship destroyed.",
+        ACH_EVENT_HORRIBLEDEMON = "Slay the Horrible Demon.",
+        ACH_EVENT_COUNT = "Give Count Dinkleman investment advice.",
+        ACH_EVENT_QUICKDRAW = "Destroy the escaping Mantis before he can get away.",
+        ACH_EVENT_BOLINE = "Ask Boline to repeat her speech 5 times in a row.",
+        ACH_EVENT_MYSTERY = "While helping Haynes solve the mystery, spit in the face of all three suspects and then accuse Haynes of murder.",
+        ACH_EVENT_PUPPET = "Delete C.U.R.A.'s virus during the boss fight.",
+        ACH_EVENT_EXPLOSION = "Defeat the Engineer Mothership and escape the reactor meltdown without taking any damage from the explosion.",
+        ACH_EVENT_GATLING = "Assemble the Gatling Gun.",
+        ACH_EVENT_KASPAROV = "Recover the Kasparov.",
+        ACH_EVENT_KYLE = "Defeat KYA Kyle.",
+        ACH_EVENT_STORYTELLER = "Listen to the Story Teller's Story.",
+        ACH_EVENT_BUTTBUDDIES = "Defeat the Slugs responsible for torturing Tony Sr., Rig, and Tintan.",
+        ACH_ACC_DOORSONG = "Deny a lizard entry.",
+        ACH_EVENT_HIGHWAYMAN = "Confound the highwayman by traversing the Stargrove without shields.",
+    }
+end
 local drones = (_G.apGameData or {}).droneArt
 if drones then
     drones.AMPHI_DEFENSE = "ship/drones/drone_amphi_d_base.png"

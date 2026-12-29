@@ -1736,3 +1736,8 @@ test("dashboard: a click on the TAB never reaches an addon's window under it", f
     equals(bought, 1, "with the TAB closed, the addon gets its clicks again")
     for _, remove in ipairs(removers) do remove() end
 end)
+
+test("dashboard: a Multiverse achievement says what it asks, read from Multiverse's own list", function()
+    equals(apAchievementDesc("ACH_ACC_25DEATHS"), "Die 25 times.", "the description Multiverse gives it")
+    equals(apAchievementDesc("ACH_NOT_AN_ACHIEVEMENT"), nil, "nothing for an unknown one")
+end)

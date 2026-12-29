@@ -6,6 +6,7 @@ usage: extract_mv.py "Multiverse 5.5.1 - Data.zip" ["Multiverse 5.5 - Assets.zip
 
 from __future__ import annotations
 
+import html
 import re
 import sys
 import zipfile
@@ -174,8 +175,17 @@ def main() -> int:
     ]
     OUT.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
-    # The dashboard draws each Multiverse achievement with the icon Hyperspace gives it.
+    # The dashboard draws each Multiverse achievement with the icon Hyperspace gives it, and says what it asks.
     icons = dict(re.findall(r'<achievement name="([A-Z_0-9]+)">.*?<icon>([^<]+)</icon>', hs, re.S))
+    descs = {}
+    for name, body in re.findall(r'<achievement name="([A-Z_0-9]+)">(.*?)</achievement>', hs, re.S):
+        found = re.search(r"<description(?:\s[^>]*)?>([^<]+)</description>", body)
+        if found and found.group(1).strip():
+            descs[name] = " ".join(html.unescape(found.group(1)).split())
+
+    def lua_string(value: str) -> str:
+        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
     # And each weapon with its art's first frame, as the start-of-run menu draws it.
     # Multiverse weapons may reuse a base game animation: read the base game's too, Multiverse's last.
     vanilla = Path.home() / ".local/share/ftl-extract/vanilla"
@@ -221,6 +231,11 @@ def main() -> int:
         "if images then",
         *(f'    images.{name} = "achievements/{icons[name].strip()}.png"'
           for _, name, _ in feats if name in icons),
+        "end",
+        "if _G.apGameData then",
+        "    apGameData.achievementDescs = {",
+        *(f"        {name} = {lua_string(descs[name])}," for _, name, _ in feats if name in descs),
+        "    }",
         "end",
         "local drones = (_G.apGameData or {}).droneArt",
         "if drones then",
