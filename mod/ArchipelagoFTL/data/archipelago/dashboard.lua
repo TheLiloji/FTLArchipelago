@@ -1,4 +1,7 @@
 local TAG = "[AP-dash] "
+-- The TAB opens over the game's windows, whose addons (Onboard UI Rework) also read the mouse and the keys: its
+-- handlers run before theirs, so a click on the TAB never buys or refunds what lies under it.
+local MOUSE_PRIORITY = 1000
 
 
 -- The TAB is a set of the game's own windows on a dark screen, like the hangar's "Current Ship Achievements" box:
@@ -2654,7 +2657,7 @@ script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
     end
     -- The hangar reads keys too, and nothing behind the window should change.
     return inRun() and Defines.Chain.CONTINUE or Defines.Chain.PREEMPT
-end)
+end, MOUSE_PRIORITY)
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
     if not state.open then
@@ -2710,7 +2713,7 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function
         end
     end
     return Defines.Chain.PREEMPT
-end)
+end, MOUSE_PRIORITY)
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_SCROLL, function(direction)
     if not state.open then
@@ -2725,7 +2728,19 @@ script.on_internal_event(Defines.InternalEvents.ON_MOUSE_SCROLL, function(direct
         end
     end
     return Defines.Chain.PREEMPT
-end)
+end, MOUSE_PRIORITY)
+
+-- The other buttons and the hover stop at the TAB too: a right click under it would refund an upgrade.
+local function stopUnderTheWindow()
+    return state.open and Defines.Chain.PREEMPT or Defines.Chain.CONTINUE
+end
+for _, name in ipairs({ "ON_MOUSE_L_BUTTON_UP", "ON_MOUSE_R_BUTTON_DOWN", "ON_MOUSE_R_BUTTON_UP", "GUI_MOUSE_MOVE" }) do
+    if Defines.InternalEvents[name] then
+        script.on_internal_event(Defines.InternalEvents[name], function(x, y)
+            return stopUnderTheWindow()
+        end, MOUSE_PRIORITY)
+    end
+end
 
 script.on_init(function()
     setOpen(false)
