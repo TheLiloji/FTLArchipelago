@@ -1339,9 +1339,34 @@ end)
 -- and opens as soon as the pass comes in. The shut exit is written in the run's save by its place on the map:
 -- a run continued after a restart starts on its beacon without a jump, and FTL builds the map again from the save,
 -- so it is judged on the ticks too, not only on arrival.
+-- Offline (the seed's options not in yet), the last value seen is used: the one written in this run's save,
+-- or else the one of the last seed. Unknown everywhere (a first launch): no lock.
+local function rememberedOption(name, runKey, metaKey)
+    local value = _G.apSeedOption and apSeedOption(name)
+    if value ~= nil then
+        local on = not (value == 0 or value == false or value == "off")
+        local code = on and 1 or 2
+        pcall(function()
+            if Hyperspace.playerVariables[runKey] ~= code then
+                Hyperspace.playerVariables[runKey] = code
+            end
+            if Hyperspace.metaVariables[metaKey] ~= code then
+                Hyperspace.metaVariables[metaKey] = code
+            end
+        end)
+        return on
+    end
+    local ok, saved = pcall(function() return Hyperspace.playerVariables[runKey] end)
+    saved = ok and math.floor(tonumber(saved) or 0) or 0
+    if saved == 0 then
+        local okMeta, last = pcall(function() return Hyperspace.metaVariables[metaKey] end)
+        saved = okMeta and math.floor(tonumber(last) or 0) or 0
+    end
+    return saved == 1
+end
+
 local function locksOn()
-    local value = _G.apSeedOption and apSeedOption("sector_locks")
-    return value == 1 or value == true
+    return rememberedOption("sector_locks", "ap_locks_known", "ap_locks_last")
 end
 
 local function passesFor(layout)
@@ -1358,8 +1383,7 @@ end
 
 -- hidden_flagship: the exit of sector 7 waits for the Flagship Coordinates, for every ship.
 local function flagshipHidden()
-    local value = _G.apSeedOption and apSeedOption("hidden_flagship")
-    if value == nil or value == 0 or value == false or value == "off" then
+    if not rememberedOption("hidden_flagship", "ap_flagship_known", "ap_flagship_last") then
         return false
     end
     return not ((_G.apInventory or {}).flagship == true)
@@ -1428,6 +1452,9 @@ local function warnLock(sector)
 end
 
 function apSectorLockArrive()
+    -- Written down while the seed is known, for a run played offline later.
+    locksOn()
+    flagshipHidden()
     local sector = currentSector()
     local lockedIn = runVariable("ap_lock_sector")
     if lockedIn ~= 0 and lockedIn ~= sector then
@@ -1456,6 +1483,13 @@ function apSectorLockArrive()
         local here = Hyperspace.App.world.starMap.currentLoc
         if here ~= nil and here.beacon == true and isLockedBeacon(here) then
             here.beacon = false
+        end
+        -- An event can warp the ship to a secret sector with the same number (the Crystal sector, Multiverse's
+        -- warps): a new map, whose exit is somewhere else. It is shut too.
+        if here ~= nil and here.beacon == true and apSectorLockedHere() then
+            here.beacon = false
+            Hyperspace.playerVariables.ap_lock_loc = (locKey(here) or -1) + 1
+            checkLog("sector " .. sector .. " exit shut again: a new map in the same sector")
         end
         forEachLocation(function(loc)
             if loc.beacon == true and isLockedBeacon(loc) then
