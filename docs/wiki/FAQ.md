@@ -1,5 +1,8 @@
 # FAQ and problems
 
+**English** · [Français](FAQ.fr.md) · [Deutsch](FAQ.de.md) · [Español](FAQ.es.md) · [Italiano](FAQ.it.md) ·
+[Português](FAQ.pt.md)
+
 ## Where is the log?
 
 `FTL_HS.log`, in the FTL folder on Windows and in its `data` folder on Linux. It is written again every time FTL
@@ -71,6 +74,13 @@ It is not lost. A package you did not buy stays in the shop and comes back at a 
 It is the total number of layouts you can fly, your starting layout and the Kestrel Cruiser A included. With 7,
 you get those two plus 5 more drawn at random. A Type B or C only comes with its ship's Type A.
 
+## I received a Type B (or C) but it stays locked
+
+FTL opens a ship in the hangar by its Type A, so a Type B or C waits for its ship's key: the hangar and the
+**Ships** page of the dashboard mark it NEEDS TYPE A, and a run with it does not count yet. As soon as the key
+comes in, the layout is yours. The key is in the seed, somewhere in the multiworld, so ask for a hint if it takes
+too long. With **Layout Unlocks** set to `independent`, a Type B or C needs no key.
+
 ## Does one Progressive upgrade count for every ship?
 
 Yes, by default: one "Progressive Shields" raises the shields of all your ships. With **Progressive Upgrades per
@@ -111,6 +121,21 @@ A known Hyperspace problem with a profile that was created but never played. Del
 ## My unlocks disappear between sessions
 
 Steam Cloud is still on, or the mods were applied without Hyperspace.
+
+## Does the mod touch my normal FTL save?
+
+No. The mod plays on its own profile, the `hs_ap_*` files in the save folder (`hs_ap_prof.sav`,
+`hs_ap_continue.sav`). It starts empty, since Archipelago gives you your ships and unlocks, and it never writes to
+`ae_prof.sav` or `continue.sav`. A save of the multiworld you stopped stays there for next time, and your
+normal runs are where you left them.
+
+## How do I go back to normal FTL?
+
+On Windows, open ftlman, set the **Hyperspace** menu to **None**, untick every mod, and click **Apply**. ftlman
+rebuilds the vanilla game data and puts back your original `FTLGame.exe`. On Linux, use **Verify integrity of game
+files** in Steam (right click FTL, **Properties**, **Installed Files**). Your normal saves were never touched, see
+above. To play Archipelago again, follow the setup page from the Hyperspace step: pick 1.23.1, tick the mod, Apply,
+and copy the Archipelago library again.
 
 ## Can I play in my language?
 

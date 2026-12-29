@@ -332,6 +332,6 @@ valgono. I tuoi progressi sono tenuti nel suo salvataggio, quindi puoi fermarti 
 
 ## Se qualcosa non funziona
 
-Guarda prima le [FAQ](FAQ.md) (in inglese). Se non aiutano, chiedi sul [Discord](https://discord.gg/BVQnQu843Q) o
+Guarda prima le [FAQ](FAQ.it.md). Se non aiutano, chiedi sul [Discord](https://discord.gg/BVQnQu843Q) o
 apri una [issue](https://github.com/TheLiloji/FTLArchipelago/issues) con il tuo `FTL_HS.log` (nella cartella di
 FTL su Windows, nella sua cartella `data` su Linux).

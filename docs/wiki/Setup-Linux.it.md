@@ -78,7 +78,7 @@ non viene caricato. Dovresti vedere:
 - il logo di Archipelago in alto a sinistra,
 - un pannello **Connect to a multiworld** in basso a sinistra.
 
-Se il pannello manca, o la connessione non funziona mai, guarda le [FAQ](FAQ.md) (in inglese).
+Se il pannello manca, o la connessione non funziona mai, guarda le [FAQ](FAQ.it.md).
 
 ## Aggiornare a una nuova versione
 

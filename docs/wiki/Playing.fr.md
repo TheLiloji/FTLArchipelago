@@ -335,7 +335,7 @@ recommencer.
 
 ## Si quelque chose ne marche pas
 
-Regarde d'abord la [FAQ](FAQ.md) (en anglais). Si ça n'aide pas, demande sur le
+Regarde d'abord la [FAQ](FAQ.fr.md). Si ça n'aide pas, demande sur le
 [Discord](https://discord.gg/BVQnQu843Q) ou ouvre une
 [issue](https://github.com/TheLiloji/FTLArchipelago/issues) avec ton `FTL_HS.log` (dans le dossier de FTL sous
 Windows, dans son dossier `data` sous Linux).

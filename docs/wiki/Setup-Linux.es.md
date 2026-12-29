@@ -78,7 +78,7 @@ carga Hyperspace. Deberías ver:
 - el logo de Archipelago arriba a la izquierda,
 - un panel **Connect to a multiworld** abajo a la izquierda.
 
-Si falta el panel, o la conexión nunca funciona, mira las [preguntas frecuentes](FAQ.md) (en inglés).
+Si falta el panel, o la conexión nunca funciona, mira las [preguntas frecuentes](FAQ.es.md).
 
 ## Actualizar a una versión nueva
 

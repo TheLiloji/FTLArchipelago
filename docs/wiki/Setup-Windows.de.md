@@ -84,7 +84,7 @@ Starte FTL über Steam. Im Hauptmenü solltest du oben links das Archipelago-Log
 
 ![Main menu](../images/connect-panel.jpg)
 
-Fehlt das Feld oder klappt die Verbindung nie, sieh in die [FAQ](FAQ.md) (Englisch).
+Fehlt das Feld oder klappt die Verbindung nie, sieh in die [FAQ](FAQ.de.md).
 
 ## Auf eine neue Version aktualisieren
 

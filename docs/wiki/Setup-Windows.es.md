@@ -84,7 +84,7 @@ Inicia FTL desde Steam. En el menú principal deberías ver el logo de Archipela
 
 ![Main menu](../images/connect-panel.jpg)
 
-Si falta el panel o la conexión nunca funciona, mira las [FAQ](FAQ.md) (en inglés).
+Si falta el panel o la conexión nunca funciona, mira las [FAQ](FAQ.es.md).
 
 ## Actualizar a una versión nueva
 

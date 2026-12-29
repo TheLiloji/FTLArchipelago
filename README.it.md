@@ -18,7 +18,7 @@ Le tue navi, i tuoi sistemi e le tue armi sono nascosti nelle partite dei tuoi a
 <a href="https://github.com/TheLiloji/FTLArchipelago/releases/latest"><b>Scarica</b></a> ·
 <a href="https://github.com/TheLiloji/FTLArchipelago/releases/tag/v0.6.0-mv.1"><b>Scarica per Multiverse</b></a><br>
 Installazione: <a href="docs/wiki/Setup-Windows.it.md">Windows</a> · <a href="docs/wiki/Setup-Linux.it.md">Linux</a><br>
-Guide: <a href="docs/wiki/Playing.it.md">Giocare</a> · <a href="docs/wiki/Options.it.md">Opzioni</a> · <a href="docs/wiki/FAQ.md">FAQ</a> · <a href="https://discord.gg/BVQnQu843Q">Discord</a>
+Guide: <a href="docs/wiki/Playing.it.md">Giocare</a> · <a href="docs/wiki/Options.it.md">Opzioni</a> · <a href="docs/wiki/FAQ.it.md">FAQ</a> · <a href="https://discord.gg/BVQnQu843Q">Discord</a>
 </p>
 
 <p align="center">Ti serve aiuto? Chiedi sul <a href="https://discord.gg/BVQnQu843Q"><b>Discord</b></a>, o apri una

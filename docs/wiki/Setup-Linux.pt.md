@@ -78,7 +78,7 @@ Hyperspace. Você deve ver:
 - o logo do Archipelago no canto superior esquerdo,
 - um painel **Connect to a multiworld** no canto inferior esquerdo.
 
-Se o painel não aparecer, ou a conexão nunca funcionar, veja o [FAQ](FAQ.md) (em inglês).
+Se o painel não aparecer, ou a conexão nunca funcionar, veja o [FAQ](FAQ.pt.md).
 
 ## Atualizar para uma versão nova
 

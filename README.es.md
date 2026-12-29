@@ -18,7 +18,7 @@ Tus naves, sistemas y armas están escondidos en las partidas de tus amigos. Los
 <a href="https://github.com/TheLiloji/FTLArchipelago/releases/latest"><b>Descargar</b></a> ·
 <a href="https://github.com/TheLiloji/FTLArchipelago/releases/tag/v0.6.0-mv.1"><b>Descargar para Multiverse</b></a><br>
 Instalación: <a href="docs/wiki/Setup-Windows.es.md">Windows</a> · <a href="docs/wiki/Setup-Linux.es.md">Linux</a><br>
-Guías: <a href="docs/wiki/Playing.es.md">Jugar</a> · <a href="docs/wiki/Options.es.md">Opciones</a> · <a href="docs/wiki/FAQ.md">FAQ</a> · <a href="https://discord.gg/BVQnQu843Q">Discord</a>
+Guías: <a href="docs/wiki/Playing.es.md">Jugar</a> · <a href="docs/wiki/Options.es.md">Opciones</a> · <a href="docs/wiki/FAQ.es.md">FAQ</a> · <a href="https://discord.gg/BVQnQu843Q">Discord</a>
 </p>
 
 <p align="center">¿Necesitas ayuda? Pregunta en el <a href="https://discord.gg/BVQnQu843Q"><b>Discord</b></a>, o abre un
