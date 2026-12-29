@@ -7,7 +7,7 @@
 Deine Schiffe, Systeme und Waffen stecken in den Spielen deiner Freunde. Ihre stecken in deinem.
 </p>
 
-<h3 align="center">Für das Grundspiel und für FTL: Multiverse <sup>Beta</sup></h3>
+<h3 align="center">Für das Grundspiel und für FTL: Multiverse</h3>
 
 <p align="center">
 <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <b>Deutsch</b> ·
@@ -26,10 +26,10 @@ Anleitungen: <a href="docs/wiki/Playing.de.md">Spielen</a> · <a href="docs/wiki
 
 > Ich bin Franzose. Diese Seite wurde auf Französisch geschrieben und dann mit KI ins Deutsche übersetzt.
 
-| FTL: Faster Than Light | FTL: Multiverse <sup>Beta</sup> |
+| FTL: Faster Than Light | FTL: Multiverse |
 |---|---|
 | ![Hauptmenü](docs/images/main-menu.jpg) | ![Hauptmenü von Multiverse](docs/images/mv-main-menu.jpg) |
-| 10 Schiffe, 28 Layouts, das ganze Grundspiel | alle 55 Schiffe von Multiverse, der Zauberhut, Enden und Quests als Checks. [Mehr](#ftl-multiverse-beta) |
+| 10 Schiffe, 28 Layouts, das ganze Grundspiel | alle 55 Schiffe von Multiverse, der Zauberhut, Enden und Quests als Checks. [Mehr](#ftl-multiverse) |
 
 ## So wird gespielt
 
@@ -123,7 +123,7 @@ Mehr Ideen und alle Optionen auf der [Optionsseite](docs/wiki/Options.de.md).
 Andere Mods: der Spielstand ist getrennt, deine normalen Spielstände sind also sicher, aber was ein anderer Mod
 hinzufügt (Schiffe, Ausrüstung, Sektoren, Völker) ist nicht im Seed. Probier sie zuerst mit einem kurzen Seed aus.
 
-## FTL: Multiverse <sup>Beta</sup>
+## FTL: Multiverse
 
 Archipelago läuft auch auf **FTL: Multiverse 5.5**, als eigenes Spiel, **FTL Multiverse** (`ftl_mv.apworld` und
 `FTLArchipelago-MV.ftl`, in den Releases mit `-mv` am Ende). Alles aus dem Grundmod ist dabei, dazu alle Schiffe

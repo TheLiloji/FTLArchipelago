@@ -7,7 +7,7 @@
 Vos vaisseaux, systèmes et armes sont cachés dans les parties de vos amis. Les leurs sont cachés dans la vôtre.
 </p>
 
-<h3 align="center">Pour le jeu de base et pour FTL: Multiverse <sup>bêta</sup></h3>
+<h3 align="center">Pour le jeu de base et pour FTL: Multiverse</h3>
 
 <p align="center">
 <a href="README.md">English</a> · <b>Français</b> · <a href="README.de.md">Deutsch</a> ·
@@ -26,10 +26,10 @@ Guides : <a href="docs/wiki/Playing.fr.md">Jouer</a> · <a href="docs/wiki/Optio
 
 > Je suis français. Cette page est écrite en français, puis traduite dans les autres langues avec l'IA.
 
-| FTL: Faster Than Light | FTL: Multiverse <sup>bêta</sup> |
+| FTL: Faster Than Light | FTL: Multiverse |
 |---|---|
 | ![Menu principal](docs/images/main-menu.jpg) | ![Menu principal de Multiverse](docs/images/mv-main-menu.jpg) |
-| 10 vaisseaux, 28 dispositions, tout le jeu de base | les 55 vaisseaux de Multiverse, le chapeau magique, les fins et les quêtes en checks. [Plus](#ftl-multiverse-bêta) |
+| 10 vaisseaux, 28 dispositions, tout le jeu de base | les 55 vaisseaux de Multiverse, le chapeau magique, les fins et les quêtes en checks. [Plus](#ftl-multiverse) |
 
 ## Comment ça se joue
 
@@ -124,7 +124,7 @@ D'autres idées et toutes les options sur la [page des options](docs/wiki/Option
 Autres mods : la sauvegarde est séparée, vos sauvegardes habituelles ne risquent rien, mais ce qu'un autre mod ajoute
 (vaisseaux, équipement, secteurs, races) n'est pas dans la seed. Essayez-les d'abord sur une seed courte.
 
-## FTL: Multiverse <sup>bêta</sup>
+## FTL: Multiverse
 
 Archipelago marche aussi par-dessus **FTL: Multiverse 5.5**, comme un jeu à part, **FTL Multiverse**
 (`ftl_mv.apworld` et `FTLArchipelago-MV.ftl`, sur les releases qui finissent par `-mv`). Tout le mod de base est là,

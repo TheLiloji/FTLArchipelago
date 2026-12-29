@@ -7,7 +7,7 @@
 Suas naves, sistemas e armas estão escondidos nos jogos dos seus amigos. Os deles estão escondidos no seu.
 </p>
 
-<h3 align="center">Para o jogo base e para FTL: Multiverse <sup>beta</sup></h3>
+<h3 align="center">Para o jogo base e para FTL: Multiverse</h3>
 
 <p align="center">
 <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> ·
@@ -26,10 +26,10 @@ Guias: <a href="docs/wiki/Playing.pt.md">Jogar</a> · <a href="docs/wiki/Options
 
 > Sou francês. Esta página foi escrita em francês e depois traduzida para o português com IA.
 
-| FTL: Faster Than Light | FTL: Multiverse <sup>beta</sup> |
+| FTL: Faster Than Light | FTL: Multiverse |
 |---|---|
 | ![Menu principal](docs/images/main-menu.jpg) | ![Menu principal do Multiverse](docs/images/mv-main-menu.jpg) |
-| 10 naves, 28 layouts, o jogo base inteiro | as 55 naves do Multiverse, o chapéu mágico, os finais e as missões como checks. [Mais](#ftl-multiverse-beta) |
+| 10 naves, 28 layouts, o jogo base inteiro | as 55 naves do Multiverse, o chapéu mágico, os finais e as missões como checks. [Mais](#ftl-multiverse) |
 
 ## Como se joga
 
@@ -122,7 +122,7 @@ Mais ideias e todas as opções na [página de opções](docs/wiki/Options.pt.md
 Outros mods: o save é separado, então seus saves normais estão seguros, mas o que outro mod adiciona (naves,
 equipamento, setores, raças) não está na seed. Teste-os antes numa seed curta.
 
-## FTL: Multiverse <sup>beta</sup>
+## FTL: Multiverse
 
 O Archipelago também roda sobre o **FTL: Multiverse 5.5**, como um jogo à parte, **FTL Multiverse**
 (`ftl_mv.apworld` e `FTLArchipelago-MV.ftl`, nas releases que terminam em `-mv`). Tem tudo do mod base, mais todas

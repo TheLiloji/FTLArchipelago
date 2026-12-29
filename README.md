@@ -7,7 +7,7 @@
 Your ships, systems and weapons are hidden in your friends' games. Theirs are hidden in yours.
 </p>
 
-<h3 align="center">For the base game and for FTL: Multiverse <sup>beta</sup></h3>
+<h3 align="center">For the base game and for FTL: Multiverse</h3>
 
 <p align="center">
 <b>English</b> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> ·
@@ -26,10 +26,10 @@ Guides: <a href="docs/wiki/Playing.md">Playing</a> · <a href="docs/wiki/Options
 
 > I'm French. This page was written in French, then translated into English with AI.
 
-| FTL: Faster Than Light | FTL: Multiverse <sup>beta</sup> |
+| FTL: Faster Than Light | FTL: Multiverse |
 |---|---|
 | ![Main menu](docs/images/main-menu.jpg) | ![Multiverse main menu](docs/images/mv-main-menu.jpg) |
-| 10 ships, 28 layouts, the full base game | all 55 Multiverse ships, the Magic Hat, endings and quests as checks. [More](#ftl-multiverse-beta) |
+| 10 ships, 28 layouts, the full base game | all 55 Multiverse ships, the Magic Hat, endings and quests as checks. [More](#ftl-multiverse) |
 
 ## How it plays
 
@@ -121,7 +121,7 @@ More ideas and every option on the [options page](docs/wiki/Options.md).
 Other mods: the save is separate, so your usual saves are safe, but what another mod adds (ships, gear, sectors,
 races) is not in the seed. Try them on a short seed first, and see the [FAQ](docs/wiki/FAQ.md#can-i-use-other-mods-with-it).
 
-## FTL: Multiverse <sup>beta</sup>
+## FTL: Multiverse
 
 Archipelago also runs on top of **FTL: Multiverse 5.5** as its own game, **FTL Multiverse** (`ftl_mv.apworld` and
 `FTLArchipelago-MV.ftl`, on the releases named `-mv`). Everything from the base mod is there, plus all the Multiverse
