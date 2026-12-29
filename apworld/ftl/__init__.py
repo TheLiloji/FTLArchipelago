@@ -87,7 +87,7 @@ class FTLWorld(World):
         tracker = self._tracker_slot_data()
         if tracker is not None:
             for name, value in tracker["options"].items():
-                setattr(self.options, name, type(getattr(self.options, name)).from_any(value))
+                self._restore_option(name, value)
         self.start_ship = self._resolve_start_ship()
         self._check_option_combinations()
         if self.options.hidden_flagship == options.HiddenFlagship.option_with_hint:
@@ -226,6 +226,27 @@ class FTLWorld(World):
                      self.options.ship_layouts.current_key,
                      options.ShipLayouts.name_lookup[needed])
                 self.options.ship_layouts.value = needed
+
+    def _restore_option(self, name: str, value: Any) -> None:
+        """Universal Tracker: an option back to the value the seed was made with. Generation can take it past what
+        a YAML may ask (the shop grows past shop_checks' 100), and a seed made by another version can name an option
+        this one no longer has: the value is taken as it is, never refused."""
+        current = getattr(self.options, name, None)
+        if current is None:
+            return
+        cls = type(current)
+        try:
+            setattr(self.options, name, cls.from_any(value))
+            return
+        except Exception:
+            pass
+        option = cls.from_any(cls.default)
+        if isinstance(option.value, (set, frozenset)):
+            value = type(option.value)(value)
+        elif isinstance(option.value, int) and not isinstance(option.value, bool) and isinstance(value, (int, float)):
+            value = int(value)
+        option.value = value
+        setattr(self.options, name, option)
 
     def _resolve_start_ship(self) -> data.Ship:
         by_slot = {ship.slot: ship for ship in data.ALL_SHIPS}
