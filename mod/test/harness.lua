@@ -689,6 +689,8 @@ local function resetWorld()
             }, {
                 __index = function(_, key)
                     if key == "menu_pause" then return sim.pauseOpen == true end
+                    if key == "choiceBoxOpen" then return sim.choiceBoxShown == true end
+                    if key == "choiceBox" then return sim.choiceBox end
                     return nil
                 end,
             }),
@@ -973,6 +975,7 @@ _G.Defines = {
         JUMP_LEAVE = "JUMP_LEAVE", ON_KEY_DOWN = "ON_KEY_DOWN",
         CONSTRUCT_SHIP_SYSTEM = "CONSTRUCT_SHIP_SYSTEM", CREW_LOOP = "CREW_LOOP",
         PRE_CREATE_CHOICEBOX = "PRE_CREATE_CHOICEBOX",
+        POST_CREATE_CHOICEBOX = "POST_CREATE_CHOICEBOX",
         ON_KEY_UP = "ON_KEY_UP",
         ON_MOUSE_L_BUTTON_DOWN = "ON_MOUSE_L_BUTTON_DOWN",
         ON_MOUSE_L_BUTTON_UP = "ON_MOUSE_L_BUTTON_UP",
@@ -1304,6 +1307,43 @@ function sim.openChoiceBox(eventName, choiceCount, stuff)
                                 literal = choices[index].text.isLiteral }
     end
     return view
+end
+
+-- A choice box as FTL builds it: types are the choices' types (0 plain, 1 greyed out, 2 blue). The next box is
+-- created before the one picked from is cleared, as in the game.
+function sim.showChoices(eventName, types)
+    local event = { eventName = eventName, text = { data = tostring(eventName), isLiteral = false },
+                    GetChoices = function() return vector({}) end }
+    fire("PRE_CREATE_CHOICEBOX", event)
+    local choices = {}
+    for index, kind in ipairs(types) do
+        choices[index] = { type = kind, text = "choice " .. index }
+    end
+    sim.choiceBox = { choices = vector(choices), selectedChoice = -1, potentialChoice = -1 }
+    sim.choiceBoxShown = true
+    fire("POST_CREATE_CHOICEBOX", sim.choiceBox, event)
+end
+
+-- Picks a choice (0-based, like FTL), then shows the next box or closes.
+-- FTL leaves selectedChoice at -1 when the next box is made: a click is seen through the hovered choice.
+function sim.pickChoice(index, nextEvent, nextTypes)
+    sim.choiceBox.potentialChoice = index
+    if nextEvent ~= nil then
+        sim.showChoices(nextEvent, nextTypes or { 0 })
+    else
+        sim.choiceBoxShown = false
+    end
+end
+
+-- A number key picks a choice with nothing hovered.
+function sim.pickChoiceByKey(index, nextEvent, nextTypes)
+    sim.choiceBox.potentialChoice = -1
+    sim.keyDown(49 + index)
+    if nextEvent ~= nil then
+        sim.showChoices(nextEvent, nextTypes or { 0 })
+    else
+        sim.choiceBoxShown = false
+    end
 end
 
 function sim.mainMenu()

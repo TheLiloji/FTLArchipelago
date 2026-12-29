@@ -144,6 +144,9 @@ def location_depth(location: data.Location, shop_by_sector: bool = False) -> int
         return CREW_RACE_DEPTH[location.race]
     if location.group in (data.GROUP_SECTORS, data.GROUP_SECTOR_FIGHTS, data.GROUP_REACTOR):
         return location.sector or 0
+    if location.group == data.GROUP_BLUE_CHOICES:
+        # Filler only, so the depth only places them: about one blue choice a sector, never past sector 7.
+        return min(7, location.fight or 0)
     if location.group == data.GROUP_BEACONS:
         # Counted across runs: no ship power needed, but 25 beacons take about a run as deep as sector 4.
         return min(8, (location.fight or 0) * 2)

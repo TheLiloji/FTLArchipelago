@@ -397,6 +397,9 @@ class FTLWorld(World):
         if self.options.beacon_checks.value > 0:
             kinds.add(data.KIND_BEACON_CHECKS)
             required_kinds.add(data.KIND_BEACON_CHECKS)
+        if self.options.blue_choice_checks.value > 0:
+            kinds.add(data.KIND_BLUE_CHOICES)
+            required_kinds.add(data.KIND_BLUE_CHOICES)
         if self.options.goal == options.Goal.option_ship_victory_count:
             kinds.add(data.KIND_SHIP_PROGRESSION)
             required_kinds.add(data.KIND_SHIP_PROGRESSION)

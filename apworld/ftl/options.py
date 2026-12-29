@@ -458,6 +458,18 @@ class BeaconChecks(Range):
     default = 0
 
 
+class BlueChoiceChecks(Range):
+    """Picking a blue choice in an event, one your crew, systems or equipment make possible, sends a check: Blue
+    Choice 1, 2, 3... up to this many. Counted across every run of the seed, one per beacon at most. They only hold
+    filler and traps, since a run may never find the crew or equipment a blue choice asks for.
+    """
+
+    display_name = "Blue Choice Checks"
+    range_start = 0
+    range_end = 10
+    default = 0
+
+
 class SectorSkip(Toggle):
     """A ship layout that already reached the next sector in an earlier run may skip sectors 1 to 4: the first
     beacon of such a sector is an exit. Jumping on at once gives 60 scrap and one more pick in the start-of-run menu;
@@ -1360,6 +1372,7 @@ class FTLOptions(PerGameCommonOptions):
     event_checks: EventChecks
     reactor_checks: ReactorChecks
     beacon_checks: BeaconChecks
+    blue_choice_checks: BlueChoiceChecks
     combat_checks: CombatChecks
     combat_checks_mode: CombatChecksMode
     fights_per_sector: FightsPerSector
@@ -1407,7 +1420,7 @@ ftl_option_groups = [
     OptionGroup(
         "Checks",
         [Sectorsanity, SectorsanityFirstSector, SectorsanityLastSector, Systemsanity, SystemsanityPerShip,
-         ShipAchievementChecks, GeneralAchievementChecks, CrossRunAchievementChecks, CrewChecks, EventChecks, ReactorChecks, BeaconChecks, CombatChecks,
+         ShipAchievementChecks, GeneralAchievementChecks, CrossRunAchievementChecks, CrewChecks, EventChecks, ReactorChecks, BeaconChecks, BlueChoiceChecks, CombatChecks,
          CombatChecksMode, FightsPerSector, CombatCheckScrap],
     ),
     OptionGroup(
@@ -1577,7 +1590,8 @@ def bundle_size(options: FTLOptions, family: str) -> int:
 
 
 def filler_only(options: FTLOptions, location: data.Location) -> bool:
-    """A check that only ever holds filler: rare Multiverse checks, and the Pony one when pony_check says so."""
+    """A check that only ever holds filler: rare Multiverse checks, the blue choices, and the Pony one when pony_check
+    says so."""
     if location.group in data.FILLER_ONLY_GROUPS:
         return True
     return location.race == "pony" and options.pony_check == PonyCheck.option_filler

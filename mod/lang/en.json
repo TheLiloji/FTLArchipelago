@@ -497,6 +497,7 @@
     "event.runner.bought_nothing": "The courier sent nothing worth reading: no server, or nothing left to find. Your {scrap} scrap is refunded.",
     "check.label.beacons": "Explore {n} beacons",
     "check.label.character": "{name} joined your crew",
+    "check.label.blue_choice": "Blue choice {n}",
     "hangar.needs_key": "NO KEY",
     "hangar.kestrel_locked": "Kestrel A: no key yet. Pick another ship.",
     "run.refused.no_key": "NO KEY: THIS RUN DOES NOT COUNT",

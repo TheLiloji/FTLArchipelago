@@ -781,11 +781,141 @@ function apCountBeacon()
     return sentNow
 end
 
+-- blue_choice_checks: a blue choice picked in an event sends "Blue Choice 1", 2, 3... The count goes across every run
+-- of the seed, in the profile per seed and slot like the beacons, and one per beacon at most: a menu with a blue
+-- choice, opened again and again, gives no more. FTL marks a choice its requirement makes blue with type 2.
+local BLUE_TYPE = 2
+local MAX_BLUE_CHOICE_CHECKS = 10
+local blueBox = nil
+local blueCountedHere = false
+
+local function blueKey()
+    local fingerprint = _G.apSeedFingerprint and apSeedFingerprint() or 0
+    local base = "ap_blue_" .. tostring(fingerprint)
+    return _G.apNetSlotKey and apNetSlotKey(base) or base
+end
+
+function apBlueChoicesPicked()
+    return math.floor(tonumber(_G.apNetRecall and apNetRecall(blueKey()) or 0) or 0)
+end
+
+local function blueChecksOn()
+    return _G.apLocationNameFor ~= nil and apLocationNameFor("blue:1") ~= nil
+end
+
+function apCountBlueChoice()
+    if blueCountedHere or not blueChecksOn() or not apRunCounts() then
+        return 0
+    end
+    blueCountedHere = true
+    local total = apBlueChoicesPicked() + 1
+    if _G.apNetRemember then apNetRemember(blueKey(), total) end
+    local sentNow = 0
+    for n = 1, math.min(total, MAX_BLUE_CHOICE_CHECKS) do
+        local key = "blue:" .. n
+        if apLocationNameFor(key) ~= nil and not apCheckAlreadySent(key) then
+            if apSendCheck(key, apT("check.label.blue_choice", { n = n })) then
+                sentNow = sentNow + 1
+            end
+        end
+    end
+    return sentNow
+end
+
+-- The box that was open: was the choice taken one of its blue ones? Read before the next box replaces it, or once
+-- it closes. FTL leaves selectedChoice at -1 by then: the choice is the one under the mouse (potentialChoice), the one
+-- last hovered, or the number key just pressed (1 to 9 pick a choice too, with nothing hovered).
+local function hoveredChoice()
+    local ok, hover = pcall(function() return Hyperspace.App.gui.choiceBox.potentialChoice end)
+    hover = ok and tonumber(hover) or nil
+    if hover ~= nil and hover >= 0 then
+        return math.floor(hover)
+    end
+    return nil
+end
+
+local function readBluePick()
+    local box = blueBox
+    blueBox = nil
+    if box == nil then
+        return
+    end
+    local picked = box.key
+    if picked == nil then
+        picked = hoveredChoice() or box.hover
+    end
+    if picked ~= nil and box.blue[picked] then
+        checkLog("blue choice " .. picked .. " picked in " .. box.event)
+        apCountBlueChoice()
+    end
+end
+
+local function noteBlueChoices(choiceBox, event)
+    local name = event ~= nil and tostring(event.eventName) or "?"
+    if not blueChecksOn() or name:sub(1, 3) == "AP_" then
+        return
+    end
+    local blue = {}
+    local found = false
+    local choices = choiceBox.choices
+    for i = 0, choices:size() - 1 do
+        if math.floor(tonumber(choices[i].type) or 0) == BLUE_TYPE then
+            blue[i] = true
+            found = true
+        end
+    end
+    if found then
+        blueBox = { blue = blue, event = name }
+        checkLog("blue choice offered in " .. name)
+    end
+end
+
+function apBlueChoiceResetForTesting()
+    blueBox = nil
+    blueCountedHere = false
+end
+
+script.on_internal_event(Defines.InternalEvents.PRE_CREATE_CHOICEBOX, function()
+    apTry(TAG, readBluePick)
+end)
+
+script.on_internal_event(Defines.InternalEvents.POST_CREATE_CHOICEBOX, function(choiceBox, event)
+    apTry(TAG, noteBlueChoices, choiceBox, event)
+end)
+
+script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
+    if blueBox == nil then
+        return
+    end
+    local ok, open = pcall(function() return Hyperspace.App.gui.choiceBoxOpen end)
+    if ok and not open then
+        apTry(TAG, readBluePick)
+        return
+    end
+    -- A key press is only good for the frame it happened in: the box it picked from is read in that same frame.
+    blueBox.key = nil
+    blueBox.hover = hoveredChoice() or blueBox.hover
+end)
+
+script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
+    local n = tonumber(key)
+    if blueBox ~= nil and n ~= nil and n >= 49 and n <= 57 then
+        blueBox.key = math.floor(n) - 49
+    end
+end)
+
+script.on_init(function()
+    blueBox = nil
+    blueCountedHere = false
+end)
+
 script.on_internal_event(Defines.InternalEvents.JUMP_ARRIVE, function(shipManager)
     if shipManager.iShipId ~= 0 then
         return
     end
 
+    blueBox = nil
+    blueCountedHere = false
     apTry(TAG, apCountBeacon)
     apTry(TAG, function()
         local layout = currentLayout()

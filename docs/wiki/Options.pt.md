@@ -329,6 +329,13 @@ setores 2, 4, 6 e 7.
 Explorar balizas envia checks: Explore 25 Beacons, 50, 75... até este número. As balizas contam em todas as runs
 da seed, com qualquer nave, por isso uma run perdida também conta.
 
+#### Blue Choice Checks
+
+`blue_choice_checks` · 0 a 10 · por omissão `0`\
+Escolher uma opção azul num evento, uma que a tua tripulação, os teus sistemas ou o teu equipamento tornam
+possível, envia um check: Blue Choice 1, 2, 3... até este número. Contam em todas as runs da seed, no máximo um
+por baliza. Só contêm filler e armadilhas, porque uma run pode nunca encontrar o que uma opção azul pede.
+
 #### Combat Checks per Ship
 
 `combat_checks` · 0 a 10 · por omissão `0`\

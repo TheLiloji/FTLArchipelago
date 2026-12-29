@@ -327,6 +327,13 @@ Upgrading the reactor sends checks at power 10, 15, 20 and 25, in any run. The l
 Exploring beacons sends checks: Explore 25 Beacons, 50, 75... up to this many. Beacons count across every run of
 the seed, with any ship, so a lost run still counts.
 
+#### Blue Choice Checks
+
+`blue_choice_checks` · 0 to 10 · default `0`\
+Picking a blue choice in an event, one your crew, systems or equipment make possible, sends a check: Blue Choice 1,
+2, 3... up to this many. They count across every run of the seed, one per beacon at most. They only ever hold
+filler and traps, since a run may never find what a blue choice asks for.
+
 #### Combat Checks per Ship
 
 `combat_checks` · 0 to 10 · default `0`\

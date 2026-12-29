@@ -497,6 +497,7 @@
     "event.runner.bought_nothing": "Il corriere non ha mandato niente di utile: nessun server, o non resta niente da trovare. I tuoi {scrap} rottami sono rimborsati.",
     "check.label.beacons": "Esplorare {n} fari",
     "check.label.character": "{name} si è unito al tuo equipaggio",
+    "check.label.blue_choice": "Scelta blu {n}",
     "hangar.needs_key": "SENZA CHIAVE",
     "hangar.kestrel_locked": "Kestrel A: ancora nessuna chiave. Scegli un'altra nave.",
     "run.refused.no_key": "SENZA CHIAVE: QUESTA PARTITA NON CONTA",

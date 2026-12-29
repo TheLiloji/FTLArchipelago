@@ -179,6 +179,7 @@ class TestEverythingEnabled(FTLTestBase):
         "event_checks": 20,
         "reactor_checks": True,
         "beacon_checks": 10,
+        "blue_choice_checks": 10,
     }
 
     def test_every_location_of_the_table_exists(self) -> None:
@@ -1229,6 +1230,31 @@ class TestNoBeaconChecksByDefault(FTLTestBase):
         self.assertFalse(any(location.name.startswith("Explore ")
                              for location in self.multiworld.get_locations(self.player)))
         self.assertNotIn(data.KIND_BEACON_CHECKS, self.world.fill_slot_data()["kinds_required"])
+
+
+class TestBlueChoiceChecks(FTLTestBase):
+    options = {"blue_choice_checks": 3}
+
+    def test_three_blue_choice_checks_that_only_hold_filler(self) -> None:
+        from BaseClasses import LocationProgressType
+        blue = [location for location in self.multiworld.get_locations(self.player)
+                if location.name.startswith("Blue Choice ")]
+        self.assertEqual(sorted(location.name for location in blue),
+                         ["Blue Choice 1", "Blue Choice 2", "Blue Choice 3"])
+        for location in blue:
+            self.assertEqual(location.progress_type, LocationProgressType.EXCLUDED, location.name)
+            if location.item is not None and location.item.player == self.player:
+                self.assertFalse(location.item.advancement, f"{location.name} holds {location.item.name}")
+        slot_data = self.world.fill_slot_data()
+        self.assertIn(data.KIND_BLUE_CHOICES, slot_data["kinds_required"], "an older mod refuses the seed")
+        self.assertEqual(slot_data["loc"].get("blue:3"), "Blue Choice 3")
+
+
+class TestNoBlueChoiceChecksByDefault(FTLTestBase):
+    def test_no_blue_choice_check_and_no_requirement(self) -> None:
+        self.assertFalse(any(location.name.startswith("Blue Choice ")
+                             for location in self.multiworld.get_locations(self.player)))
+        self.assertNotIn(data.KIND_BLUE_CHOICES, self.world.fill_slot_data()["kinds_required"])
 
 
 class TestCumulativeCombatChecks(FTLTestBase):
