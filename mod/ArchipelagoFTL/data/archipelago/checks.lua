@@ -261,10 +261,37 @@ local function warnShip(refusal)
     end
 end
 
+-- A run started with a seed and continued offline (FTL restarted, not connected yet): nothing proves it is
+-- another seed's run, so what it does waits for the connection instead of being thrown away.
+local offlineHeldWarned = false
+
+local function offlineSeededRun()
+    if currentSeed() ~= nil then
+        return false
+    end
+    if runFromSave then
+        runSeed = savedRunSeed()
+    end
+    return runSeed ~= nil and runSeed ~= 0
+end
+
 function apRunCounts()
+    if currentSeed() ~= nil then
+        offlineHeldWarned = false
+    end
     local refusal = runRefusal()
     if refusal == nil then
         return true
+    end
+    if refusal == "seed" and offlineSeededRun() then
+        if not offlineHeldWarned then
+            offlineHeldWarned = true
+            checkLog("offline run of a seed: its checks wait for the connection")
+            if _G.apNotifyWarning then
+                _G.apNotifyWarning(apT("check.offline_held"))
+            end
+        end
+        return false, "unknown"
     end
     if refusal == "seed" then
         if not seedlessWarned then
@@ -298,7 +325,7 @@ local function releaseHeld()
     if #held == 0 and heldVictory == nil then
         return
     end
-    if runRefusal() == "unknown" then
+    if runRefusal() == "unknown" or offlineSeededRun() then
         return
     end
     local waiting, victory = held, heldVictory
@@ -843,6 +870,7 @@ script.on_init(function(newGame)
     lastSector = nil
     startingCrew = nil
     seedlessWarned = false
+    offlineHeldWarned = false
     shipRefusal = nil
     shipAccepted = nil
     shipWarned = false
@@ -1389,9 +1417,9 @@ end)
 -- and opens as soon as the pass comes in. The shut exit is written in the run's save by its place on the map:
 -- a run continued after a restart starts on its beacon without a jump, and FTL builds the map again from the save,
 -- so it is judged on the ticks too, not only on arrival.
--- Offline (the seed's options not in yet), the last value seen is used: the one written in this run's save,
--- or else the one of the last seed. Unknown everywhere (a first launch): no lock.
-local function rememberedOption(name, runKey, metaKey)
+-- Offline (the seed's options not in yet), the value written in this run's save while it was online is used:
+-- a run started with a seed keeps its locks. A run that never saw a seed (vanilla, demo) is never locked.
+local function rememberedOption(name, runKey)
     local value = _G.apSeedOption and apSeedOption(name)
     if value ~= nil then
         local on = not (value == 0 or value == false or value == "off")
@@ -1400,27 +1428,34 @@ local function rememberedOption(name, runKey, metaKey)
             if Hyperspace.playerVariables[runKey] ~= code then
                 Hyperspace.playerVariables[runKey] = code
             end
-            if Hyperspace.metaVariables[metaKey] ~= code then
-                Hyperspace.metaVariables[metaKey] = code
-            end
         end)
         return on
     end
-    local ok, saved = pcall(function() return Hyperspace.playerVariables[runKey] end)
-    saved = ok and math.floor(tonumber(saved) or 0) or 0
-    if saved == 0 then
-        local okMeta, last = pcall(function() return Hyperspace.metaVariables[metaKey] end)
-        saved = okMeta and math.floor(tonumber(last) or 0) or 0
-    end
-    return saved == 1
+    return runVariable(runKey) == 1
 end
 
 local function locksOn()
-    return rememberedOption("sector_locks", "ap_locks_known", "ap_locks_last")
+    return rememberedOption("sector_locks", "ap_locks_known")
 end
 
+local function inventorySynced()
+    return _G.apInventorySynced ~= nil and apInventorySynced()
+end
+
+-- The passes this run's layout held the last time the inventory was complete, kept in the run's save: offline,
+-- the inventory may be empty, and those passes still count.
 local function passesFor(layout)
-    return (((_G.apInventory or {}).passes or {})[layout]) or 0
+    local have = (((_G.apInventory or {}).passes or {})[layout]) or 0
+    if inventorySynced() then
+        if layout == currentLayout() and runVariable("ap_pass_known") ~= have then
+            pcall(function() Hyperspace.playerVariables.ap_pass_known = have end)
+        end
+        return have
+    end
+    if layout == currentLayout() then
+        return runVariable("ap_pass_known")
+    end
+    return have
 end
 
 local function lockNeed(sector)
@@ -1433,10 +1468,17 @@ end
 
 -- hidden_flagship: the exit of sector 7 waits for the Flagship Coordinates, for every ship.
 local function flagshipHidden()
-    if not rememberedOption("hidden_flagship", "ap_flagship_known", "ap_flagship_last") then
+    if not rememberedOption("hidden_flagship", "ap_flagship_known") then
         return false
     end
-    return not ((_G.apInventory or {}).flagship == true)
+    if not inventorySynced() then
+        return runVariable("ap_flagship_have") ~= 1
+    end
+    local found = (_G.apInventory or {}).flagship == true
+    if runVariable("ap_flagship_have") ~= (found and 1 or 0) then
+        pcall(function() Hyperspace.playerVariables.ap_flagship_have = found and 1 or 0 end)
+    end
+    return not found
 end
 
 local function flagshipLockedHere()
@@ -1487,8 +1529,20 @@ end
 -- Said once the inventory is in: before that, a pass may only be on its way (a run continued after a restart).
 local lockWarned = false
 
+local offlineWarned = false
+
 local function warnLock(sector)
-    if lockWarned or not (_G.apInventorySynced and apInventorySynced()) then
+    -- Offline: the passes cannot come in, so the player is told to connect again.
+    if _G.apSeedLoaded and apSeedLoaded() then
+        offlineWarned = false
+    elseif not lockWarned and not offlineWarned then
+        offlineWarned = true
+        if _G.apNotifyWarning then
+            _G.apNotifyWarning(apT("sector_locks.offline"))
+        end
+        return
+    end
+    if lockWarned or not inventorySynced() then
         return
     end
     lockWarned = true
@@ -1505,6 +1559,10 @@ function apSectorLockArrive()
     -- Written down while the seed is known, for a run played offline later.
     locksOn()
     flagshipHidden()
+    local layoutNow = currentLayout()
+    if layoutNow ~= nil then
+        passesFor(layoutNow)
+    end
     local sector = currentSector()
     local lockedIn = runVariable("ap_lock_sector")
     if lockedIn ~= 0 and lockedIn ~= sector then
@@ -1514,11 +1572,9 @@ function apSectorLockArrive()
         lockedIn = 0
     end
     if lockedIn ~= 0 then
-        -- Offline, or before the server has sent every item again, nothing says the pass is here: shut it stays.
-        local settled = _G.apSeedOption ~= nil
-            and (apSeedOption("sector_locks") ~= nil or apSeedOption("hidden_flagship") ~= nil)
-            and (_G.apInventorySynced == nil or apInventorySynced())
-        if settled and not apSectorLockedHere() then
+        -- Offline, or before the server has sent every item again, only the passes this run had the last time the
+        -- inventory was complete count (passesFor): a pass on its way does not open the exit yet.
+        if not apSectorLockedHere() then
             openLockedExit()
             checkLog("sector exit opened: the pass came in")
             if _G.apNotifyStatus and lockWarned then

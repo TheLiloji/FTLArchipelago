@@ -551,6 +551,9 @@
     "dash.side.noseed": "No seed",
     "dash.side.solo": "Demo",
     "dash.checks.all_ships": "All ships",
-    "contract.version_mismatch": "This seed was made with the {seed} apworld, your mod is {mod}. Use the same version of both, or some options may not work as expected."
+    "contract.version_mismatch": "This seed was made with the {seed} apworld, your mod is {mod}. Use the same version of both, or some options may not work as expected.",
+    "sector_locks.offline": "You are offline: the exits stay shut as the seed set them, with the Sector Passes this ship had. Connect again to open the rest.",
+    "check.offline_held": "Offline: this run's checks wait until you connect again to its seed.",
+    "dash.ships.type.passes_short": "{letter}: {n}/2"
   }
 }

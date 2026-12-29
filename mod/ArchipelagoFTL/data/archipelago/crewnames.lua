@@ -360,7 +360,9 @@ local function drawBadges()
     end
 end
 
+-- Not over a window of the mod (the dashboard, the run start menu): the frames belong to the crew boxes under it.
 script.on_render_event(Defines.RenderEvents.GUI_CONTAINER, function() end, function()
+    if (_G.apDashboardOpen and apDashboardOpen()) or (_G.apLoadoutOpen and apLoadoutOpen()) then return end
     apTry(TAG, drawBadges)
 end)
 

@@ -1551,41 +1551,61 @@ test("sector locks: a warp to a secret sector with the same number does not open
     _G.apInventory.passes = nil
 end)
 
-test("sector locks: offline, the exit stays shut from what the run's save or the last seed said", function()
+test("sector locks: offline, a seed's run keeps its locks with its last passes, a vanilla run is left alone", function()
     apContractResetForTesting()
     _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
-    sim.meta["ap_locks_last"] = nil
-    applySeed({ options = { sector_locks = 1 } })
+    applySeed({ seed_name = "OFFLINELOCKS", options = { sector_locks = 1 } })
+    apInventoryMarkSynced()
     sim.startRun(true)
     sim.menuOpen = false
     sim.tick(61)
-    equals(sim.meta["ap_locks_last"], 1, "the option is remembered once the seed is in")
-    -- FTL restarted, offline: the options never come in.
+    equals(sim.runVariables["ap_locks_known"], 1, "the option is written in the run's save")
+    -- FTL restarted, the run continued offline: the options never come in, the inventory is empty.
     apContractResetForTesting()
+    apInventoryUnsyncForTesting()
+    sim.clearLog()
     sim.starMap.worldLevel = 3
     sim.starMap.currentLoc = sim.makeLocation()
     sim.starMap.currentLoc.beacon = true
     sim.jumpArrive()
     equals(sim.starMap.currentLoc.beacon, false, "offline arrival on the exit of sector 4: shut")
-    -- A new run, still offline: the last seed's value holds.
+    check(shownKey("sector_locks.offline"), "and the player is told to connect again")
+    -- A pass the run had before going offline still counts.
+    sim.runVariables["ap_pass_known"] = 1
+    sim.starMap.currentLoc = sim.makeLocation()
+    sim.starMap.currentLoc.beacon = true
+    sim.jumpArrive()
+    equals(sim.starMap.currentLoc.beacon, true, "the pass it had: the exit opens offline")
+    -- A run that never saw a seed: nothing shut.
     sim.startRun(true)
     sim.menuOpen = false
     sim.starMap.currentLoc = sim.makeLocation()
     sim.starMap.currentLoc.beacon = true
     sim.jumpArrive()
-    equals(sim.starMap.currentLoc.beacon, false, "a new run offline: shut too")
-    -- A seed without the option: nothing shut, offline or not.
-    applySeed({ options = { sector_locks = 0 } })
+    equals(sim.starMap.currentLoc.beacon, true, "a vanilla run offline: the exit stays open")
+    sim.starMap.worldLevel = 0
+    sim.menuOpen = nil
+    applySeed({})
+end)
+
+test("offline, a seed's run holds its checks and sends them once connected again to that seed", function()
+    apContractResetForTesting()
+    applySeed({ seed_name = "OFFLINEHELD", loc = { ["sys:shields"] = "Shields" } })
+    apInventoryMarkSynced()
     sim.startRun(true)
     sim.menuOpen = false
     sim.tick(61)
     apContractResetForTesting()
-    sim.starMap.currentLoc = sim.makeLocation()
-    sim.starMap.currentLoc.beacon = true
-    sim.jumpArrive()
-    equals(sim.starMap.currentLoc.beacon, true, "last seed without locks: the exit stays open")
-    sim.meta["ap_locks_last"] = nil
-    sim.starMap.worldLevel = 0
+    apInventoryUnsyncForTesting()
+    sim.clearLog()
+    local before = apHeldCheckCount()
+    apSendCheck("sys:shields", "Shields")
+    equals(apHeldCheckCount(), before + 1, "offline: the check is held, not thrown away")
+    check(shownKey("check.offline_held"), "and the player knows it waits for the connection")
+    applySeed({ seed_name = "OFFLINEHELD", loc = { ["sys:shields"] = "Shields" } })
+    apInventoryMarkSynced()
+    sim.tick(61)
+    equals(apHeldCheckCount(), before, "connected again: the held check went out")
     sim.menuOpen = nil
     applySeed({})
 end)
@@ -1743,4 +1763,21 @@ test("a seed made with another apworld version says so once, an older seed witho
         "same version, no version or only a suffix: nothing")
     check(not warnVersion(nil) and not warnVersion(apModVersion .. "-mv.2"), "nothing to say for those")
     applySeed({})
+end)
+
+test("an AP STORE package's bubble has no weapon stats, a real weapon keeps them", function()
+    local package = { name = "AP_GIFT_2", desc = { description = { data = "Next packages: sector 3", isLiteral = true } } }
+    local laser = { name = "LASER_BURST_2", desc = { description = { data = "A laser", isLiteral = false } } }
+    local function run(event, bp, text)
+        local out = text
+        for _, fn in ipairs(sim.handlers[event] or {}) do
+            local _, value = fn(bp, out)
+            if value ~= nil then out = value end
+        end
+        return out
+    end
+    equals(run("WEAPON_STATBOX", package, "Damage: 0\nCooldown: 99"), "", "no stats under a package")
+    equals(run("WEAPON_DESCBOX", package, "Next packages: sector 3\nDamage: 0"), "Next packages: sector 3",
+        "its bubble only says what it is")
+    equals(run("WEAPON_STATBOX", laser, "Damage: 1"), "Damage: 1", "a real weapon keeps its stats")
 end)
