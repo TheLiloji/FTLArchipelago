@@ -1521,6 +1521,75 @@ test("sector locks: a run continued on the exit beacon stays shut, even when FTL
     _G.apInventory.passes = nil
 end)
 
+test("sector locks: a warp to a secret sector with the same number does not open its exit", function()
+    apContractResetForTesting()
+    _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+    applySeed({ options = { sector_locks = 1 } })
+    apInventoryMarkSynced()
+    sim.startRun(true)
+    sim.menuOpen = false
+    sim.starMap.worldLevel = 3
+    sim.starMap.currentLoc = sim.makeLocation()
+    sim.starMap.currentLoc.loc = { x = 120, y = 80 }
+    sim.starMap.currentLoc.beacon = true
+    sim.jumpArrive()
+    equals(sim.starMap.currentLoc.beacon, false, "the exit of sector 4 is shut")
+    -- The Crystal sector: same worldLevel, a new map, its exit elsewhere.
+    sim.starMap.currentLoc = sim.makeLocation()
+    sim.starMap.currentLoc.loc = { x = 400, y = 200 }
+    sim.starMap.currentLoc.beacon = true
+    sim.jumpArrive()
+    equals(sim.starMap.currentLoc.beacon, false, "the exit of the secret sector is shut too")
+    sim.starMap.currentLoc.beacon = true
+    sim.tick(61)
+    equals(sim.starMap.currentLoc.beacon, false, "and stays shut when FTL builds it again")
+    apQueueItem({ kind = "pass", bp = "PLAYER_SHIP_HARD", display = "Sector Pass (The Kestrel)" })
+    sim.tick(121)
+    equals(sim.starMap.currentLoc.beacon, true, "the pass came in: open")
+    sim.starMap.worldLevel = 0
+    sim.menuOpen = nil
+    _G.apInventory.passes = nil
+end)
+
+test("sector locks: offline, the exit stays shut from what the run's save or the last seed said", function()
+    apContractResetForTesting()
+    _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+    sim.meta["ap_locks_last"] = nil
+    applySeed({ options = { sector_locks = 1 } })
+    sim.startRun(true)
+    sim.menuOpen = false
+    sim.tick(61)
+    equals(sim.meta["ap_locks_last"], 1, "the option is remembered once the seed is in")
+    -- FTL restarted, offline: the options never come in.
+    apContractResetForTesting()
+    sim.starMap.worldLevel = 3
+    sim.starMap.currentLoc = sim.makeLocation()
+    sim.starMap.currentLoc.beacon = true
+    sim.jumpArrive()
+    equals(sim.starMap.currentLoc.beacon, false, "offline arrival on the exit of sector 4: shut")
+    -- A new run, still offline: the last seed's value holds.
+    sim.startRun(true)
+    sim.menuOpen = false
+    sim.starMap.currentLoc = sim.makeLocation()
+    sim.starMap.currentLoc.beacon = true
+    sim.jumpArrive()
+    equals(sim.starMap.currentLoc.beacon, false, "a new run offline: shut too")
+    -- A seed without the option: nothing shut, offline or not.
+    applySeed({ options = { sector_locks = 0 } })
+    sim.startRun(true)
+    sim.menuOpen = false
+    sim.tick(61)
+    apContractResetForTesting()
+    sim.starMap.currentLoc = sim.makeLocation()
+    sim.starMap.currentLoc.beacon = true
+    sim.jumpArrive()
+    equals(sim.starMap.currentLoc.beacon, true, "last seed without locks: the exit stays open")
+    sim.meta["ap_locks_last"] = nil
+    sim.starMap.worldLevel = 0
+    sim.menuOpen = nil
+    applySeed({})
+end)
+
 test("sector skip: the first beacon of a new run is judged too, without a jump", function()
     apContractResetForTesting()
     applySeed({ options = { sector_skip = 1 } })
@@ -1656,4 +1725,22 @@ test("system caps: a system bought after the first jump does not count its first
     sim.player.vSystemList:push_back(drones)
     apApplySystemRules()
     equals(drones.maxLevel, 2, "bought at 2 with 2 allowed: no third level to buy")
+end)
+
+test("a seed made with another apworld version says so once, an older seed without a version says nothing", function()
+    apContractResetForTesting()
+    sim.clearLog()
+    applySeed({ seed_name = "VERSIONS1", world_version = "0.5.0" })
+    check(shownKey("contract.version_mismatch", { seed = "0.5.0", mod = apModVersion }), "the player is told")
+    sim.clearLog()
+    applySeed({ seed_name = "VERSIONS1", world_version = "0.5.0" })
+    check(not shownKey("contract.version_mismatch", { seed = "0.5.0", mod = apModVersion }), "only once per seed")
+    sim.clearLog()
+    applySeed({ seed_name = "VERSIONS2", world_version = apModVersion })
+    applySeed({ seed_name = "VERSIONS3" })
+    applySeed({ seed_name = "VERSIONS4", world_version = apModVersion .. "-mv.1" })
+    check(not shownKey("contract.version_mismatch", { seed = apModVersion, mod = apModVersion }),
+        "same version, no version or only a suffix: nothing")
+    check(not warnVersion(nil) and not warnVersion(apModVersion .. "-mv.2"), "nothing to say for those")
+    applySeed({})
 end)

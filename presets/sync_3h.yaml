@@ -17,7 +17,8 @@ requires:
   victory_difficulty: any
   layout_count: 3
   ship_layouts: type_a_only
-  early_ship_keys: 2
+  # 0: with only a few ships, the keys come from the other players instead of your own first checks.
+  early_ship_keys: 0
   archives: 3
   archives_required: 2
   sectorsanity_last_sector: 6

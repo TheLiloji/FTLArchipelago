@@ -328,6 +328,6 @@ no se aplican. Tu progreso se guarda en su propia partida guardada, así que pue
 
 ## Si algo no funciona
 
-Mira primero las [FAQ](FAQ.md) (en inglés). Si no ayudan, pregunta en el [Discord](https://discord.gg/BVQnQu843Q)
+Mira primero las [FAQ](FAQ.es.md). Si no ayudan, pregunta en el [Discord](https://discord.gg/BVQnQu843Q)
 o abre un [issue](https://github.com/TheLiloji/FTLArchipelago/issues) con tu `FTL_HS.log` (en la carpeta de FTL
 en Windows, en su carpeta `data` en Linux).

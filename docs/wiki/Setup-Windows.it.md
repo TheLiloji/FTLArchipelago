@@ -84,7 +84,7 @@ Avvia FTL da Steam. Nel menu principale dovresti vedere il logo Archipelago in a
 
 ![Main menu](../images/connect-panel.jpg)
 
-Se il pannello manca o la connessione non funziona mai, guarda le [FAQ](FAQ.md) (in inglese).
+Se il pannello manca o la connessione non funziona mai, guarda le [FAQ](FAQ.it.md).
 
 ## Aggiornare a una nuova versione
 

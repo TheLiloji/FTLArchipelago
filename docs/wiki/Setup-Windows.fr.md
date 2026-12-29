@@ -82,7 +82,7 @@ Lance FTL depuis Steam. Sur le menu principal, tu dois voir le logo Archipelago 
 
 ![Menu principal après l'installation](../images/connect-panel.jpg)
 
-Si le panneau n'est pas là, ou si la connexion ne marche jamais, regarde la [FAQ](FAQ.md) (en anglais).
+Si le panneau n'est pas là, ou si la connexion ne marche jamais, regarde la [FAQ](FAQ.fr.md).
 Ensuite : [Jouer](Playing.fr.md).
 
 ## Passer à une nouvelle version

@@ -18,7 +18,7 @@ Deine Schiffe, Systeme und Waffen stecken in den Spielen deiner Freunde. Ihre st
 <a href="https://github.com/TheLiloji/FTLArchipelago/releases/latest"><b>Herunterladen</b></a> ·
 <a href="https://github.com/TheLiloji/FTLArchipelago/releases/tag/v0.6.0-mv.1"><b>Herunterladen für Multiverse</b></a><br>
 Installation: <a href="docs/wiki/Setup-Windows.de.md">Windows</a> · <a href="docs/wiki/Setup-Linux.de.md">Linux</a><br>
-Anleitungen: <a href="docs/wiki/Playing.de.md">Spielen</a> · <a href="docs/wiki/Options.de.md">Optionen</a> · <a href="docs/wiki/FAQ.md">FAQ</a> · <a href="docs/wiki/Multiverse.de.md">Multiverse</a> · <a href="https://discord.gg/BVQnQu843Q">Discord</a>
+Anleitungen: <a href="docs/wiki/Playing.de.md">Spielen</a> · <a href="docs/wiki/Options.de.md">Optionen</a> · <a href="docs/wiki/FAQ.de.md">FAQ</a> · <a href="docs/wiki/Multiverse.de.md">Multiverse</a> · <a href="https://discord.gg/BVQnQu843Q">Discord</a>
 </p>
 
 <p align="center">Brauchst du Hilfe? Frag auf dem <a href="https://discord.gg/BVQnQu843Q"><b>Discord</b></a>, oder öffne ein

@@ -30,6 +30,32 @@ local function missingKinds(kinds)
     return missing
 end
 
+-- The apworld that made the seed and this mod should be the same release: a seed made with an older apworld
+-- (a wrong one left in the launcher) still loads, but options may not mean the same. Said once per seed.
+-- Older seeds do not send their version: nothing is said.
+local versionWarned = nil
+
+local function versionCore(text)
+    return tostring(text or ""):match("^(%d+%.%d+%.%d+)")
+end
+
+function warnVersion(worldVersion)
+    local seedCore, modCore = versionCore(worldVersion), versionCore(_G.apModVersion)
+    if seedCore == nil or modCore == nil or seedCore == modCore then
+        return false
+    end
+    local key = tostring(state.seedName) .. "|" .. seedCore
+    if versionWarned == key then
+        return true
+    end
+    versionWarned = key
+    contractLog("seed made with apworld " .. tostring(worldVersion) .. ", mod " .. tostring(_G.apModVersion))
+    if _G.apNotifyWarning then
+        _G.apNotifyWarning(apT("contract.version_mismatch", { seed = seedCore, mod = modCore }))
+    end
+    return true
+end
+
 local function refuse(reason)
     state.refusal = reason
     state.connected = false
@@ -251,6 +277,7 @@ function apApplySlotData(slotData, slotName, solo)
             _G.apNotifyStatus(apT("contract.partial", { list = table.concat(failed, ", ") }))
         end
     end
+    warnVersion(slotData.world_version)
     return true
 end
 

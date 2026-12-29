@@ -549,6 +549,7 @@
     "dash.side.offline": "Hors ligne",
     "dash.side.noseed": "Sans seed",
     "dash.side.solo": "Démo",
-    "dash.checks.all_ships": "Tous les vaisseaux"
+    "dash.checks.all_ships": "Tous les vaisseaux",
+    "contract.version_mismatch": "Cette seed a été générée avec l'apworld {seed}, votre mod est en {mod}. Utilisez la même version des deux, sinon certaines options peuvent mal marcher."
   }
 }

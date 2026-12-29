@@ -84,7 +84,7 @@ painel **Ligar a um multiworld** no canto inferior esquerdo:
 
 ![Main menu](../images/connect-panel.jpg)
 
-Se o painel não aparecer ou a conexão nunca funcionar, veja o [FAQ](FAQ.md) (em inglês).
+Se o painel não aparecer ou a conexão nunca funcionar, veja o [FAQ](FAQ.pt.md).
 
 ## Atualizar para uma nova versão
 

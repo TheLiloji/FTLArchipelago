@@ -77,7 +77,7 @@ Hyperspace nicht. Du solltest sehen:
 - das Archipelago-Logo oben links,
 - ein Feld **Connect to a multiworld** unten links.
 
-Fehlt das Feld oder klappt die Verbindung nie, sieh in die [FAQ](FAQ.md) (auf Englisch).
+Fehlt das Feld oder klappt die Verbindung nie, sieh in die [FAQ](FAQ.de.md).
 
 ## Auf eine neue Version aktualisieren
 

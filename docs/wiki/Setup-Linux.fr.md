@@ -76,7 +76,7 @@ Hyperspace. Tu dois voir :
 - le logo Archipelago en haut à gauche,
 - un panneau **Connect to a multiworld** en bas à gauche.
 
-Si le panneau n'est pas là, ou si la connexion ne marche jamais, regarde la [FAQ](FAQ.md) (en anglais).
+Si le panneau n'est pas là, ou si la connexion ne marche jamais, regarde la [FAQ](FAQ.fr.md).
 
 Si le jeu s'arrête au lancement avec **« Failed to install hook for WeaponControl::RenderAiming: Failed to make
 copy of original code executable »** (Fedora et les autres distributions avec SELinux), SELinux empêche Hyperspace

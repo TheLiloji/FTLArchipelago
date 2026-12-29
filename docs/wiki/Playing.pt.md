@@ -330,6 +330,6 @@ do zero.
 
 ## Se algo não funcionar
 
-Vê primeiro as [FAQ](FAQ.md) (em inglês). Se não ajudarem, pergunta no [Discord](https://discord.gg/BVQnQu843Q) ou
+Vê primeiro as [FAQ](FAQ.pt.md). Se não ajudarem, pergunta no [Discord](https://discord.gg/BVQnQu843Q) ou
 abre uma [issue](https://github.com/TheLiloji/FTLArchipelago/issues) com o teu `FTL_HS.log` (na pasta do FTL no
 Windows, na sua pasta `data` no Linux).

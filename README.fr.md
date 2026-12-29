@@ -18,7 +18,7 @@ Vos vaisseaux, systèmes et armes sont cachés dans les parties de vos amis. Les
 <a href="https://github.com/TheLiloji/FTLArchipelago/releases/latest"><b>Télécharger</b></a> ·
 <a href="https://github.com/TheLiloji/FTLArchipelago/releases/tag/v0.6.0-mv.1"><b>Télécharger pour Multiverse</b></a><br>
 Installation : <a href="docs/wiki/Setup-Windows.fr.md">Windows</a> · <a href="docs/wiki/Setup-Linux.fr.md">Linux</a><br>
-Guides : <a href="docs/wiki/Playing.fr.md">Jouer</a> · <a href="docs/wiki/Options.fr.md">Options</a> · <a href="docs/wiki/FAQ.md">FAQ</a> · <a href="docs/wiki/Multiverse.fr.md">Multiverse</a> · <a href="https://discord.gg/BVQnQu843Q">Discord</a>
+Guides : <a href="docs/wiki/Playing.fr.md">Jouer</a> · <a href="docs/wiki/Options.fr.md">Options</a> · <a href="docs/wiki/FAQ.fr.md">FAQ</a> · <a href="docs/wiki/Multiverse.fr.md">Multiverse</a> · <a href="https://discord.gg/BVQnQu843Q">Discord</a>
 </p>
 
 <p align="center">Besoin d'aide ? Passez sur le <a href="https://discord.gg/BVQnQu843Q"><b>Discord</b></a>, ou ouvrez une

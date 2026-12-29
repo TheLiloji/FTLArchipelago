@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import logging
+import pkgutil
 import re
 import zlib
 from typing import Any, ClassVar, Iterator, Mapping
@@ -14,6 +16,18 @@ from .items import FTLItem
 from .locations import FTLLocation
 from .options import FTLOptions
 from .web_world import FTLWeb
+
+
+def _world_version() -> str:
+    """The version in archipelago.json, sent to the mod so it can say when it does not match."""
+    try:
+        raw = pkgutil.get_data(__name__, "archipelago.json")
+        return str(json.loads(raw.decode("utf-8")).get("world_version", "")) if raw else ""
+    except (OSError, ValueError):
+        return ""
+
+
+WORLD_VERSION = _world_version()
 
 CLASS_CODES = {"progression": "p", "progression_skip_balancing": "p", "useful": "u", "trap": "t", "filler": "f"}
 
@@ -367,6 +381,7 @@ class FTLWorld(World):
 
         slot_data: dict[str, Any] = {
             "contract": data.CONTRACT_VERSION,
+            "world_version": WORLD_VERSION,
             "kinds": sorted(kinds),
             "kinds_required": sorted(required_kinds),
             "seed_name": self.multiworld.seed_name,
