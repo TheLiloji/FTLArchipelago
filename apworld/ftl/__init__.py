@@ -88,10 +88,10 @@ class FTLWorld(World):
         if tracker is not None:
             for name, value in tracker["options"].items():
                 setattr(self.options, name, type(getattr(self.options, name)).from_any(value))
+        self.start_ship = self._resolve_start_ship()
         self._check_option_combinations()
         if self.options.hidden_flagship == options.HiddenFlagship.option_with_hint:
             self.options.start_hints.value.add(data.FLAGSHIP_ITEM_NAME)
-        self.start_ship = self._resolve_start_ship()
         self._draw_layouts()
         if tracker is not None:
             self.options.drawn_layouts = frozenset(tracker["layouts"])
@@ -161,6 +161,7 @@ class FTLWorld(World):
             warn("FTL (%s): goal=victory_selection with no layout in victory_layouts: goal set to victory_count.",
                  self.player_name)
             self.options.goal.value = options.Goal.option_victory_count
+        self._keep_required_layouts(warn)
         reachable = len(locations.allowed_layouts(self.options))
         if self.options.goal == options.Goal.option_ship_victory_count and locations.multiverse(self.options):
             # Its shared checks exist for the ten base cruisers only.
@@ -204,6 +205,27 @@ class FTLWorld(World):
             warn("FTL (%s): free_upgrades does nothing without progressive_systems.", self.player_name)
         if self.options.system_install.value and not self.options.system_blueprints:
             warn("FTL (%s): system_install does nothing without system_blueprints.", self.player_name)
+
+    def _keep_required_layouts(self, warn) -> None:
+        """Random or weighted options can leave out a layout the seed needs, or name a victory layout that
+        ship_layouts does not reach: the exclusion is dropped and ship_layouts widened, with a warning."""
+        goal = options.goal_layouts(self.options) or ()
+        required = {self.start_ship.blueprint, *locations.always_unlocked(self.options), *goal}
+        dropped = sorted(key for key in self.options.excluded_layouts.value
+                         if options.layouts_left_out_by(key) & required)
+        if dropped:
+            warn("FTL (%s): excluded_layouts named %s, which must be in the seed (the starting ship, the Kestrel "
+                 "and the layouts of victory_layouts): kept in.", self.player_name, ", ".join(dropped))
+            self.options.excluded_layouts.value = {
+                key for key in self.options.excluded_layouts.value if key not in dropped}
+        if goal:
+            needed = max(data.LAYOUTS_BY_BLUEPRINT[blueprint].variant for blueprint in goal)
+            if needed > self.options.ship_layouts.value:
+                warn("FTL (%s): victory_layouts names a Type %s layout that ship_layouts %s leaves out: "
+                     "ship_layouts widened to %s.", self.player_name, "ABC"[needed],
+                     self.options.ship_layouts.current_key,
+                     options.ShipLayouts.name_lookup[needed])
+                self.options.ship_layouts.value = needed
 
     def _resolve_start_ship(self) -> data.Ship:
         by_slot = {ship.slot: ship for ship in data.ALL_SHIPS}

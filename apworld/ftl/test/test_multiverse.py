@@ -223,13 +223,10 @@ class TestMultiverseExcludedShips(FTLTestBase):
 
 class TestMultiverseKestrelCannotBeLeftOut(FTLTestBase):
     options = {"multiverse": True, "excluded_layouts": ["MV Kestrel Cruiser"]}
-    auto_construct = False
 
-    def test_generation_is_refused_with_a_readable_message(self) -> None:
-        from Options import OptionError
-        with self.assertRaises(OptionError) as raised:
-            self.world_setup()
-        self.assertIn("MV Kestrel Cruiser", str(raised.exception))
+    def test_the_mv_kestrel_stays_in(self) -> None:
+        self.assertFalse(self.world.options.excluded_layouts.value)
+        self.assertIn(data.MV_ALWAYS_UNLOCKED_LAYOUTS[0], self.world.options.drawn_layouts)
 
 
 class TestMultiverseLevelChecksCountTheStartingLevels(FTLTestBase):

@@ -218,8 +218,8 @@ con il tipo A della sua nave. I layout lasciati fuori non hanno né chiave né c
 
 `excluded_layouts` · una lista · predefinito vuoto\
 Le navi o i layout che non vuoi mai nel seed. Nomina una nave intera (`"Engi Cruiser"`) o un layout
-(`"Engi Cruiser B"`, o `"Engi B"`). Togliere un tipo A toglie tutta la sua nave. La tua nave iniziale e la
-Kestrel A non si possono togliere. Esempio: `excluded_layouts: ["Stealth Cruiser", "Lanius Cruiser C"]`.
+(`"Engi Cruiser B"`, o `"Engi B"`). Togliere un tipo A toglie tutta la sua nave. La tua nave iniziale, la
+Kestrel A e i layout di `victory_layouts` restano sempre, anche se elencati qui. Esempio: `excluded_layouts: ["Stealth Cruiser", "Lanius Cruiser C"]`.
 
 #### Layout Unlocks
 
@@ -657,7 +657,7 @@ diventa `victory_count`.
 
 `victory_layouts` · una lista · predefinito vuoto\
 Con `victory_selection`, i layout che devono vincere ciascuno. Esempio:
-`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. Devono essere nel seed.
+`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. Sono sempre nel seed: `ship_layouts` viene allargato se non ne raggiunge uno.
 
 #### Minimum Filler
 

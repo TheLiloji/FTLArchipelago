@@ -127,8 +127,8 @@ class VictoryLayouts(OptionSet):
         f'"{data.LAYOUTS[0].display.split()[0]} {data.LAYOUTS[0].letter}" reads the same as '
         f'"{data.LAYOUTS[0].display}".\n'
         "\n"
-        "    Every layout you list must be part of the seed, so keep Ship Layouts wide enough to "
-        "contain them. With Multiverse, name its layouts, like \"Union Cruiser B\"."
+        "    Every layout you list is always part of the seed: Ship Layouts is widened when it does not "
+        "reach one, and Excluded Ships and Layouts cannot leave it out. With Multiverse, name its layouts, like \"Union Cruiser B\"."
     )
 
     display_name = "Victory Layouts"
@@ -148,7 +148,7 @@ class ExcludedLayouts(OptionSet):
         "a Type A leaves out its whole ship, since the hangar opens a ship by its Type A.\n"
         "\n"
         f"    Your starting ship and the {data.LAYOUTS_BY_BLUEPRINT[data.ALWAYS_UNLOCKED_LAYOUTS[0]].display} are always "
-        "in the seed and cannot be left out, nor can a layout listed in Victory Layouts.\n"
+        "in the seed, and so are the layouts listed in Victory Layouts: naming them here does nothing.\n"
         "\n"
         "    Valid keys: "
         + ", ".join(f'"{ship.display}"' for ship in data.SHIPS)
@@ -160,18 +160,22 @@ class ExcludedLayouts(OptionSet):
     default = frozenset()
 
 
+def layouts_left_out_by(key: str) -> frozenset[str]:
+    """The blueprints one key of excluded_layouts leaves out, a Type A taking its whole ship with it."""
+    ship = _SHIP_BY_DISPLAY.get(key)
+    layout = _LAYOUT_BY_DISPLAY.get(key) or _LAYOUT_SHORT_NAMES.get(key)
+    if layout is not None and layout.variant == 0:
+        ship = data.SHIPS_BY_BLUEPRINT[layout.ship]
+    if ship is not None:
+        return frozenset(other.blueprint for other in data.ALL_LAYOUTS if other.ship == ship.blueprint)
+    return frozenset({layout.blueprint}) if layout is not None else frozenset()
+
+
 def excluded_layouts(options: "FTLOptions") -> frozenset[str]:
     """The blueprints of the layouts the player left out, a Type A taking its whole ship with it."""
     out: set[str] = set()
     for key in getattr(options, "excluded_layouts", ExcludedLayouts(frozenset())).value:
-        ship = _SHIP_BY_DISPLAY.get(key)
-        layout = _LAYOUT_BY_DISPLAY.get(key) or _LAYOUT_SHORT_NAMES.get(key)
-        if layout is not None and layout.variant == 0:
-            ship = data.SHIPS_BY_BLUEPRINT[layout.ship]
-        if ship is not None:
-            out.update(other.blueprint for other in data.ALL_LAYOUTS if other.ship == ship.blueprint)
-        elif layout is not None:
-            out.add(layout.blueprint)
+        out.update(layouts_left_out_by(key))
     return frozenset(out)
 
 

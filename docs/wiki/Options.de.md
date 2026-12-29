@@ -218,8 +218,8 @@ der Hangar markiert sie mit **NOT IN SEED**. Der Wert wird auf Victories Require
 
 `excluded_layouts` · eine Liste · Standard leer\
 Schiffe oder Layouts, die du nie im Seed haben willst. Nenn ein ganzes Schiff (`"Engi Cruiser"`) oder ein Layout
-(`"Engi Cruiser B"` oder `"Engi B"`). Ein weggelassener Typ A nimmt sein ganzes Schiff mit. Dein Startschiff und
-die Kestrel A können nicht weggelassen werden. Beispiel:
+(`"Engi Cruiser B"` oder `"Engi B"`). Ein weggelassener Typ A nimmt sein ganzes Schiff mit. Dein Startschiff, die
+Kestrel A und die Layouts von `victory_layouts` bleiben immer drin, auch wenn sie hier stehen. Beispiel:
 `excluded_layouts: ["Stealth Cruiser", "Lanius Cruiser C"]`.
 
 #### Layout Unlocks
@@ -661,7 +661,7 @@ Sektor- und Flagship-Checks teilen sich alle Layouts eines Kreuzers. Nur Grundsp
 
 `victory_layouts` · eine Liste · Standard leer\
 Mit `victory_selection` die Layouts, die jeweils gewinnen müssen. Beispiel:
-`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. Sie müssen im Seed sein.
+`victory_layouts: ["Kestrel Cruiser A", "Mantis Cruiser B"]`. Sie sind immer im Seed: `ship_layouts` wird erweitert, wenn es eines nicht erreicht.
 
 #### Minimum Filler
 

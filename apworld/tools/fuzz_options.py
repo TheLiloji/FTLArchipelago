@@ -82,7 +82,7 @@ def sample(rng: random.Random, name: str, option: type) -> object:
 
 def make_the_goal_reachable(rng: random.Random, options: dict) -> dict:
     from worlds.ftl.options import excluded_layouts
-    # Leaving out the starting ship or the Kestrel is refused (tested on its own): those keys are dropped.
+    # Leaving out the starting ship or the Kestrel is corrected by the world (tested on its own): dropped here.
     start = {ship.slot: ship for ship in data.SHIPS}.get(options.get("start_ship"))
     kept = {data.LAYOUTS_BY_BLUEPRINT[data.ALWAYS_UNLOCKED_LAYOUTS[0]].ship,
             data.LAYOUTS_BY_BLUEPRINT[data.MV_ALWAYS_UNLOCKED_LAYOUTS[0]].ship}
