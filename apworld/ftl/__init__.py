@@ -88,10 +88,10 @@ class FTLWorld(World):
         if tracker is not None:
             for name, value in tracker["options"].items():
                 setattr(self.options, name, type(getattr(self.options, name)).from_any(value))
+        self.start_ship = self._resolve_start_ship()
         self._check_option_combinations()
         if self.options.hidden_flagship == options.HiddenFlagship.option_with_hint:
             self.options.start_hints.value.add(data.FLAGSHIP_ITEM_NAME)
-        self.start_ship = self._resolve_start_ship()
         self._draw_layouts()
         if tracker is not None:
             self.options.drawn_layouts = frozenset(tracker["layouts"])
@@ -204,16 +204,13 @@ class FTLWorld(World):
     def _keep_required_layouts(self, warn) -> None:
         """Random or weighted options can leave out a layout the seed needs, or name a victory layout that
         ship_layouts does not reach: the exclusion is dropped and ship_layouts widened, with a warning."""
-        start = next((ship.blueprint for ship in data.SHIPS if ship.slot == self.options.start_ship.value), None)
         goal = options.goal_layouts(self.options) or ()
-        required = {blueprint for blueprint in (start, *options.always_unlocked_layouts(self.options), *goal)
-                    if blueprint is not None}
+        required = {self.start_ship.blueprint, *options.always_unlocked_layouts(self.options), *goal}
         dropped = sorted(key for key in self.options.excluded_layouts.value
                          if options.layouts_left_out_by(key) & required)
         if dropped:
-            warn("FTL (%s): excluded_layouts named %s, which must be in the seed (the starting ship, the %s and "
-                 "the layouts of victory_layouts): kept in.", self.player_name, ", ".join(dropped),
-                 data.LAYOUTS_BY_BLUEPRINT[data.ALWAYS_UNLOCKED_LAYOUTS[0]].display)
+            warn("FTL (%s): excluded_layouts named %s, which must be in the seed (the starting ship, the Kestrel "
+                 "and the layouts of victory_layouts): kept in.", self.player_name, ", ".join(dropped))
             self.options.excluded_layouts.value = {
                 key for key in self.options.excluded_layouts.value if key not in dropped}
         if goal:
