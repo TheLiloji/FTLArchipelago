@@ -581,11 +581,15 @@ TRAPS_RAW: tuple[tuple[int, str, str, int], ...] = (
     (8, "Power Surge Trap", "power_surge", 2),
     (9, "Hazard Trap", "hazard", 2),
     (10, "O2 Drain Trap", "o2_drain", 3),
+    (11, "Super Shield Trap", "super_shield", 2),
+    (12, "Mind Control Trap", "mind_control", 2),
+    (13, "Hacking Trap", "hacking", 2),
 )
 
 RESOURCES_IMPLEMENTED = ("scrap", "fuel", "missiles", "drone_parts", "hull", "crew")
 TRAP_EFFECTS_IMPLEMENTED = ("fire", "breach", "fuel_leak", "system_damage", "fleet_advance",
-                            "hull_damage", "boarding", "asb", "power_surge", "hazard", "o2_drain")
+                            "hull_damage", "boarding", "asb", "power_surge", "hazard", "o2_drain",
+                            "super_shield", "mind_control", "hacking")
 
 BONUS_RAW: tuple[tuple[int, str, str, int, str], ...] = (
     (0, "Reactor Power", REACTOR_TARGET, 8, "useful"),

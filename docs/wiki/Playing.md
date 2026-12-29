@@ -163,8 +163,11 @@ and waits for a quiet beacon. The note says which trap it is and who sent it.
 | Anti-Ship Battery | waits for your next fight: a planetary battery shoots at you during it |
 | Power Surge | waits for your next fight: the enemy fires a Flagship power surge (lighter in sectors 1 and 2) |
 | Hazard | waits for your next fight: the beacon gets a nebula, an ion storm, asteroids, a sun or a pulsar |
+| Super Shield | waits for your next fight: the enemy gets a Zoltan super shield (lighter in sectors 1 and 2) |
+| Mind Control | waits for your next fight: the enemy takes one of your crew over for 15 seconds (never your last crew member able to fight back, never a Slug) |
+| Hacking | waits for your next fight: the enemy hacks your shields, engines, weapons or drones for 8 seconds |
 
-The last three go away when the fight is over, and only one springs per fight.
+The last six wait for a fight. What they bring goes away when the fight is over, and only one springs per fight.
 
 ### Sector Skip and Sector Locks
 

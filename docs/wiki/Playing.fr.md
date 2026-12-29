@@ -169,8 +169,11 @@ complètement un système, et attend une balise calme. La note dit quel piège c
 | Anti-Ship Battery | attend ton prochain combat : une batterie planétaire te tire dessus pendant ce combat |
 | Power Surge | attend ton prochain combat : l'ennemi lance une surcharge du vaisseau amiral (plus légère aux secteurs 1 et 2) |
 | Hazard | attend ton prochain combat : la balise reçoit une nébuleuse, une tempête ionique, des astéroïdes, un soleil ou un pulsar |
+| Super Shield | attend ton prochain combat : l'ennemi reçoit un super bouclier zoltan (plus léger aux secteurs 1 et 2) |
+| Mind Control | attend ton prochain combat : l'ennemi prend le contrôle d'un membre de ton équipage pendant 15 secondes (jamais le dernier capable de riposter, jamais un Slug) |
+| Hacking | attend ton prochain combat : l'ennemi pirate tes boucliers, tes moteurs, tes armes ou tes drones pendant 8 secondes |
 
-Les trois derniers s'en vont à la fin du combat, et un seul se déclenche par combat.
+Les six derniers attendent un combat. Ce qu'ils apportent s'en va à la fin du combat, et un seul se déclenche par combat.
 
 ### Sector Skip et Sector Locks
 

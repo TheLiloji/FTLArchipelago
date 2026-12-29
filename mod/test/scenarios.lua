@@ -526,6 +526,161 @@ test("power surge trap: waits for a fight, one fight trap per fight", function()
     sim.enemy = nil
 end)
 
+local function seconds(n)
+    sim.tick(math.floor(n * 60))
+end
+
+local function controlledCrew(ship)
+    local found = {}
+    for i = 0, ship.vCrewList:size() - 1 do
+        if ship.vCrewList[i].bMindControlled then found[#found + 1] = ship.vCrewList[i] end
+    end
+    return found
+end
+
+local function hackedSystems(ship)
+    local found = {}
+    for i = 0, ship.vSystemList:size() - 1 do
+        local system = ship.vSystemList[i]
+        if system.iHackEffect >= 2 and system.bUnderAttack then found[#found + 1] = system end
+    end
+    return found
+end
+
+test("super shield trap: the next enemy with shields gets a Zoltan shield, lighter early on", function()
+    sim.startRun(true)
+    sim.jumpArrive()
+    sim.loadedEvents = {}
+    apQueueItem({ kind = "trap", eff = "super_shield" })
+    drain()
+    equals(apFightTrapArmed("super_shield"), 1, "the shield waits for a fight")
+    check(shownKey("trap.super_shield"), "and the player is warned")
+
+    sim.enemy = sim.makeShip(1)
+    sim.tick(120)
+    equals(#sim.loadedEvents, 0, "an enemy with no shield system keeps the trap for later")
+    sim.enemy._systemsHeld = { [0] = true }
+    sim.tick(120)
+    equals(sim.loadedEvents[1], "AP_TRAP_SUPER_SHIELD_LIGHT", "a light one in sector 1")
+    equals(apFightTrapArmed("super_shield"), 0, "and the trap is spent")
+
+    apQueueItem({ kind = "trap", eff = "super_shield" })
+    sim.enemy = nil
+    sim.jumpArrive()
+    drain()
+    sim.starMap.worldLevel = 4
+    sim.enemy = sim.makeShip(1)
+    sim.enemy._systemsHeld = { [0] = true }
+    sim.jumpArrive()
+    sim.tick(120)
+    equals(sim.loadedEvents[2], "AP_TRAP_SUPER_SHIELD", "the full one from sector 3")
+    sim.starMap.worldLevel = 0
+    sim.enemy = nil
+end)
+
+test("mind control trap: one crew member is taken for 15 seconds of play, never the last one", function()
+    sim.startRun(true)
+    sim.jumpArrive()
+    sim.loadedEvents = {}
+    apQueueItem({ kind = "trap", eff = "mind_control" })
+    drain()
+    equals(apFightTrapArmed("mind_control"), 1, "the trap waits for a fight")
+    check(shownKey("trap.mind_control"), "and the player is warned")
+
+    -- A lone crew member able to answer (the others are a slug and dead): nobody is taken, the trap waits.
+    local crew = sim.player.vCrewList
+    crew[1].species = "slug"
+    crew[2].bDead = true
+    sim.enemy = sim.makeShip(1)
+    sim.tick(120)
+    equals(#sim.loadedEvents, 0, "never the last one who could answer")
+    equals(#controlledCrew(sim.player), 0, "nobody taken")
+    equals(apFightTrapArmed("mind_control"), 1, "the trap still waits")
+
+    crew[2].bDead = false
+    sim.tick(120)
+    equals(sim.loadedEvents[1], "AP_TRAP_MIND_CONTROL", "the player is told")
+    local taken = controlledCrew(sim.player)
+    equals(#taken, 1, "one crew member is taken")
+    check(taken[1].species ~= "slug", "never a telepath")
+    equals(apFightTrapArmed("mind_control"), 0, "and the trap is spent")
+
+    Hyperspace.App.gui.bPaused = true
+    seconds(30)
+    equals(#controlledCrew(sim.player), 1, "a pause stops the clock")
+    Hyperspace.App.gui.bPaused = false
+    -- bAutoPaused stays up after an event box closes while the game runs: it must not stop the clock.
+    Hyperspace.App.gui.bAutoPaused = true
+    -- Up to 2 seconds went by between the spring and the pause.
+    seconds(11)
+    equals(#controlledCrew(sim.player), 1, "still taken after 11 to 13 seconds")
+    seconds(4)
+    equals(#controlledCrew(sim.player), 0, "given back after 15")
+    Hyperspace.App.gui.bAutoPaused = nil
+    check(sim.logged("enemy mind_control over: time is up"), "the log says why")
+    sim.enemy = nil
+end)
+
+test("mind control trap: given back when the fight ends, at a jump and after loading a save", function()
+    sim.startRun(true)
+    sim.jumpArrive()
+    sim.loadedEvents = {}
+    for _ = 1, 2 do
+        apQueueItem({ kind = "trap", eff = "mind_control" })
+    end
+    drain()
+    sim.enemy = sim.makeShip(1)
+    sim.tick(120)
+    equals(#controlledCrew(sim.player), 1, "taken")
+    sim.enemy._targetable.hostile = false
+    sim.tick(1)
+    equals(#controlledCrew(sim.player), 0, "a surrender gives them back")
+
+    sim.enemy = sim.makeShip(1)
+    sim.jumpArrive()
+    sim.tick(120)
+    equals(#controlledCrew(sim.player), 1, "taken again in the next fight")
+    sim.startRun(false)
+    sim.tick(1)
+    equals(#controlledCrew(sim.player), 0, "a save loaded in the middle gives them back")
+    equals(Hyperspace.playerVariables.ap_trap_power_active, 0, "and the mark is gone")
+    sim.enemy = nil
+end)
+
+test("hacking trap: one powered system is hacked for 8 seconds, ends with the fight or the jump", function()
+    sim.startRun(true)
+    sim.jumpArrive()
+    sim.loadedEvents = {}
+    for _ = 1, 2 do
+        apQueueItem({ kind = "trap", eff = "hacking" })
+    end
+    drain()
+    equals(apFightTrapArmed("hacking"), 2, "both wait for a fight")
+    check(shownKey("trap.hacking"), "and the player is warned")
+
+    sim.enemy = sim.makeShip(1)
+    sim.tick(120)
+    equals(sim.loadedEvents[1], "AP_TRAP_HACKING", "the player is told")
+    local hacked = hackedSystems(sim.player)
+    equals(#hacked, 1, "one system is hacked")
+    local name = hacked[1].name
+    check(name == "shields" or name == "engines" or name == "weapons" or name == "drones",
+        "a system the enemy would hack (" .. tostring(name) .. ")")
+    hacked[1].iHackEffect = 0
+    sim.tick(1)
+    equals(#hackedSystems(sim.player), 1, "held while it lasts")
+    seconds(8)
+    equals(#hackedSystems(sim.player), 0, "free after 8 seconds")
+    equals(#sim.loadedEvents, 1, "one trap per fight")
+
+    sim.jumpArrive()
+    sim.tick(120)
+    equals(#hackedSystems(sim.player), 1, "the second one in the next fight")
+    sim.jumpArrive()
+    equals(#hackedSystems(sim.player), 0, "a jump ends it")
+    sim.enemy = nil
+end)
+
 test("anti-ship battery trap: the battery stops once the enemy gives up", function()
     sim.startRun(true)
     sim.jumpArrive()

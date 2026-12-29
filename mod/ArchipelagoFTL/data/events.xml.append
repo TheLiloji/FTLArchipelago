@@ -385,6 +385,26 @@
     <superDrones player="false" name="AP_SURGE_LIGHT_DRONES"/>
 </event>
 
+<!-- Super Shield Trap: the enemy raises a Zoltan super shield, a lighter one in sectors 1 and 2. It does not come back
+     once broken. -->
+<event name="AP_TRAP_SUPER_SHIELD">
+    <text id="ap_trap_super_shield_text"/>
+    <superShields player="false" amount="4"/>
+</event>
+<event name="AP_TRAP_SUPER_SHIELD_LIGHT">
+    <text id="ap_trap_super_shield_text"/>
+    <superShields player="false" amount="2"/>
+</event>
+
+<!-- Mind Control Trap and Hacking Trap: the mod takes the crew member over or hacks the system (filler.lua), these only
+     tell the player. -->
+<event name="AP_TRAP_MIND_CONTROL">
+    <text id="ap_trap_mind_control_text"/>
+</event>
+<event name="AP_TRAP_HACKING">
+    <text id="ap_trap_hacking_text"/>
+</event>
+
 <!-- The trap's anti-ship battery powers down once the fight is over. -->
 <event name="AP_TRAP_ASB_END">
     <text id="ap_trap_asb_end_text"/>

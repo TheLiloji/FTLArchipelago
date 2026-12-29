@@ -170,8 +170,11 @@ ab und wartet auf eine ruhige Bake. Die Notiz sagt, welche Falle es ist und wer 
 | Anti-Ship Battery | wartet auf deinen nächsten Kampf: eine Planetenbatterie schießt dabei auf dich |
 | Power Surge | wartet auf deinen nächsten Kampf: der Gegner löst einen Energiestoß des Flaggschiffs aus (schwächer in den Sektoren 1 und 2) |
 | Hazard | wartet auf deinen nächsten Kampf: die Bake bekommt einen Nebel, einen Ionensturm, Asteroiden, eine Sonne oder einen Pulsar |
+| Super Shield | wartet auf deinen nächsten Kampf: der Gegner bekommt einen Zoltan-Superschild (schwächer in den Sektoren 1 und 2) |
+| Mind Control | wartet auf deinen nächsten Kampf: der Gegner übernimmt 15 Sekunden lang eines deiner Crewmitglieder (nie das letzte, das sich wehren kann, nie einen Slug) |
+| Hacking | wartet auf deinen nächsten Kampf: der Gegner hackt 8 Sekunden lang deine Schilde, Triebwerke, Waffen oder Drohnen |
 
-Die letzten drei verschwinden am Ende des Kampfs, und pro Kampf löst nur eine aus.
+Die letzten sechs warten auf einen Kampf. Was sie bringen, verschwindet am Ende des Kampfs, und pro Kampf löst nur eine aus.
 
 ### Sector Skip und Sector Locks
 

@@ -346,7 +346,10 @@ An item that arrives mid-combat waits. Received deaths are the one exception - a
 quiet moment would not be a death link. The Anti-Ship Battery Trap, the Power Surge Trap and the Hazard Trap are
 armed at a quiet beacon too, then spring at the next beacon with a hostile ship: an anti-ship battery joins that
 fight, the enemy unleashes a Flagship power surge (its lasers or its drones, lighter in sectors 1 and 2), or the
-beacon gets a hazard it did not have (nebula, ion storm, asteroids, sun or pulsar). The battery and the hazard
+beacon gets a hazard it did not have (nebula, ion storm, asteroids, sun or pulsar). The Super Shield Trap, the
+Mind Control Trap and the Hacking Trap wait the same way: the enemy gets a Zoltan super shield (lighter in sectors
+1 and 2), takes one of your crew over for 15 seconds (never the last one able to fight back, never a Slug), or
+hacks your shields, engines, weapons or drones for 8 seconds. The battery and the hazard
 go away when the fight is over. One per fight, never in the Last Stand, and at most two of each can wait at once. The O2 Drain
 Trap is an ordinary one: at a quiet beacon, every room loses its air at once and the oxygen system has to
 fill the ship again. It never hits a ship whose oxygen system is down; another trap takes its place.

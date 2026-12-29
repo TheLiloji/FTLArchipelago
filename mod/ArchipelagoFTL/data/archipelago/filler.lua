@@ -299,6 +299,18 @@ local TRAP_DELIVERY = {
     hazard = function()
         return apArmFightTrap("hazard") and "trap.hazard" or nil
     end,
+    -- Same wait: the next enemy raises a Zoltan super shield over its own shields.
+    super_shield = function()
+        return apArmFightTrap("super_shield") and "trap.super_shield" or nil
+    end,
+    -- Same wait: in the next fight, the enemy takes one of your crew over for a while.
+    mind_control = function()
+        return apArmFightTrap("mind_control") and "trap.mind_control" or nil
+    end,
+    -- Same wait: in the next fight, the enemy hacks one of your systems for a few seconds.
+    hacking = function()
+        return apArmFightTrap("hacking") and "trap.hacking" or nil
+    end,
 }
 
 -- Fight traps wait in the profile, at most fightTrapCeiling of each kind: one armed when a run ends waits for
@@ -309,7 +321,18 @@ local FIGHT_TRAPS = {
       early = { "AP_TRAP_SURGE_LASER_LIGHT", "AP_TRAP_SURGE_DRONES_LIGHT" } },
     -- Its events depend on the beacon: a hazard it does not have yet.
     { name = "hazard" },
+    { name = "super_shield", events = { "AP_TRAP_SUPER_SHIELD" }, early = { "AP_TRAP_SUPER_SHIELD_LIGHT" } },
+    -- These two are done by the mod (start), their event only tells the player. Nobody to take over or nothing
+    -- to hack: the trap waits for another fight.
+    { name = "mind_control", events = { "AP_TRAP_MIND_CONTROL" }, start = "mind_control" },
+    { name = "hacking", events = { "AP_TRAP_HACKING" }, start = "hacking" },
 }
+
+-- Armed, not sprung: they need no breather after another trap.
+local IS_FIGHT_TRAP = {}
+for _, trap in ipairs(FIGHT_TRAPS) do
+    IS_FIGHT_TRAP[trap.name] = true
+end
 
 -- Sectors 1 and 2: a ship there cannot take a Flagship surge, it gets a lighter one.
 local EARLY_SECTORS = 2
@@ -343,6 +366,7 @@ local TRAP_TITLES = {
     system_damage = "trap.title.system_damage", fleet_advance = "trap.title.fleet_advance",
     hull_damage = "trap.title.hull_damage", boarding = "trap.title.boarding", asb = "trap.title.asb",
     power_surge = "trap.title.power_surge", hazard = "trap.title.hazard", o2_drain = "trap.title.o2_drain",
+    super_shield = "trap.title.super_shield", mind_control = "trap.title.mind_control", hacking = "trap.title.hacking",
 }
 
 local TRAP_FALLBACK_ORDER = { "fire", "breach", "system_damage", "fuel_leak" }
@@ -730,7 +754,7 @@ local function deliverOne(descriptor)
         end
         -- A burst (a release, a collect, traps received while out of a run) would spring them all at once and
         -- end the run: one trap, then a breather before the next.
-        local fightTrap = descriptor.eff == "asb" or descriptor.eff == "power_surge"
+        local fightTrap = IS_FIGHT_TRAP[descriptor.eff] == true
         if trapGapTicks > 0 and not fightTrap then
             if not deferredLogged.trap then
                 deferredLogged.trap = true
@@ -742,8 +766,7 @@ local function deliverOne(descriptor)
         -- Only a burst is spaced: a lone trap springs at once, and so does the last one of a burst.
         local others = 0
         for _, waiting in ipairs(pending) do
-            if waiting.kind == "trap" and waiting ~= descriptor and waiting.eff ~= "asb"
-                and waiting.eff ~= "power_surge" then
+            if waiting.kind == "trap" and waiting ~= descriptor and not IS_FIGHT_TRAP[waiting.eff] then
                 others = others + 1
             end
         end
@@ -1053,7 +1076,195 @@ local function beaconHazards()
     return hazards
 end
 
+-- Mind control and hacking, done by the mod for the enemy. One at a time, timed on the game's clock (a pause stops
+-- it; not bAutoPaused, which stays up once an event box is closed: seen in game), and undone when the fight ends or the ship jumps. A mark in the run's save says one is under way: loaded
+-- from a save made in the middle of it, the crew member and the system are given back at once.
+local ENEMY_POWER = { mindSeconds = 15, hackSeconds = 8 }
+local HACKABLE = { shields = true, engines = true, weapons = true, drones = true }
+local activePower = nil
+
+local function setPowerMark(on)
+    pcall(function() Hyperspace.playerVariables.ap_trap_power_active = on and 1 or 0 end)
+end
+
+local function powerMarked()
+    local ok, value = pcall(function() return Hyperspace.playerVariables.ap_trap_power_active end)
+    return ok and tonumber(value) == 1
+end
+
+local function crewCanBeTaken(member)
+    if member == nil or member.iShipId ~= 0 or member.currentShipId ~= 0 or member.bDead or member.bMindControlled then
+        return false
+    end
+    local ok, immune = pcall(function()
+        return member:OutOfGame() or member:IsDrone() or member:IsTelepathic()
+    end)
+    return ok and not immune
+end
+
+local function systemPower(system)
+    local ok, power = pcall(function() return system:GetEffectivePower() end)
+    if ok and tonumber(power) then
+        return power
+    end
+    return system.powerState and system.powerState.first or 0
+end
+
+local function systemKey(system)
+    local ok, name = pcall(function() return Hyperspace.ShipSystem.SystemIdToName(system.iSystemType) end)
+    return ok and name or tostring(system.name)
+end
+
+local function holdHack(system)
+    system.bUnderAttack = true
+    system.iHackEffect = 2
+end
+
+local function releaseHack(system)
+    system.iHackEffect = 0
+    system.bUnderAttack = false
+end
+
+local ENEMY_POWER_START = {
+    -- Never the last crew member able to answer: someone must be left to deal with them.
+    mind_control = function(player)
+        local candidates = {}
+        local crew = player.vCrewList
+        for i = 0, crew:size() - 1 do
+            if crewCanBeTaken(crew[i]) then
+                candidates[#candidates + 1] = crew[i]
+            end
+        end
+        if #candidates < 2 then
+            return false
+        end
+        local member = candidates[math.random(1, #candidates)]
+        member:SetMindControl(true)
+        activePower = { kind = "mind_control", target = member, left = ENEMY_POWER.mindSeconds }
+        return true
+    end,
+    hacking = function(player)
+        local candidates = {}
+        local systems = player.vSystemList
+        for i = 0, systems:size() - 1 do
+            local system = systems[i]
+            if system ~= nil and HACKABLE[systemKey(system)] and systemPower(system) > 0
+                and (tonumber(system.iHackEffect) or 0) <= 0 then
+                candidates[#candidates + 1] = system
+            end
+        end
+        if #candidates == 0 then
+            return false
+        end
+        local system = candidates[math.random(1, #candidates)]
+        holdHack(system)
+        activePower = { kind = "hacking", target = system, left = ENEMY_POWER.hackSeconds }
+        return true
+    end,
+}
+
+local function endEnemyPower(why)
+    local power = activePower
+    activePower = nil
+    setPowerMark(false)
+    if power == nil then
+        return
+    end
+    pcall(function()
+        if power.kind == "mind_control" then
+            if power.target.bMindControlled then
+                power.target:SetMindControl(false)
+            end
+        else
+            releaseHack(power.target)
+        end
+    end)
+    fillerLog("enemy " .. power.kind .. " over: " .. why)
+end
+
+-- Loaded from a save made while the enemy held a crew member or a system: nothing counts down any more.
+local function releaseLeftovers()
+    local player = Hyperspace.ships.player
+    if player == nil then
+        return
+    end
+    local crew = player.vCrewList
+    for i = 0, crew:size() - 1 do
+        local member = crew[i]
+        if member ~= nil and member.iShipId == 0 and not member.bDead and member.bMindControlled then
+            pcall(function() member:SetMindControl(false) end)
+        end
+    end
+    local systems = player.vSystemList
+    for i = 0, systems:size() - 1 do
+        local system = systems[i]
+        if system ~= nil and HACKABLE[systemKey(system)] and (tonumber(system.iHackEffect) or 0) > 0 then
+            pcall(releaseHack, system)
+        end
+    end
+    setPowerMark(false)
+    fillerLog("enemy power from before the load given back")
+end
+
+local function gamePaused()
+    local ok, paused = pcall(function()
+        local gui = Hyperspace.App.gui
+        return gui.bPaused or gui.menu_pause or gui.event_pause or gui.choiceBoxOpen
+    end)
+    return not ok or paused == true
+end
+
+local function frameSeconds()
+    local ok, factor = pcall(function() return Hyperspace.FPS.SpeedFactor end)
+    factor = ok and tonumber(factor) or nil
+    return (factor and factor > 0) and math.min(factor * 0.0625, 0.25) or 1 / 60
+end
+
+local fightOver
+
+local function tickEnemyPower()
+    if activePower == nil then
+        if powerMarked() then
+            releaseLeftovers()
+        end
+        return
+    end
+    local ok, over = pcall(fightOver)
+    if ok and over then
+        endEnemyPower("the fight is over")
+        return
+    end
+    if activePower.kind == "mind_control" and (activePower.target.bDead or not activePower.target.bMindControlled) then
+        endEnemyPower("the crew member is free or gone")
+        return
+    end
+    if gamePaused() then
+        return
+    end
+    activePower.left = activePower.left - frameSeconds()
+    if activePower.left <= 0 then
+        endEnemyPower("time is up")
+        return
+    end
+    if activePower.kind == "hacking" then
+        holdHack(activePower.target)
+    end
+end
+
+function apEnemyPowerForTesting()
+    return activePower
+end
+
 local function trapEvents(trap, hazards)
+    if trap.start ~= nil and activePower ~= nil then
+        return {}
+    end
+    if trap.name == "super_shield" then
+        local ok, shielded = pcall(function() return Hyperspace.ships.enemy:HasSystem(0) end)
+        if not (ok and shielded) then
+            return {}
+        end
+    end
     if trap.name == "asb" then
         return not hazards.pds and trap.events or {}
     end
@@ -1093,14 +1304,26 @@ local function springFightTrap()
     for _, trap in ipairs(FIGHT_TRAPS) do
         local armed = apFightTrapArmed(trap.name)
         local events = trapEvents(trap, hazards)
-        if armed > 0 and #events > 0 then
+        local started = true
+        if armed > 0 and #events > 0 and trap.start ~= nil then
+            local ok, result = pcall(ENEMY_POWER_START[trap.start], Hyperspace.ships.player)
+            started = ok and result == true
+            if not ok then
+                fillerLog("fight trap " .. trap.name .. " not started: " .. tostring(result))
+            end
+        end
+        if armed > 0 and #events > 0 and started then
             local event = events[math.random(1, #events)]
             local ok, err = pcall(function()
                 Hyperspace.CustomEventsParser.GetInstance():LoadEvent(Hyperspace.App.world, event, false, -1)
             end)
             if not ok then
                 fillerLog("fight trap " .. trap.name .. " not sprung: " .. tostring(err))
+                endEnemyPower("its event did not load")
                 return
+            end
+            if trap.start ~= nil then
+                setPowerMark(true)
             end
             setFightTrapArmed(trap.name, armed - 1)
             sprungHere = true
@@ -1167,7 +1390,7 @@ local function strikeDealBacklash()
 end
 
 -- The enemy surrendered, fled or is beaten: what the trap brought goes, it was not part of the beacon.
-local function fightOver()
+fightOver = function()
     local enemy = Hyperspace.ships.enemy
     if enemy == nil or enemy.bDestroyed or enemy._targetable.hostile ~= true then
         return true
@@ -1211,6 +1434,9 @@ end
 
 script.on_internal_event(Defines.InternalEvents.JUMP_ARRIVE, function(shipManager)
     if shipManager.iShipId == 0 then
+        if activePower ~= nil then
+            endEnemyPower("the ship jumped")
+        end
         sprungHere = false
         cleanupHere = nil
         dealStrikesHere = 0
@@ -1218,6 +1444,7 @@ script.on_internal_event(Defines.InternalEvents.JUMP_ARRIVE, function(shipManage
 end)
 
 script.on_init(function()
+    activePower = nil
     sprungHere = false
     cleanupHere = nil
     dealStrikesHere = 0
@@ -1228,6 +1455,7 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
     if trapGapTicks > 0 then
         trapGapTicks = trapGapTicks - 1
     end
+    apTry(TAG, tickEnemyPower)
     pollDivider = (pollDivider + 1) % 120
     if pollDivider == 0 then
         apDeliverPending()

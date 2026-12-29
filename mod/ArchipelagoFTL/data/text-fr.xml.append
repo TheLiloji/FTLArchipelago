@@ -65,6 +65,9 @@
 <text name="ap_trap_asb_text" language="fr">Une batterie de défense planétaire s'éveille et verrouille votre vaisseau. Quelqu'un leur a donné votre code de transpondeur.</text>
 <text name="ap_trap_surge_text" language="fr">Le réacteur du vaisseau ennemi hurle. Quelqu'un leur a envoyé une surcharge du vaisseau amiral.</text>
 <text name="ap_trap_breach_text" language="fr">Alarme de coque. Un pan du blindage s'est ouvert tout seul : quelqu'un voulait vous faire respirer le vide.</text>
+<text name="ap_trap_super_shield_text" language="fr">La coque du vaisseau ennemi s'illumine de vert : un super bouclier zoltan l'enveloppe. Quelqu'un l'a payé.</text>
+<text name="ap_trap_mind_control_text" language="fr">Un de vos membres d'équipage s'arrête net, le regard vide, et se retourne contre les autres. L'ennemi est dans sa tête.</text>
+<text name="ap_trap_hacking_text" language="fr">Une impulsion de piratage frappe votre vaisseau : un de vos systèmes n'obéit plus. Quelqu'un leur a donné vos codes d'accès.</text>
 <text name="ap_swap_clonebay_text" language="fr">Le plan de la Salle des clones est arrivé, mais votre Infirmerie occupe sa place. Les échanger ? Le plan de l'Infirmerie reste à vous.</text>
 <text name="ap_swap_medbay_text" language="fr">Le plan de l'Infirmerie est arrivé, mais votre Salle des clones occupe sa place. Les échanger ? Le plan de la Salle des clones reste à vous.</text>
 <text name="ap_swap_keep_medbay" language="fr">Garder l'Infirmerie.</text>

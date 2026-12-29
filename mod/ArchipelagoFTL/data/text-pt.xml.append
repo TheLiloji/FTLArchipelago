@@ -65,6 +65,9 @@
 <text name="ap_trap_asb_text" language="pt">Uma bateria de defesa planetária desperta e trava a mira na tua nave. Alguém lhes deu o teu código de transponder.</text>
 <text name="ap_trap_surge_text" language="pt">O reator da nave inimiga uiva. Alguém lhes enviou uma sobrecarga da nave-almirante.</text>
 <text name="ap_trap_breach_text" language="pt">Alarme do casco. Uma parte da blindagem se abriu sozinha: alguém queria que você respirasse o vácuo.</text>
+<text name="ap_trap_super_shield_text" language="pt">O casco da nave inimiga acende-se em verde: um superescudo zoltan envolve-a. Alguém pagou por isso.</text>
+<text name="ap_trap_mind_control_text" language="pt">Um dos teus tripulantes para de repente, de olhar vazio, e vira-se contra os outros. O inimigo está na cabeça dele.</text>
+<text name="ap_trap_hacking_text" language="pt">Um impulso de hacking atinge a tua nave: um dos teus sistemas deixa de obedecer. Alguém lhes deu os teus códigos de acesso.</text>
 <text name="ap_swap_clonebay_text" language="pt">A planta da Clonagem chegou, mas sua Ala Médica ocupa o lugar dela. Trocar? A planta da Ala Médica continua sua.</text>
 <text name="ap_swap_medbay_text" language="pt">A planta da Ala Médica chegou, mas sua Clonagem ocupa o lugar dela. Trocar? A planta da Clonagem continua sua.</text>
 <text name="ap_swap_keep_medbay" language="pt">Manter a Ala Médica.</text>

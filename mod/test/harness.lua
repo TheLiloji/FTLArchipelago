@@ -47,6 +47,8 @@ local function makeSystem(name, level, maxLevel, roomId, shipId)
         healthState = pair(2, 2),
         iSystemType = name,
         roomId = roomId or 0,
+        iHackEffect = 0,
+        bUnderAttack = false,
         AddDamage = function(self, amount)
             self.healthState.first = math.max(0, self.healthState.first - amount)
         end,
@@ -77,6 +79,11 @@ local function makeCrew(name, species, shipId)
         Kill = function(self) self.bDead = true end,
         maitrises = {},
         MasterSkill = function(self, id) self.maitrises[#self.maitrises + 1] = id end,
+        bMindControlled = false,
+        SetMindControl = function(self, controlled) self.bMindControlled = controlled == true end,
+        OutOfGame = function(self) return false end,
+        IsDrone = function(self) return self.species == "battle" or self.species == "repair" end,
+        IsTelepathic = function(self) return self.species == "slug" end,
     }
 end
 

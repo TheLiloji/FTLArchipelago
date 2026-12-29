@@ -65,6 +65,9 @@
 <text name="ap_trap_asb_text" language="it">Una batteria di difesa planetaria si attiva e aggancia la tua nave. Qualcuno ha dato loro il tuo codice transponder.</text>
 <text name="ap_trap_surge_text" language="it">Il reattore della nave nemica urla. Qualcuno ha mandato loro un sovraccarico dell'ammiraglia.</text>
 <text name="ap_trap_breach_text" language="it">Allarme scafo. Una parte della corazza si è aperta da sola: qualcuno voleva farvi respirare il vuoto.</text>
+<text name="ap_trap_super_shield_text" language="it">Lo scafo della nave nemica si illumina di verde: uno scudo superiore zoltan la avvolge. Qualcuno l'ha pagato.</text>
+<text name="ap_trap_mind_control_text" language="it">Uno dei tuoi membri dell'equipaggio si blocca, lo sguardo vuoto, e si rivolta contro gli altri. Il nemico è nella sua testa.</text>
+<text name="ap_trap_hacking_text" language="it">Un impulso di hacking colpisce la tua nave: uno dei tuoi sistemi non obbedisce più. Qualcuno ha dato loro i tuoi codici d'accesso.</text>
 <text name="ap_swap_clonebay_text" language="it">È arrivato il progetto della Sala clonazione, ma la tua Infermeria occupa il suo posto. Scambiarle? Il progetto dell'Infermeria resta tuo.</text>
 <text name="ap_swap_medbay_text" language="it">È arrivato il progetto dell'Infermeria, ma la tua Sala clonazione occupa il suo posto. Scambiarle? Il progetto della Sala clonazione resta tuo.</text>
 <text name="ap_swap_keep_medbay" language="it">Tenere l'Infermeria.</text>
