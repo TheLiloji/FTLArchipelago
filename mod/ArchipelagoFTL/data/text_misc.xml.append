@@ -65,6 +65,9 @@
 <text name="ap_trap_asb_text">A planetary defense battery wakes up and locks onto your ship. Somebody gave them your transponder code.</text>
 <text name="ap_trap_surge_text">The enemy ship's reactor howls. Somebody sent them a Flagship power surge.</text>
 <text name="ap_trap_breach_text">Hull alarm. A section of the plating tore open by itself: somebody wanted you breathing vacuum.</text>
+<text name="ap_trap_super_shield_text">The enemy ship's hull lights up green: a Zoltan super shield wraps around it. Somebody paid for that.</text>
+<text name="ap_trap_mind_control_text">One of your crew stops mid-step, eyes blank, and turns on the others. The enemy is in their head.</text>
+<text name="ap_trap_hacking_text">A hacking pulse hits your ship: one of your systems stops taking orders. Somebody gave them your access codes.</text>
 <text name="ap_swap_clonebay_text">The Clone Bay blueprint came in, but your Medbay takes its place. Swap them? The Medbay blueprint stays yours.</text>
 <text name="ap_swap_medbay_text">The Medbay blueprint came in, but your Clone Bay takes its place. Swap them? The Clone Bay blueprint stays yours.</text>
 <text name="ap_swap_keep_medbay">Keep the Medbay.</text>

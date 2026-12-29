@@ -167,8 +167,11 @@ por completo, e espera por um farol calmo. A nota diz que armadilha é e quem a 
 | Anti-Ship Battery | espera pelo teu próximo combate: uma bateria planetária dispara contra ti durante o combate |
 | Power Surge | espera pelo teu próximo combate: o inimigo lança uma sobrecarga da nave-almirante (mais leve nos setores 1 e 2) |
 | Hazard | espera pelo teu próximo combate: o farol recebe uma nebulosa, uma tempestade iónica, asteroides, um sol ou um pulsar |
+| Super Shield | espera pelo teu próximo combate: o inimigo recebe um superescudo zoltan (mais leve nos setores 1 e 2) |
+| Mind Control | espera pelo teu próximo combate: o inimigo controla um dos teus tripulantes durante 15 segundos (nunca o último capaz de reagir, nunca um Slug) |
+| Hacking | espera pelo teu próximo combate: o inimigo hackeia os teus escudos, motores, armas ou drones durante 8 segundos |
 
-As três últimas vão-se embora no fim do combate, e só dispara uma por combate.
+As seis últimas esperam por um combate. O que trazem vai-se embora no fim do combate, e só dispara uma por combate.
 
 ### Sector Skip e Sector Locks
 

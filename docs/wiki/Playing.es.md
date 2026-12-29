@@ -166,8 +166,11 @@ espera a una baliza tranquila. La nota dice qué trampa es y quién la envió.
 | Anti-Ship Battery | espera a tu próximo combate: una batería planetaria te dispara durante él |
 | Power Surge | espera a tu próximo combate: el enemigo lanza una sobrecarga de la nave insignia (más suave en los sectores 1 y 2) |
 | Hazard | espera a tu próximo combate: la baliza recibe una nebulosa, una tormenta iónica, asteroides, un sol o un púlsar |
+| Super Shield | espera a tu próximo combate: el enemigo recibe un superescudo zoltan (más suave en los sectores 1 y 2) |
+| Mind Control | espera a tu próximo combate: el enemigo controla a uno de tus tripulantes durante 15 segundos (nunca al último capaz de defenderse, nunca a un Slug) |
+| Hacking | espera a tu próximo combate: el enemigo hackea tus escudos, motores, armas o drones durante 8 segundos |
 
-Las tres últimas se van al terminar el combate, y solo salta una por combate.
+Las seis últimas esperan un combate. Lo que traen se va al terminar el combate, y solo salta una por combate.
 
 ### Sector Skip y Sector Locks
 

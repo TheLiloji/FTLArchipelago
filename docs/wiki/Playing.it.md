@@ -167,8 +167,11 @@ un sistema, e aspetta un faro tranquillo. La nota dice quale trappola è e chi l
 | Anti-Ship Battery | aspetta il tuo prossimo combattimento: una batteria planetaria ti spara durante lo scontro |
 | Power Surge | aspetta il tuo prossimo combattimento: il nemico lancia un sovraccarico dell'ammiraglia (più leggero nei settori 1 e 2) |
 | Hazard | aspetta il tuo prossimo combattimento: il faro riceve una nebulosa, una tempesta ionica, asteroidi, un sole o una pulsar |
+| Super Shield | aspetta il tuo prossimo combattimento: il nemico riceve uno scudo superiore zoltan (più leggero nei settori 1 e 2) |
+| Mind Control | aspetta il tuo prossimo combattimento: il nemico controlla uno dei tuoi membri dell'equipaggio per 15 secondi (mai l'ultimo in grado di reagire, mai uno Slug) |
+| Hacking | aspetta il tuo prossimo combattimento: il nemico hackera scudi, motori, armi o droni per 8 secondi |
 
-Le ultime tre se ne vanno a fine combattimento, e ne scatta solo una per combattimento.
+Le ultime sei aspettano un combattimento. Quello che portano se ne va a fine combattimento, e ne scatta solo una per combattimento.
 
 ### Sector Skip e Sector Locks
 

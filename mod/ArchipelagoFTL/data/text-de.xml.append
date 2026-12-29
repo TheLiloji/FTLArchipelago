@@ -65,6 +65,9 @@
 <text name="ap_trap_asb_text" language="de">Eine planetare Verteidigungsbatterie erwacht und erfasst dein Schiff. Jemand hat ihnen deinen Transpondercode gegeben.</text>
 <text name="ap_trap_surge_text" language="de">Der Reaktor des feindlichen Schiffs heult auf. Jemand hat ihnen eine Energiewelle des Flaggschiffs geschickt.</text>
 <text name="ap_trap_breach_text" language="de">Hüllenalarm. Ein Stück der Panzerung ist von selbst aufgerissen: Jemand wollte, dass ihr Vakuum atmet.</text>
+<text name="ap_trap_super_shield_text" language="de">Die Hülle des feindlichen Schiffs leuchtet grün auf: Ein Zoltan-Superschild legt sich um sie. Jemand hat dafür bezahlt.</text>
+<text name="ap_trap_mind_control_text" language="de">Eines deiner Crewmitglieder bleibt mitten im Schritt stehen, mit leerem Blick, und wendet sich gegen die anderen. Der Feind ist in seinem Kopf.</text>
+<text name="ap_trap_hacking_text" language="de">Ein Hackingimpuls trifft dein Schiff: Eines deiner Systeme gehorcht nicht mehr. Jemand hat ihnen deine Zugangscodes gegeben.</text>
 <text name="ap_swap_clonebay_text" language="de">Der Bauplan der Klonstation ist da, aber deine Krankenstation belegt ihren Platz. Tauschen? Der Bauplan der Krankenstation bleibt dir.</text>
 <text name="ap_swap_medbay_text" language="de">Der Bauplan der Krankenstation ist da, aber deine Klonstation belegt ihren Platz. Tauschen? Der Bauplan der Klonstation bleibt dir.</text>
 <text name="ap_swap_keep_medbay" language="de">Die Krankenstation behalten.</text>
