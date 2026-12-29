@@ -1,5 +1,6 @@
 local MOD_NAME = "ArchipelagoFTL"
 local MOD_VERSION = "0.6.0"
+_G.apModVersion = MOD_VERSION
 local TAG = "[AP] "
 
 local function apLog(message)

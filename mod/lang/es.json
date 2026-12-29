@@ -548,6 +548,7 @@
     "dash.side.offline": "Sin conexión",
     "dash.side.noseed": "Sin seed",
     "dash.side.solo": "Demo",
-    "dash.checks.all_ships": "Todas las naves"
+    "dash.checks.all_ships": "Todas las naves",
+    "contract.version_mismatch": "Esta seed se generó con la apworld {seed}, tu mod es la {mod}. Usa la misma versión de las dos, o algunas opciones pueden no funcionar bien."
   }
 }

@@ -128,6 +128,17 @@ class TestEveryPresetGenerates(TestCase):
                 self.assertIn("loc", slot_data)
                 self.assertTrue(slot_data["kinds"])
 
+    def test_slot_data_tells_the_mod_which_apworld_made_the_seed(self) -> None:
+        import json
+        import os
+        from .. import WORLD_VERSION
+        here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "archipelago.json")
+        with open(here, encoding="utf-8") as handle:
+            expected = json.load(handle)["world_version"]
+        _, world = build(next(iter(ALL_PRESETS)))
+        self.assertEqual(WORLD_VERSION, expected)
+        self.assertEqual(world.fill_slot_data()["world_version"], expected)
+
 
 class TestPresetsKeepTheirPromises(TestCase):
 
