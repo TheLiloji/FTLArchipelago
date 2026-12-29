@@ -210,8 +210,9 @@ class TestUniversalTrackerRebuildsAMultiverseWorld(TestUniversalTrackerRebuildsT
 class TestUniversalTrackerWithAShopPastTheOption(TestUniversalTrackerRebuildsTheSameWorld):
     """Few checks for many items: the shop grows past the 100 shop_checks allows, and the tracker still rebuilds."""
 
-    options = {"layout_count": 1, "sectorsanity": "disabled", "ship_achievement_checks": False, "general_achievement_checks": "disabled", "shop_checks": 100,
-               "systemsanity": "disabled", "beacon_checks": 0}
+    options = {"layout_count": 1, "sectorsanity": "disabled", "ship_achievement_checks": False,
+               "general_achievement_checks": "disabled", "shop_checks": 100, "systemsanity": "disabled",
+               "beacon_checks": 0}
 
     def test_same_locations_layouts_and_shop(self) -> None:
         self.assertGreater(self.world.options.shop_checks.value, 100)

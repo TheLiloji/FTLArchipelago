@@ -432,7 +432,32 @@ test("dashboard: achievements show their game icon, faded until done", function(
     pointAt(icon("ACH_BURNING"))
     check(sim.drawnText("Pyromane"), "pointing at an achievement names it in the game's language")
     check(not sim.drawnText("Achievement: Burning"), "not with the seed's English location name")
-    sim.gameTexts.ACH_BURNING_name = nil
+    sim.gameTexts.ACH_BURNING_desc = "Have 5 systems on fire at once."
+    pointAt(icon("ACH_BURNING"))
+    check(sim.drawnText("Have 5 systems on fire at once."), "and says what it asks, in the game's words")
+    sim.gameTexts.ACH_BURNING_name, sim.gameTexts.ACH_BURNING_desc = nil, nil
+    closeDashboard()
+end)
+
+test("dashboard: the overview lists the flown ship's achievements left, with what they ask", function()
+    sim.startRun(true)
+    applySeed({ items = {}, loc = { ["ach:ACH_FULL_ARSENAL"] = "The Kestrel: Full Arsenal",
+                                    ["ach:ACH_TOUGH_SHIP"] = "The Kestrel: Tough Little Ship",
+                                    ["ach:ACH_BURNING"] = "Achievement: Burning" } })
+    apSendCheck("ach:ACH_TOUGH_SHIP", "test")
+    sim.gameTexts.ACH_FULL_ARSENAL_name = "Full Arsenal"
+    sim.gameTexts.ACH_FULL_ARSENAL_desc = "Have all 4 weapon slots full."
+    sim.gameTexts.ACH_TOUGH_SHIP_desc = "Win a fight without your shields."
+    sim.gameTexts.ACH_BURNING_desc = "Have 5 systems on fire at once."
+    openDashboard("overview")
+    check(sim.drawnText(apT("dash.run.achievement", { name = "Full Arsenal", desc = "Have all 4 weapon slots full." })),
+        "the one left of the ship flown, with what it asks")
+    check(not sim.drawnText("Win a fight without your shields."), "not the one done")
+    check(not sim.drawnText("Have 5 systems on fire at once."), "nor a general one, which has its own page")
+    check(#overflowing() == 0, "nothing leaves the window")
+    for _, id in ipairs({ "ACH_FULL_ARSENAL", "ACH_TOUGH_SHIP", "ACH_BURNING" }) do
+        sim.gameTexts[id .. "_name"], sim.gameTexts[id .. "_desc"] = nil, nil
+    end
     closeDashboard()
 end)
 

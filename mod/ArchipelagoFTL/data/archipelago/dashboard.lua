@@ -785,6 +785,29 @@ local function drawLinksCard(x, y, w, h)
 end
 
 -- What the seed's run options mean for the run in progress; empty when the seed uses none of them.
+-- The flown ship's achievements still to do, each with what it asks: no need to look them up while playing.
+local function runAchievementLines()
+    local lines = {}
+    if not hasSeed() then
+        return lines
+    end
+    local ok, flown = pcall(function() return Hyperspace.ships.player.myBlueprint.blueprintName end)
+    if not ok or flown == nil then
+        return lines
+    end
+    local base = (tostring(flown):gsub("_[23]$", ""))
+    local names = ((_G.apContractState or {}).locNames) or {}
+    for _, id in ipairs((((_G.apGameData or {}).shipAchievements) or {})[base] or {}) do
+        local key = "ach:" .. id
+        local desc = _G.apAchievementDesc and apAchievementDesc(id)
+        if names[key] ~= nil and not sentCheck(key) and desc then
+            lines[#lines + 1] = { key = "dash.run.achievement", tone = "dim",
+                                  params = { name = apAchievementLabel(id), desc = desc } }
+        end
+    end
+    return lines
+end
+
 local function runLines()
     local lines = {}
     if not inRun() then
@@ -829,12 +852,15 @@ local function runLines()
     elseif install == 2 then
         lines[#lines + 1] = { key = "dash.run.install.now", tone = "dim" }
     end
+    for _, line in ipairs(runAchievementLines()) do lines[#lines + 1] = line end
     return lines
 end
 
 -- A line too wide for the card wraps onto a second one (translations run longer than English).
 local function runLineHeight(line, w)
-    return width(10, apT(line.key, line.params)) > w - 32 and 34 or 20
+    -- Words break early: a line counts as full a little before the card's width.
+    local lines = math.max(1, math.ceil(width(10, apT(line.key, line.params)) / math.max(40, (w - 32) * 0.85)))
+    return 20 + (lines - 1) * 14
 end
 
 local function runCardHeight(lines, w)
@@ -1799,6 +1825,12 @@ local function drawPointed(x, y, w, complete)
         local gave = check.done and contentOf(check.key) or nil
         if gave then line = line .. "  >  " .. gave end
         text(9, x, y + (index - 1) * 15, w, check.done and "good" or "text", line)
+    end
+    -- An achievement says what it asks, in the game's own words.
+    local achievement = #box.checks == 1 and tostring(box.checks[1].key):match("^ach:(.+)$")
+    local desc = achievement and _G.apAchievementDesc and apAchievementDesc(achievement)
+    if desc then
+        ui.wrapped(9, x, y + 17, w, "dim", desc)
     end
 end
 

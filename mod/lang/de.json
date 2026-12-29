@@ -80,6 +80,7 @@
     "dash.run.fights.next": "Gewonnene Kämpfe: {n}. Der nächste sendet einen Check ({left} übrig)",
     "dash.run.free_upgrades": "Erhaltene Upgrades sind kostenlos",
     "dash.run.install.now": "Freigeschaltete Systeme sofort an Bord",
+    "dash.run.achievement": "{name}: {desc}",
     "dash.run.install.start": "Freigeschaltete Systeme in jedem Lauf an Bord",
     "dash.run.scrap": "Der nächste Lauf startet mit +{n} Schrott",
     "dash.run.title": "DIESER LAUF",

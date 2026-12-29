@@ -80,6 +80,7 @@
     "dash.run.fights.next": "Fights won: {n}. The next one sends a check ({left} left)",
     "dash.run.free_upgrades": "Upgrades you receive are free",
     "dash.run.install.now": "Unlocked systems come aboard at once",
+    "dash.run.achievement": "{name}: {desc}",
     "dash.run.install.start": "Unlocked systems come aboard each run",
     "dash.run.scrap": "Next run starts with +{n} scrap",
     "dash.run.title": "THIS RUN",
