@@ -17,8 +17,8 @@ requires:
   victory_difficulty: any
   layout_count: 3
   ship_layouts: type_a_only
-  # 0: with only a few ships, the keys come from the other players instead of your own first checks.
-  early_ship_keys: 0
+  # 1 under Multiverse: its runs are longer, and with 0 the preset drifts to ~3.8 h (seed_sim, 30 seeds).
+  early_ship_keys: 1
   archives: 3
   archives_required: 2
   sectorsanity_last_sector: 6

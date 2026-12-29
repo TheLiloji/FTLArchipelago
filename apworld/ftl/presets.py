@@ -75,7 +75,7 @@ OPTIONS_PRESETS = {
         "victory_difficulty": "any",
         "layout_count": 3,
         "ship_layouts": "type_a_only",
-        "early_ship_keys": 0,
+        "early_ship_keys": 1,
         "archives": 3,
         "archives_required": 2,
         "sectorsanity_last_sector": 6,
