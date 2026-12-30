@@ -334,7 +334,9 @@ function apSabotageFlagship(enemy)
         return false
     end
     local name = tostring(enemy.myBlueprint.blueprintName)
-    if not name:find("BOSS", 1, true) then
+    -- Only the Flagship's phases (BOSS_1..3, and their _DLC / Multiverse variants). Multiverse has many other
+    -- ships with BOSS in their name (MT_BOSS_*, MU_CRYSTAL_BOSS, MU_HER_BOSS...), some of them not even hostile.
+    if name:sub(1, 5) ~= "BOSS_" then
         return false
     end
     local variable = "ap_sabotage_" .. name
