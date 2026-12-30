@@ -37,6 +37,11 @@ local function cloneBayWaiting(player)
     return ok and waiting == true
 end
 
+-- The run is lost (crew gone or ship destroyed): the end screen is up, nothing more goes into this run.
+function apRunLost()
+    return run.ended == true and (run.cause == "crew" or run.cause == "destroyed")
+end
+
 function apOnRunEnd(cause, detail)
     endLog("RUN END: " .. cause .. (detail and (" - " .. detail) or ""))
 end
