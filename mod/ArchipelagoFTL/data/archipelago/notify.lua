@@ -153,8 +153,9 @@ function apNotifyItem(itemName, sender, fromServer)
 end
 
 -- found: what the check sends, when the server told us ({ item, slot, mine }).
-function apNotifyCheck(locationName, found)
-    pendingChecks[#pendingChecks + 1] = { name = tostring(locationName), found = found }
+-- held: the server could not take it yet (connection lost), it goes out later.
+function apNotifyCheck(locationName, found, held)
+    pendingChecks[#pendingChecks + 1] = { name = tostring(locationName), found = found, held = held == true }
 end
 
 local function checkLine(check)
@@ -201,7 +202,14 @@ end
 
 local function flushAll()
     pendingItems = flushQueue(pendingItems, itemLine, "item.received.many", "good")
-    pendingChecks = flushQueue(pendingChecks, checkLine, "check.sent.many", "border")
+    -- A burst made while the server is away must not say "sent".
+    local checksKey = "check.sent.many"
+    for _, entry in ipairs(pendingChecks) do
+        if entry.held then
+            checksKey = "check.held.many"
+        end
+    end
+    pendingChecks = flushQueue(pendingChecks, checkLine, checksKey, "border")
     pendingWaiting = flushQueue(pendingWaiting,
         function(name) return apT("item.waiting_augment", { name = name }) end, "item.waiting_augment.many", "title")
     pendingCargo = flushQueue(pendingCargo,

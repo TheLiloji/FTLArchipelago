@@ -33,6 +33,7 @@
     "check.sent.item": "Check enviado: {location}. {item} está en camino a {slot}.",
     "check.sent.item.self": "Check enviado: {location}. {item} es para ti.",
     "check.sent.many": "{n} checks enviados.",
+    "check.held.many": "{n} checks hechos. Se envían cuando vuelva el servidor.",
     "check.victory.unknown_ship": "¡Victoria! Pero no se reconoció la nave y no se envió el check. Revisa FTL_HS.log.",
     "connect.auto": "Conexión auto al iniciar",
     "connect.button": "Conectar",

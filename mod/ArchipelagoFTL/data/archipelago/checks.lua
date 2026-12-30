@@ -377,7 +377,8 @@ function apSendCheck(id, label)
     sent[id] = true
     checkLog("CHECK " .. id .. (label and ("  (" .. label .. ")") or ""))
 
-    if pushToServer(id) == PENDING then
+    local held = pushToServer(id) == PENDING
+    if held then
         restoreUnsent()
         unsent[#unsent + 1] = id
         saveUnsent()
@@ -386,7 +387,7 @@ function apSendCheck(id, label)
     if _G.apNotifyCheck then
         -- A shop package already says where it goes.
         local found = tostring(id):sub(1, 5) ~= "shop:" and _G.apNetScoutedItem and apNetScoutedItem(id) or nil
-        _G.apNotifyCheck(name or label or id, found)
+        _G.apNotifyCheck(name or label or id, found, held)
     end
     return true
 end
