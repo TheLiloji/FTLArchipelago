@@ -504,6 +504,10 @@ local function safeToDeliver()
         if not world.bStartedGame or startWipeDue() then
             return false
         end
+        -- A lost run shows its end screen: an item delivered now would be lost with it, it waits for the next run.
+        if _G.apRunLost and apRunLost() then
+            return false
+        end
         local player = Hyperspace.ships.player
         if player == nil or player.bDestroyed then
             return false
