@@ -237,14 +237,30 @@ local SENT_CAUSES = {
 }
 
 function apDeathLinkOnRunEnd(cause, detail)
-    local _, waiting = next(state.cloning)
+    local cloning, known = state.cloning, state.knownCrew
     state.cloning = {}
     state.away = {}
     if cause == "victory" or cause == "menu" then
         return false
     end
-    if waiting ~= nil and triggerCoversCrew() and not triggerCoversRunEnd() then
-        return apDeathLinkCrewDied(waiting.name, waiting.species, waiting.slot)
+    if triggerCoversCrew() and not triggerCoversRunEnd() then
+        -- The last deaths come with the end screen, before the crew check sees them: the crew it still counted
+        -- alive are the dead of a lost crew, and with the crew link those of a destroyed ship too (each crew
+        -- member stands for a player). Then the next look at the crew starts over, so none is counted twice.
+        local victims = {}
+        for _, last in pairs(cloning) do victims[#victims + 1] = last end
+        if known ~= nil and (cause == "crew" or (cause == "destroyed" and apDeathLinkCrewLink())) then
+            for _, last in pairs(known) do victims[#victims + 1] = last end
+        end
+        state.knownCrew = nil
+        state.dying = {}
+        local any = false
+        for _, last in ipairs(victims) do
+            any = apDeathLinkCrewDied(last.name, last.species, last.slot) or any
+        end
+        if #victims > 0 then
+            return any
+        end
     end
     if not triggerCoversRunEnd() then
         deathLog("run end '" .. tostring(cause) .. "' ignored by trigger setting")
