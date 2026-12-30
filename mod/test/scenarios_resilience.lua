@@ -1253,6 +1253,26 @@ test("flagship sabotage: off by default, and an ordinary enemy is never touched"
     sim.enemy = nil
 end)
 
+test("flagship sabotage: Multiverse's other ships with BOSS in their name are not the Flagship", function()
+    applySeed({ options = { flagship_sabotage = 5 } })
+    sim.startRun(true)
+    for _, name in ipairs({ "MT_BOSS_CRYSTAL_NORMAL", "MU_CRYSTAL_BOSS", "MU_HER_BOSS", "MTS_BOSS_SALT_NORMAL" }) do
+        local other = sim.makeShip(1)
+        other.myBlueprint = { blueprintName = name }
+        sim.enemy = other
+        sim.tick(2)
+        equals(other.ship.hullIntegrity.first, 30, name .. " is left alone")
+    end
+    local boss = sim.makeShip(1)
+    boss.myBlueprint = { blueprintName = "BOSS_1_NORMAL_DLC" }
+    boss.ship.hullIntegrity = { first = 30, second = 30 }
+    boss.GetSystem = function() return { GetMaxPower = function() return 4 end, SetPowerCap = function() end } end
+    sim.enemy = boss
+    sim.tick(2)
+    equals(boss.ship.hullIntegrity.first, 21, "the Multiverse Flagship still is")
+    sim.enemy = nil
+end)
+
 test("flagship sabotage items: each one received adds a step, the same item sent again does not", function()
     _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
     applySeed({ options = { flagship_sabotage = 1, flagship_sabotage_items = 2 } })
