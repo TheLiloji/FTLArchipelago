@@ -12,7 +12,8 @@ das Dashboard und das Ziel. Wenn der Mod noch nicht installiert ist, fang mit de
 1. Starte FTL, füll das Feld unten links im Hauptmenü aus und drück **Connect**.
 2. Antworte **Use its own save**, wenn der Mod fragt, damit dieser Seed seinen eigenen FTL-Spielstand bekommt.
 3. Klick auf **Neues Spiel**: Der Hangar öffnet sich auf deinem Startschiff. Wähl die Schwierigkeit, die dein
-   Seed verlangt, und drück **START**.
+   Seed verlangt, stell **Advanced Edition Content** auf **ENABLED** (ein neues Profil hat es aus, der Seed braucht
+   es) und drück **START**.
 4. Spiel wie gewohnt. Sektoren erreichen, Kämpfe gewinnen, Crew anwerben und Errungenschaften schicken Checks.
    Was die anderen für dich finden, kommt von selbst.
 5. Drück jederzeit **TAB**, um dein Ziel zu sehen, was noch zu tun ist und was du erhalten hast.

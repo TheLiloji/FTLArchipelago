@@ -12,7 +12,8 @@ tableau de bord et le but. Si le mod n'est pas encore installé, commence par le
 1. Lance FTL, remplis le panneau en bas à gauche du menu principal et appuie sur **Connect**.
 2. Réponds **Use its own save** si le mod te le demande, pour que cette seed ait sa propre sauvegarde FTL.
 3. Clique sur **Nouvelle partie** : le hangar s'ouvre sur ton vaisseau de départ. Choisis la difficulté que ta
-   seed demande et appuie sur **START**.
+   seed demande, mets **Advanced Edition Content** sur **ENABLED** (un nouveau profil l'a désactivé et la seed en a
+   besoin) et appuie sur **START**.
 4. Joue comme d'habitude. Atteindre des secteurs, gagner des combats, recruter de l'équipage et les succès
    envoient des checks. Ce que les autres trouvent pour toi arrive tout seul.
 5. Appuie sur **TAB** à tout moment pour voir ton but, ce qu'il reste à faire et ce que tu as reçu.

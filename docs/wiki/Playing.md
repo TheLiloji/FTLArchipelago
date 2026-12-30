@@ -11,7 +11,8 @@ dashboard and the goal. If the mod is not installed yet, start with the setup gu
 
 1. Start FTL, fill in the panel at the bottom left of the main menu and press **Connect**.
 2. Answer **Use its own save** if the mod asks, so this seed gets its own FTL save.
-3. Click **New Game**: the hangar opens on your starting ship. Pick the difficulty your seed asks for and press
+3. Click **New Game**: the hangar opens on your starting ship. Pick the difficulty your seed asks for, set
+   **Advanced Edition Content** to **ENABLED** (a new profile starts with it off, and the seed needs it) and press
    **START**.
 4. Play as usual. Reaching sectors, winning fights, recruiting crew and achievements send checks. What the others
    find for you arrives on its own.

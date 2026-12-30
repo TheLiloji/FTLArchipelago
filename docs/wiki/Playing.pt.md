@@ -11,7 +11,8 @@ objetivo. Se o mod ainda não está instalado, começa pelo guia de instalação
 
 1. Abre o FTL, preenche o painel em baixo à esquerda do menu principal e carrega em **Connect**.
 2. Responde **Use its own save** se o mod perguntar, para que esta seed tenha o seu próprio jogo guardado do FTL.
-3. Clica em **Novo jogo**: o hangar abre na tua nave inicial. Escolhe a dificuldade que a tua seed pede e carrega
+3. Clica em **Novo jogo**: o hangar abre na tua nave inicial. Escolhe a dificuldade que a tua seed pede, põe
+   **Advanced Edition Content** em **ENABLED** (um perfil novo tem-no desligado e a seed precisa dele) e carrega
    em **START**.
 4. Joga como de costume. Chegar a setores, ganhar combates, recrutar tripulação e as conquistas enviam checks. O
    que os outros encontram para ti chega sozinho.
