@@ -3014,6 +3014,51 @@ test("network: another game on the same seed name does not swallow its items as 
     equals(sim.player.currentScrap, start + 50 + 60, "a longer list with other names: all of it is new")
 end)
 
+test("network: a server killed before its save comes back with fewer items, nothing is applied twice", function()
+    local seed = { contract = CONTRACT, kinds = { "filler", "archive" }, kinds_required = {}, loc = {},
+                   seed_hash = "went-back", items = { ["20 Scrap"] = { k = "filler", res = "scrap", n = 20 },
+                                                      ["50 Scrap"] = { k = "filler", res = "scrap", n = 50 },
+                                                      ["Archipelago Archive"] = { k = "archive" } } }
+    local function send(names)
+        for index, name in ipairs(names) do
+            sim.netEvent("item", { name = name, sender = "Nina", index = index - 1 })
+        end
+        sim.tick(1)
+        drain()
+        sim.tick(1)
+    end
+    apContractResetForTesting()
+    apNetResetForTesting()
+    sim.startRun(true)
+    sim.durable = {}
+    sim.clearLog()
+    apNetConnect("ws://localhost:38281", "Navigator", "")
+    sim.netEvent("connected", { name = "Navigator", extra = seed })
+    apInventoryClear()
+    send({ "20 Scrap", "Archipelago Archive", "50 Scrap", "Archipelago Archive" })
+    local start = sim.player.currentScrap
+    equals(apInventory.archives, 2, "two archives")
+
+    -- The server is killed before it saves the third item, and comes back with the first two.
+    sim.netEvent("disconnected", {})
+    sim.tick(1)
+    seconds(6)
+    sim.netEvent("connected", { name = "Navigator", extra = seed })
+    send({ "20 Scrap", "Archipelago Archive", "50 Scrap" })
+    equals(sim.player.currentScrap, start, "the items it still has are not credited again")
+    equals(apInventory.archives, 1, "the archives follow the server's list")
+    check(sim.logged("nothing is credited twice"), "the log says the server went back")
+    check(not sim.logged("another game on the same seed name"), "not taken for another game")
+
+    -- The lost item is sent again: it is the server's third item now, and new.
+    sim.netEvent("item", { name = "Archipelago Archive", sender = "Nina", index = 3 })
+    sim.netEvent("item", { name = "20 Scrap", sender = "Nina", index = 4 })
+    sim.tick(1)
+    drain()
+    equals(apInventory.archives, 2, "the archive sent again counts once")
+    equals(sim.player.currentScrap, start + 20, "a new item after that is credited")
+end)
+
 test("after a reset, the scrap of a seed played before arrives again", function()
     local seed = { contract = CONTRACT, kinds = { "filler" }, kinds_required = {}, loc = {},
                    seed_hash = "reset-me", items = { ["20 Scrap"] = { k = "filler", res = "scrap", n = 20 } } }
