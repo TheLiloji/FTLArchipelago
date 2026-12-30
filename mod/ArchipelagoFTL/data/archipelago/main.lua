@@ -155,7 +155,8 @@ function apMenuGuessReset()
 end
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
-    apTry("[AP] menu guess: ", apMenuGuessClick, x, y)
+    -- In a window of another size, the event carries window pixels: the game's own position is the one to compare.
+    apTry("[AP] menu guess: ", apMenuGuessClick, apMousePosition(x, y))
     return Defines.Chain.CONTINUE
 end)
 

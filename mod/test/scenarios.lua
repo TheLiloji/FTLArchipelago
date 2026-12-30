@@ -7940,6 +7940,24 @@ test("home screen: without our library, clicks on FTL's buttons tell which windo
     check(#sim.drawn > 0, "with our library the window itself is read, no guess")
 end)
 
+test("home screen: without our library, a window of another size still tells OPTIONS from a click elsewhere", function()
+    apContractResetForTesting()
+    apConnectResetForTesting()
+    apMenuGuessReset()
+    sim.officialLibrary = true
+    Hyperspace.metaVariables.ap_profile_seen = 1
+    sim.subScreen = nil
+    local mouse = Hyperspace.Mouse
+    -- A 1920x1080 window: the event says 1650,807, the game's position is 1100,538 (OPTIONS).
+    Hyperspace.Mouse = { position = { x = 1100, y = 538 } }
+    sim.click(1650, 807)
+    sim.renderMenu()
+    equals(#sim.drawn, 0, "OPTIONS clicked in a bigger window: the panel steps aside")
+    Hyperspace.Mouse = mouse
+    sim.officialLibrary = nil
+    apMenuGuessReset()
+end)
+
 test("home screen: without our library, OK of the missing module window does not count as a click on STATS", function()
     apContractResetForTesting()
     apMenuGuessReset()
