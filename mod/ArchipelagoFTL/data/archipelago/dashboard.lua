@@ -220,8 +220,11 @@ local function titleTab(band, title, centred, lead, tone, below, font)
     end
     local ty = top + math.floor((h - TAB_TEXT_H[font]) / 2) - (ui.FONT_BUTTON_DROP[font] or 0)
     ui.text(font, left + pad + lead, ty, tw, "ink", word)
-    return { x = left, y = top, w = tabW, h = h }
+    return { x = left, y = top, w = tabW, h = h, cut = cut }
 end
+
+-- The title tab the last pane drew, its slant included: what sits beside it starts past it.
+local lastTitleTab = nil
 
 local function pane(x, y, w, h, key, params, centred, raw, titleFont, titleTone)
     titleTone, linkTone = titleTone or linkTone, nil
@@ -233,7 +236,7 @@ local function pane(x, y, w, h, key, params, centred, raw, titleFont, titleTone)
     if h <= PANE_RIM * 2 + PANE_LABEL_H then
         band.h = h - 2 * PANE_RIM
         ui.gameWell(band.x, band.y, band.w, band.h)
-        if title ~= "" then titleTab(band, title, centred, lead, titleTone, false, titleFont) end
+        lastTitleTab = title ~= "" and titleTab(band, title, centred, lead, titleTone, false, titleFont) or nil
         return band.x, band.y, band.w, band.h
     end
     local well = { x = x + PANE_RIM, y = y + PANE_RIM, w = w - 2 * PANE_RIM, h = h - 2 * PANE_RIM }
@@ -241,7 +244,7 @@ local function pane(x, y, w, h, key, params, centred, raw, titleFont, titleTone)
     local top = PANE_RIM + PANE_LABEL_H + 6
     hexPart(well.x + 6, y + top + 6, well.w - 12, h - top - PANE_RIM - 12, 0.4)
     band.h = TAB_H
-    if title ~= "" then titleTab(band, title, centred, lead, titleTone, false, titleFont) end
+    lastTitleTab = title ~= "" and titleTab(band, title, centred, lead, titleTone, false, titleFont) or nil
     return well.x - 4, y + top - 22, well.w + 8, h - top - PANE_RIM + 22
 end
 
@@ -2170,7 +2173,9 @@ local function drawJournal(x, y, w, h)
     local x0, y0, h0 = x, y, h
     -- Each column is a window: the old card's room is its well (16 pixels in, first line 32 down).
     local px, py, pw, ph = pane(x0, y, colW, h, "dash.journal.items")
-    drawClassLegend(px + pw - 16, py - 1, pw - 64 - width(12, apT("dash.journal.items")))
+    local tab = lastTitleTab
+    local titleEnd = tab and (tab.x + tab.w + (tab.cut or 0)) or (px + 48 + width(12, apT("dash.journal.items")))
+    drawClassLegend(px + pw - 16, py - 1, px + pw - 16 - titleEnd - 8)
     x, y = px, py + 12
     local listH = ph - 42
     local history = _G.apReceivedHistory or {}
