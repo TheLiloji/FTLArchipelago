@@ -7379,6 +7379,28 @@ test("a lost run on its end screen gets no item: it waits for the next run, and 
     equals(sim.player.currentScrap - scrap, 20, "the scrap goes into the next run")
 end)
 
+test("a crew just lost gets no item while the loss waits out a teleport: a recruit would bring the run back", function()
+    sim.startRun(true)
+    sim.tick(30)
+    for i = 0, sim.player.vCrewList:size() - 1 do
+        sim.player.vCrewList[i].bDead = true
+    end
+    sim.tick(20)
+    check(not sim.logged("RUN END: crew"), "the loss is not called yet")
+    local scrap = sim.player.currentScrap
+    apQueueItem({ kind = "filler", res = "scrap", n = 20, display = "20 Scrap" })
+    apQueueItem({ kind = "filler", res = "crew", n = 1 })
+    sim.tick(130)
+    equals(sim.player.currentScrap, scrap, "nothing goes into a ship with nobody alive")
+    sim.tick(400)
+    check(sim.logged("RUN END: crew"), "the run is lost")
+    check(not sim.logged("crew aboard again"), "no recruit brought the dead run back")
+    sim.startRun(true)
+    scrap = sim.player.currentScrap
+    sim.tick(250)
+    equals(sim.player.currentScrap - scrap, 20, "the scrap goes into the next run")
+end)
+
 test("a won run on its victory screen gets no item: it waits for the next run", function()
     sim.startRun(true)
     sim.tick(30)
