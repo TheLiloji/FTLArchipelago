@@ -7374,6 +7374,16 @@ test("a won run on its victory screen gets no item: it waits for the next run", 
     scrap = sim.player.currentScrap
     sim.tick(250)
     equals(sim.player.currentScrap - scrap, 20, "the scrap goes into the next run")
+
+    -- A victory event with no end screen: the run goes on after a jump, and gets its items again.
+    sim.gameEvent("BOSS_DESTROYED")
+    scrap = sim.player.currentScrap
+    apQueueItem({ kind = "filler", res = "scrap", n = 20, display = "20 Scrap" })
+    sim.tick(250)
+    equals(sim.player.currentScrap, scrap, "held while the victory may be the end")
+    sim.jumpArrive()
+    sim.tick(250)
+    equals(sim.player.currentScrap - scrap, 20, "the run went on: delivered")
 end)
 
 test("a ship lost while the flagship goes down still wins", function()
