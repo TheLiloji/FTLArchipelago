@@ -775,6 +775,10 @@ end
 
 local function writeSignature(fingerprint, count)
     local hash = hashNames(state.itemNames, count)
+    -- The names themselves for this session: a server that comes back with fewer items is told apart from
+    -- another game by them (the signature alone only covers the whole list).
+    state.consumedNames = { key = signatureKey(fingerprint) }
+    for index = 0, count - 1 do state.consumedNames[index] = state.itemNames[index] end
     apNetRememberText(signatureKey(fingerprint), hash and (count .. ":" .. hash) or "")
 end
 
@@ -808,6 +812,30 @@ forgetStaleItems = function()
     local stale = count < consumed
     if not stale and storedCount ~= nil and storedCount <= consumed and storedCount <= count then
         stale = hashNames(names, storedCount) ~= storedHash
+    end
+    -- The same game gone back in time: a server killed before its save lost the last items, and its list is the
+    -- start of the one consumed here. Its items are all replays (scrap is not given twice) and the inventory is
+    -- built again from them, as at a launch: archives and levels match the server's list, and an item it lost
+    -- and sends again later comes as a new one.
+    local kept = state.consumedNames
+    if stale and count > 0 and kept ~= nil and kept.key == signatureKey(fingerprint) and kept[count - 1] ~= nil then
+        local samePrefix = true
+        for index = 0, count - 1 do
+            if names[index] ~= kept[index] then samePrefix = false break end
+        end
+        if samePrefix then
+            netLog(string.format("the server came back with %d of the %d items consumed here: it lost the last "
+                .. "ones (killed before saving), its list is taken as it is and nothing is credited twice", count, consumed))
+            state.consumedUntil = count - 1
+            if _G.apInventoryClear then pcall(_G.apInventoryClear) end
+            state.lastItemIndex = -1
+            state.delivered = {}
+            state.deliveredSaved = false
+            writeMeta(consumedKey(fingerprint), count)
+            apNetRememberText(deliveredKey(fingerprint), "")
+            writeSignature(fingerprint, count)
+            return
+        end
     end
     if not stale then
         -- Saves from before the signature get one now, from the server's own list.

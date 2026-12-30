@@ -6,6 +6,7 @@
 #include "CustomEvents.h"
 #include "CrewMember_Extend.h"
 #include "Archipelago.h"
+#include "src/features/crash-detection/integration/CrashReportFlow.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -191,6 +192,8 @@ std::string Client::CrewBoxes() const
 {
     CApp* app = G_->GetCApp();
     if (app == nullptr || app->gui == nullptr) return std::string();
+    // The end screen and its credits cover the boxes: nothing to mark there.
+    if (app->gui->gameOverScreen.bOpen || app->gui->gameOverScreen.bShowingCredits) return std::string();
     std::string out;
     for (CrewBox* box : app->gui->crewControl.crewBoxes) {
         if (box == nullptr || box->pCrew == nullptr) continue;
@@ -547,5 +550,28 @@ HOOK_METHOD_PRIORITY(CApp, OnTextInput, 1000, (int charCode) -> void)
         out += (char)(0x80 | ((c >> 12) & 0x3F));
         out += (char)(0x80 | ((c >> 6) & 0x3F));
         out += (char)(0x80 | (c & 0x3F));
+    }
+}
+
+// Hyperspace clears its crash flag on the main menu's QUIT and the pause menu's, not on the end screen's: QUIT
+// after a victory or a defeat left the flag and the next launch asked for a crash report (Windows, where OnExit
+// does not run). The end screen's commands are logged once each, and any loop that ends the game clears it.
+HOOK_METHOD_PRIORITY(CApp, OnLoop, -9998, () -> void)
+{
+    LOG_HOOK("HOOK_METHOD_PRIORITY -> CApp::OnLoop -> Begin (ArchipelagoHooks.cpp)\n")
+    static int lastEndCommand = -1;
+    if (this->gui && this->gui->gameOverScreen.bOpen) {
+        int command = this->gui->gameOverScreen.command;
+        if (command != lastEndCommand) {
+            lastEndCommand = command;
+            hs_log_file("[AP] end screen command %d\n", command);
+        }
+        if (command == 2) {  // QUIT (seen in the log: MENU is 5)
+            CrashReportFlow::GetInstance()->OnGameExit();
+        }
+    }
+    super();
+    if (!this->Running) {
+        CrashReportFlow::GetInstance()->OnGameExit();
     }
 }
