@@ -39,6 +39,9 @@ end
 
 -- The run is over (won, crew gone or ship destroyed): its end screen is up, nothing more goes into this run.
 function apRunOver()
+    if run.goesOn then
+        return false
+    end
     return run.ended == true and (run.cause == "victory" or run.cause == "crew" or run.cause == "destroyed")
 end
 
@@ -233,8 +236,17 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
     end)
 end)
 
+-- A jump after a victory: this run goes on (a victory event with no end screen), its items are not held any more.
+script.on_internal_event(Defines.InternalEvents.JUMP_ARRIVE, function(shipManager)
+    if shipManager ~= nil and shipManager.iShipId == 0 and run.ended and run.cause == "victory" and not run.goesOn then
+        run.goesOn = true
+        endLog("a jump after the victory: the run goes on, items are delivered again")
+    end
+end)
+
 script.on_init(function(newGame)
     run.active = true
+    run.goesOn = false
     run.ended = false
     run.cause = nil
     run.crewZero = 0
