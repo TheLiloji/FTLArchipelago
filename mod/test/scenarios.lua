@@ -3077,6 +3077,103 @@ test("network: a server killed before its save comes back with fewer items, noth
     equals(sim.player.currentScrap, start + 20, "a new item after that is credited")
 end)
 
+test("network: a server killed before its save, again and again, never loses an archive sent after it", function()
+    -- Alfred's steps: an archive, the server saves, another archive, the server is killed before saving it,
+    -- the mod reconnects by itself, another archive is sent. Archives are not resources: they never move the
+    -- consumed count, only the index of the last item seen.
+    local seed = { contract = CONTRACT, kinds = { "filler", "archive" }, kinds_required = {}, loc = {},
+                   seed_hash = "went-back-archives", items = { ["20 Scrap"] = { k = "filler", res = "scrap", n = 20 },
+                                                               ["Archipelago Archive"] = { k = "archive" } } }
+    local server = {}
+    local function push(name)
+        server[#server + 1] = name
+        sim.netEvent("item", { name = name, sender = "Nina", index = #server - 1 })
+        sim.tick(1)
+        drain()
+        sim.tick(1)
+    end
+    local function reconnect()
+        sim.netEvent("disconnected", {})
+        sim.tick(1)
+        seconds(6)
+        sim.netEvent("connected", { name = "Navigator", extra = seed })
+        for index, name in ipairs(server) do
+            sim.netEvent("item", { name = name, sender = "Nina", index = index - 1 })
+        end
+        sim.tick(1)
+        drain()
+        sim.tick(1)
+    end
+    local function serverArchives()
+        local n = 0
+        for _, name in ipairs(server) do if name == "Archipelago Archive" then n = n + 1 end end
+        return n
+    end
+    apContractResetForTesting()
+    apNetResetForTesting()
+    sim.startRun(true)
+    sim.durable = {}
+    sim.clearLog()
+    apNetConnect("ws://localhost:38281", "Navigator", "")
+    sim.netEvent("connected", { name = "Navigator", extra = seed })
+    apInventoryClear()
+    push("20 Scrap")
+    push("Archipelago Archive")
+    local start = sim.player.currentScrap
+    for cut = 1, 3 do
+        push("Archipelago Archive")                 -- saved by the server
+        push("Archipelago Archive")                 -- lost: the server is killed before saving it
+        server[#server] = nil
+        reconnect()
+        equals(apInventory.archives, serverArchives(), "cut " .. cut .. ": the archives follow the server's list")
+        push("Archipelago Archive")                 -- the next one sent takes the lost one's index
+        equals(apInventory.archives, serverArchives(), "cut " .. cut .. ": the archive sent after is delivered")
+    end
+    equals(sim.player.currentScrap, start, "the scrap is never credited twice")
+end)
+
+test("network: a server gone back while items still wait to be delivered does not swallow the next one", function()
+    -- The consumed count only moves once an item is delivered (the filler queue waits out fights and jumps):
+    -- here it stays behind, and only the index of the last item seen tells that the server lost one.
+    local seed = { contract = CONTRACT, kinds = { "filler", "archive" }, kinds_required = {}, loc = {},
+                   seed_hash = "went-back-waiting", items = { ["Archipelago Archive"] = { k = "archive" } } }
+    local server = {}
+    local function push(name)
+        server[#server + 1] = name
+        sim.netEvent("item", { name = name, sender = "Nina", index = #server - 1 })
+        sim.tick(1)
+        drain()
+        sim.tick(1)
+    end
+    apContractResetForTesting()
+    apNetResetForTesting()
+    sim.startRun(true)
+    sim.durable = {}
+    sim.clearLog()
+    apNetConnect("ws://localhost:38281", "Navigator", "")
+    sim.netEvent("connected", { name = "Navigator", extra = seed })
+    apInventoryClear()
+    local restore = stub("apNetItemDelivered", function() return false end)
+    push("Archipelago Archive")
+    push("Archipelago Archive")
+    push("Archipelago Archive")
+    server[#server] = nil
+    sim.netEvent("disconnected", {})
+    sim.tick(1)
+    seconds(6)
+    sim.netEvent("connected", { name = "Navigator", extra = seed })
+    for index, name in ipairs(server) do
+        sim.netEvent("item", { name = name, sender = "Nina", index = index - 1 })
+    end
+    sim.tick(1)
+    drain()
+    equals(apInventory.archives, 2, "the archives follow the server's list")
+    check(sim.logged("killed before saving"), "the log says the server went back")
+    push("Archipelago Archive")
+    equals(apInventory.archives, 3, "the archive sent after is not taken for the lost one")
+    restore()
+end)
+
 test("after a reset, the scrap of a seed played before arrives again", function()
     local seed = { contract = CONTRACT, kinds = { "filler" }, kinds_required = {}, loc = {},
                    seed_hash = "reset-me", items = { ["20 Scrap"] = { k = "filler", res = "scrap", n = 20 } } }
