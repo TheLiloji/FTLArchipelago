@@ -64,8 +64,11 @@ local nextCrewId = 0
 
 local function makeCrew(name, species, shipId)
     nextCrewId = nextCrewId + 1
-    return {
+    local member
+    member = {
         _name = name,
+        -- FTL keeps the whole name here; GetName gives the short one a continued run shows ("Berserk.").
+        blueprint = { crewNameLong = { GetText = function() return member._long or member._name end } },
         extend = { selfId = nextCrewId },
         species = species or "human",
         iShipId = shipId or 0,
@@ -73,7 +76,7 @@ local function makeCrew(name, species, shipId)
         bDead = false,
         health = pair(100, 100),
         GetName = function(self) return self._name end,
-        SetName = function(self, text) self._name = text.data end,
+        SetName = function(self, text) self._name = text.data self._long = text.data end,
         CountForVictory = function(self) return not self.bDead end,
         IsDead = function(self) return self.bDead end,
         Kill = function(self) self.bDead = true end,
@@ -85,6 +88,7 @@ local function makeCrew(name, species, shipId)
         IsDrone = function(self) return self.species == "battle" or self.species == "repair" end,
         IsTelepathic = function(self) return self.species == "slug" end,
     }
+    return member
 end
 
 local function makeShip(shipId)

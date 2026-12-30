@@ -56,6 +56,17 @@ local function linkKey(member)
     end
 end
 
+-- FTL shortens a long name when it loads a saved run ("Berserker" comes back as "Berserk."); the whole name
+-- stays in crewNameLong. Every comparison uses the whole name, or a continued run loses its links.
+local function fullName(member)
+    local ok, long = pcall(function() return member.blueprint.crewNameLong:GetText() end)
+    if ok and long ~= nil and tostring(long) ~= "" then
+        return tostring(long)
+    end
+    return tostring(member:GetName())
+end
+_G.apCrewFullName = fullName
+
 -- The slot a crew member stands for: set when the mod gave the name (kept with the run), and only while the
 -- crew member still bears it. A crew member FTL happened to name like a player stands for no one.
 function apCrewLinkSlot(member)
@@ -63,7 +74,7 @@ function apCrewLinkSlot(member)
     if key == nil then return nil end
     local ok, slot = pcall(function() return Hyperspace.playerVariables[key] end)
     slot = ok and tonumber(slot) or 0
-    if slot > 0 and links.nameOf[slot] ~= nil and links.nameOf[slot] == tostring(member:GetName()) then
+    if slot > 0 and links.nameOf[slot] ~= nil and links.nameOf[slot] == fullName(member) then
         return slot
     end
     return nil
@@ -109,7 +120,7 @@ local function crewKey(member)
     if ok and id ~= nil and id >= 0 then
         return "id" .. tostring(id)
     end
-    return "name:" .. tostring(member:GetName())
+    return "name:" .. fullName(member)
 end
 
 local function runInProgress()
@@ -162,18 +173,18 @@ local renameStart = false
 local function namesInUse(crew)
     local used = {}
     for _, other in ipairs(crew) do
-        used[tostring(other:GetName())] = true
+        used[fullName(other)] = true
     end
     pcall(function()
         local list = Hyperspace.ships.player.vCrewList
         for i = 0, list:size() - 1 do
-            used[tostring(list[i]:GetName())] = true
+            used[fullName(list[i])] = true
         end
         -- The game keeps the dead in that list even without a Clone Bay: they only matter with one.
         if not Hyperspace.ships.player:HasSystem(13) then return end
         local queue = Hyperspace.CrewFactory:GetCloneReadyList(true)
         for i = 0, queue:size() - 1 do
-            used[tostring(queue[i]:GetName())] = true
+            used[fullName(queue[i])] = true
         end
     end)
     return used
@@ -184,10 +195,10 @@ local function giveName(member, crew, pool)
         return
     end
     local used = namesInUse(crew)
-    used[tostring(member:GetName())] = nil
+    used[fullName(member)] = nil
     for _, name in ipairs(pool) do
         if not used[name] then
-            local before = tostring(member:GetName())
+            local before = fullName(member)
             if rename(member, name) then
                 namesLog(before .. " joins as " .. name)
                 local key, slot = linkKey(member), links.slotOf[name]
@@ -260,7 +271,7 @@ local function relink(crew)
         local slot = links.slotOf[name]
         if not slots[slot] and #free > 0 then
             local member = table.remove(free, 1)
-            local before = tostring(member:GetName())
+            local before = fullName(member)
             if rename(member, name) then
                 Hyperspace.playerVariables[linkKey(member)] = slot
                 slots[slot] = true

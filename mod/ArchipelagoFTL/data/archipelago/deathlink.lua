@@ -1,5 +1,13 @@
 local TAG = "[AP-death] "
 
+-- The whole name: FTL shortens long names in a continued run (crewnames.lua).
+local function crewName(member)
+    if _G.apCrewFullName then
+        return _G.apCrewFullName(member)
+    end
+    return tostring(member:GetName())
+end
+
 local function deathLog(message)
     log(TAG .. message)
 end
@@ -350,7 +358,7 @@ EFFECTS.crew_member = function(player)
         return nil
     end
     local victim = alive[math.random(1, #alive)]
-    local name = victim.GetName and victim:GetName() or apT("deathlink.crew.unnamed")
+    local name = victim.GetName and crewName(victim) or apT("deathlink.crew.unnamed")
     victim:Kill(true)
     return "deathlink.effect.crew", { name = tostring(name) }
 end
@@ -507,7 +515,7 @@ local function livingCrew()
             for i = 0, crew:size() - 1 do
                 local member = crew[i]
                 if member ~= nil and member.iShipId == 0 and not isDrone(member) and not isTemporary(member) then
-                    local name = tostring(member.GetName and member:GetName() or ("crew" .. i))
+                    local name = tostring(member.GetName and crewName(member) or ("crew" .. i))
                     local key = crewKey(member, name)
                     local health = member.health and tonumber(member.health.first) or 1
                     if member.bDead then
@@ -539,7 +547,7 @@ local function cloneQueue(dead)
         local list = Hyperspace.CrewFactory:GetCloneReadyList(true)
         for i = 0, list:size() - 1 do
             local member = list[i]
-            queued[crewKey(member, tostring(member:GetName()))] = true
+            queued[crewKey(member, crewName(member))] = true
         end
     end)
     return queued
@@ -630,7 +638,7 @@ local function sampleCrew()
             local list = Hyperspace.CrewFactory:GetCloneReadyList(true)
             for i = 0, list:size() - 1 do
                 local member = list[i]
-                local name = tostring(member:GetName())
+                local name = crewName(member)
                 local key = crewKey(member, name)
                 if current[key] == nil then
                     state.cloning[key] = { name = name, species = member.species or "crew",
