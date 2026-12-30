@@ -33,6 +33,7 @@
     "check.sent.item": "Check gesendet: {location}. {item} ist unterwegs zu {slot}.",
     "check.sent.item.self": "Check gesendet: {location}. {item} ist für dich.",
     "check.sent.many": "{n} Checks gesendet.",
+    "check.held.many": "{n} Checks erledigt. Sie gehen raus, sobald der Server zurück ist.",
     "check.victory.unknown_ship": "Sieg! Aber das Schiff wurde nicht erkannt, der Check ging nicht raus. Siehe FTL_HS.log.",
     "connect.auto": "Beim Start automatisch verbinden",
     "connect.button": "Verbinden",

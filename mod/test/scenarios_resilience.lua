@@ -1738,6 +1738,23 @@ test("offline, a seed's run holds its checks and sends them once connected again
     applySeed({})
 end)
 
+test("toasts: checks made while the server is away are not announced as sent", function()
+    local loc = { ["sys:shields"] = "Shields", ["sys:engines"] = "Engines", ["sys:oxygen"] = "Oxygen",
+                  ["sys:medbay"] = "Medbay" }
+    applySeed({ seed_name = "HELDTOAST", loc = loc })
+    apInventoryMarkSynced()
+    sim.startRun(true)
+    sim.menuOpen = false
+    apNotifyResetForTesting()
+    _G.apNetState.connected = false
+    for id, label in pairs(loc) do apSendCheck(id, label) end
+    apNotifyFlushForTesting()
+    check(shownKey("check.held.many", { n = 4 }), "the burst says the checks wait for the server")
+    check(not shownKey("check.sent.many", { n = 4 }), "and not that they were sent")
+    sim.menuOpen = nil
+    applySeed({})
+end)
+
 test("sector skip: the first beacon of a new run is judged too, without a jump", function()
     apContractResetForTesting()
     applySeed({ options = { sector_skip = 1 } })

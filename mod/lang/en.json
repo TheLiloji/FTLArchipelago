@@ -33,6 +33,7 @@
     "check.sent.item": "Checked: {location}. {item} is on its way to {slot}.",
     "check.sent.item.self": "Checked: {location}. {item} is yours.",
     "check.sent.many": "{n} checks sent.",
+    "check.held.many": "{n} checks done. They go out when the server is back.",
     "check.victory.unknown_ship": "Victory! But the ship was not recognised, so the check did not go out. See FTL_HS.log.",
     "connect.auto": "Connect automatically on launch",
     "connect.button": "Connect",

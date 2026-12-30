@@ -32,6 +32,7 @@
     "check.sent.item": "Check validé : {location}. {item} part pour {slot}.",
     "check.sent.item.self": "Check validé : {location}. {item} est pour vous.",
     "check.sent.many": "{n} checks envoyés.",
+    "check.held.many": "{n} checks validés. Ils partent dès que le serveur revient.",
     "check.victory.unknown_ship": "Victoire ! Mais le vaisseau n'a pas été reconnu : le check n'est pas parti. Voir FTL_HS.log.",
     "connect.auto": "Connexion auto au lancement",
     "connect.button": "Se connecter",
