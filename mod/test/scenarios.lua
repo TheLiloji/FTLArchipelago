@@ -7379,6 +7379,33 @@ test("a lost run on its end screen gets no item: it waits for the next run, and 
     equals(sim.player.currentScrap - scrap, 20, "the scrap goes into the next run")
 end)
 
+test("after a won run, a new run: the weapons still waiting all come aboard as room is made, once each", function()
+    sim.startRun(true)
+    apFillerResetForTesting()
+    _G.apShopConfig.deliver = true
+    local marked = {}
+    local restore = stub("apNetItemDelivered", function(index) marked[index] = (marked[index] or 0) + 1 return true end)
+    sim.gameEvent("BOSS_DESTROYED")
+    for i = 1, 10 do apQueueItem({ kind = "weapon", bp = "BEAM_2", display = "Halberd Beam", index = 100 + i }) end
+    sim.tick(250)
+    equals(#apFillerPendingForTesting(), 10, "held on the victory screen")
+    sim.startRun(true)
+    for _ = 1, 3 do
+        sim.tick(250)
+        sim.jumpArrive()
+    end
+    sim.tick(250)
+    check(#apFillerPendingForTesting() > 0, "slots and cargo full: the rest waits for room, it is not thrown away")
+    sim.cargo = {}
+    sim.jumpArrive()
+    sim.tick(250)
+    restore()
+    equals(#apFillerPendingForTesting(), 0, "nothing left waiting after a few jumps")
+    for i = 1, 10 do
+        equals(marked[100 + i], 1, "item " .. i .. " delivered once")
+    end
+end)
+
 test("a crew just lost gets no item while the loss waits out a teleport: a recruit would bring the run back", function()
     sim.startRun(true)
     sim.tick(30)

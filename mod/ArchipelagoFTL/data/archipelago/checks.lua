@@ -851,10 +851,33 @@ local function readBluePick()
     end
 end
 
+-- Menus the player opens again and again, not events met at a beacon: Multiverse's sector map (ATLAS_MENU, its
+-- scanner and buoys in blue), its ship menu (STORAGE_CHECK), reroutes, tasks, hotkeys and start menus. A blue choice
+-- there would be a free check at every beacon. Their submenus are unnamed events: they go with the menu they open from.
+local MENU_PREFIXES = {
+    "ATLAS_", "LOAD_ATLAS", "CURA_LOAD_ATLAS", "CLOBBER_ATLAS", "REROUTE_MENU", "STORAGE_CHECK", "SPAWN_STORAGE",
+    "COMBAT_CHECK_", "CURA_TASK", "START_BEACON", "START_BOON", "START_DIFFICULT", "DETECTIVE_EVIDENCE_MENU",
+    "REMOTE_COLONY_MENU", "MONK_EYE_OPTIONS",
+}
+local inMenu = false
+
+local function isMenu(name)
+    for _, prefix in ipairs(MENU_PREFIXES) do
+        if name:sub(1, #prefix) == prefix then return true end
+    end
+    return false
+end
+
 local function noteBlueChoices(choiceBox, event)
-    local name = event ~= nil and tostring(event.eventName) or "?"
-    if not blueChecksOn() or name:sub(1, 3) == "AP_" then
+    local name = event ~= nil and tostring(event.eventName or "") or ""
+    if name ~= "" then
+        inMenu = isMenu(name)
+    end
+    if not blueChecksOn() or name:sub(1, 3) == "AP_" or inMenu then
         return
+    end
+    if name == "" then
+        name = "?"
     end
     local blue = {}
     local found = false
@@ -873,6 +896,7 @@ end
 
 function apBlueChoiceResetForTesting()
     blueBox = nil
+    inMenu = false
     blueCountedHere = false
 end
 
@@ -896,6 +920,17 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
     -- A key press is only good for the frame it happened in: the box it picked from is read in that same frame.
     blueBox.key = nil
     blueBox.hover = hoveredChoice() or blueBox.hover
+end)
+
+-- Every box closed: the next unnamed one is not part of a menu.
+script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
+    if not inMenu then
+        return
+    end
+    local ok, open = pcall(function() return Hyperspace.App.gui.choiceBoxOpen end)
+    if ok and not open then
+        inMenu = false
+    end
 end)
 
 script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)

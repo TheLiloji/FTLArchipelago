@@ -1399,6 +1399,28 @@ local function blueSeed()
         ["blue:3"] = "Blue Choice 3", ["blue:4"] = "Blue Choice 4" } })
 end
 
+test("blue choice checks: Multiverse's menus opened at will (sector map, ship menu) and their submenus never count", function()
+    blueSeed()
+    sim.startRun(true)
+    sim.jumpArrive()
+    sim.showChoices("ATLAS_MENU", { 0, 2 })
+    sim.pickChoice(1, "", { 0, 2 })
+    sim.pickChoice(1)
+    sim.tick(1)
+    check(not apCheckAlreadySent("blue:1"), "the sector map's scanner and its unnamed submenu: no check")
+
+    sim.jumpArrive()
+    sim.showChoices("STORAGE_CHECK", { 0, 2 })
+    sim.pickChoice(1)
+    sim.tick(1)
+    check(not apCheckAlreadySent("blue:1"), "the ship menu: no check")
+
+    sim.showChoices("", { 0, 2 })
+    sim.pickChoice(1)
+    sim.tick(1)
+    check(apCheckAlreadySent("blue:1"), "an unnamed event once the menu is closed counts again")
+end)
+
 test("blue choice checks: a blue choice picked sends the next check, one per beacon", function()
     blueSeed()
     sim.startRun(true)
