@@ -41,6 +41,10 @@ Liga **Multiverse**. No Options Creator é o primeiro grupo.
   ficar com os 22 aumentos do Multiverse.
 - **Multiverse Achievement Checks** junta 26 conquistas do Multiverse (Accomplishments e Special Events) como
   checks. Só têm enchimento ou armadilhas, porque algumas são longas ou raras.
+- **Multiverse Ending Checks** (desligado por omissão): cada final envia um check. O Flagship e o verdadeiro final
+  são checks normais, Nexus, HER, The One Who Rhymes, Chaos e o roubo real só têm enchimento.
+- **Multiverse Ship Quest Checks** (desligado por omissão): acabar a missão que desbloqueia uma nave do Multiverse
+  envia um check para essa nave. Só enchimento, a nave continua a vir do Archipelago.
 
 As partidas do Multiverse são mais longas do que as do jogo base: conta com mais tempo do que dizem os presets.
 

@@ -46,6 +46,10 @@ Set **Multiverse** to on. In the Options Creator it is the first group.
   `disabled` leaves the hat as Multiverse makes it. Based on ArchiHat by Trapper444.
 - **Multiverse Achievement Checks** adds 26 of Multiverse's achievements (Accomplishments and Special Events) as
   checks. They only ever hold filler or traps, since some are long or rare.
+- **Multiverse Ending Checks** (off by default): each ending sends a check. The Flagship and the true ending are
+  normal checks, Nexus, HER, The One Who Rhymes, Chaos and the royal heist only hold filler.
+- **Multiverse Ship Quest Checks** (off by default): finishing the quest that unlocks a Multiverse ship sends a
+  check for that ship. Filler only, the ship itself still comes from Archipelago.
 
 Multiverse runs are longer than base game runs: count more time than the presets say.
 

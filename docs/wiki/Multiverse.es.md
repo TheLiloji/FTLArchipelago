@@ -41,6 +41,10 @@ Activa **Multiverse**. En el Options Creator es el primer grupo.
   Augments** puede tomar los 22 aumentos de Multiverse.
 - **Multiverse Achievement Checks** añade 26 logros de Multiverse (Accomplishments y Special Events) como checks.
   Solo contienen relleno o trampas, porque algunos son largos o raros.
+- **Multiverse Ending Checks** (desactivado por defecto): cada final envía un check. El Flagship y el final
+  verdadero son checks normales, Nexus, HER, The One Who Rhymes, Chaos y el robo real solo contienen relleno.
+- **Multiverse Ship Quest Checks** (desactivado por defecto): terminar la misión que desbloquea una nave de
+  Multiverse envía un check para esa nave. Solo relleno, la nave sigue llegando por Archipelago.
 
 Las partidas de Multiverse son más largas que las del juego base: cuenta con más tiempo del que indican los
 presets.

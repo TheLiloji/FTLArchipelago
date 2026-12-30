@@ -41,6 +41,11 @@ Schalte **Multiverse** ein. Im Options Creator ist es die erste Gruppe.
   **Shop Augments** kann alle 22 Erweiterungen von Multiverse nehmen.
 - **Multiverse Achievement Checks** fügt 26 Errungenschaften von Multiverse (Accomplishments und Special Events)
   als Checks hinzu. Sie enthalten nur Füllgegenstände oder Fallen, weil manche lang oder selten sind.
+- **Multiverse Ending Checks** (standardmäßig aus): jedes Ende schickt einen Check. Flagship und das wahre Ende
+  sind normale Checks, Nexus, HER, The One Who Rhymes, Chaos und der königliche Raub nur Füllgegenstände.
+- **Multiverse Ship Quest Checks** (standardmäßig aus): die Quest abzuschließen, die ein Multiverse-Schiff
+  freischaltet, schickt einen Check für dieses Schiff. Nur Füllgegenstände, das Schiff selbst kommt weiter von
+  Archipelago.
 
 Multiverse-Runs dauern länger als im Grundspiel: Rechne mit mehr Zeit, als die Presets angeben.
 

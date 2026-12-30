@@ -41,6 +41,11 @@ Active **Multiverse**. Dans le créateur d'options, c'est le premier groupe.
   **Shop Augments** peut prendre les 22 augmentations de Multiverse.
 - **Multiverse Achievement Checks** ajoute 26 succès de Multiverse (Accomplishments et Special Events) comme
   checks. Ils ne contiennent que du remplissage ou des pièges, car certains sont longs ou rares.
+- **Multiverse Ending Checks** (désactivé par défaut) : chaque fin envoie un check. Le Flagship et la vraie fin
+  sont des checks normaux, Nexus, HER, The One Who Rhymes, Chaos et le casse royal ne contiennent que du
+  remplissage.
+- **Multiverse Ship Quest Checks** (désactivé par défaut) : finir la quête qui débloque un vaisseau Multiverse
+  envoie un check pour ce vaisseau. Remplissage seulement, le vaisseau lui-même vient toujours d'Archipelago.
 
 Les runs Multiverse sont plus longues que celles du jeu de base : compte plus de temps que ce que disent les
 presets.

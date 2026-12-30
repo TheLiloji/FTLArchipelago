@@ -41,6 +41,10 @@ Attiva **Multiverse**. Nell'Options Creator è il primo gruppo.
   può prendere tutti i 22 potenziamenti di Multiverse.
 - **Multiverse Achievement Checks** aggiunge 26 obiettivi di Multiverse (Accomplishments e Special Events) come
   check. Contengono solo riempitivi o trappole, perché alcuni sono lunghi o rari.
+- **Multiverse Ending Checks** (disattivato di default): ogni finale manda un check. Il Flagship e il vero finale
+  sono check normali, Nexus, HER, The One Who Rhymes, Chaos e il furto reale contengono solo riempitivi.
+- **Multiverse Ship Quest Checks** (disattivato di default): finire la missione che sblocca una nave di Multiverse
+  manda un check per quella nave. Solo riempitivi, la nave arriva sempre da Archipelago.
 
 Le partite Multiverse sono più lunghe di quelle del gioco base: conta più tempo di quello indicato dai preset.
 
