@@ -753,7 +753,7 @@ end)
 test("crew link: a renamed crew member stands for no one, and a free one takes the player", function()
     local sent = crewLinkRun("crew_link")
     local member = crewNamed("Berserker")
-    member._name = "Bob"
+    member:SetName({ data = "Bob" })
     sim.tick(60)
     equals(member:GetName(), "Bob", "the name the player chose stays")
     check(crewNamed("Berserker") ~= nil, "Berserker went to a free crew member")
@@ -762,10 +762,33 @@ test("crew link: a renamed crew member stands for no one, and a free one takes t
     sent.restore()
 end)
 
+test("crew link: a continued run shows long names cut short, the link stays with the same crew member", function()
+    local sent = crewLinkRun("crew_link")
+    local berserker = crewNamed("Berserker")
+    -- What FTL does when it loads the saved run: the short name for show, the whole one kept aside.
+    for i = 0, sim.player.vCrewList:size() - 1 do
+        local member = sim.player.vCrewList[i]
+        if #member._name > 8 then member._name = member._name:sub(1, 7) .. "." end
+    end
+    sim.clearLog()
+    sim.tick(120)
+    equals(berserker:GetName(), "Berserk.", "FTL shows the short name")
+    check(not sim.logged("now stands for"), "the link did not move to someone else")
+    local named = 0
+    for i = 0, sim.player.vCrewList:size() - 1 do
+        if apCrewFullName(sim.player.vCrewList[i]) == "Berserker" then named = named + 1 end
+    end
+    equals(named, 1, "one Berserker aboard, never two")
+    dies(berserker)
+    equals(#sent.to, 1, "the death still goes")
+    equals(sent.to[1].slot, 3, "to Berserker")
+    sent.restore()
+end)
+
 test("crew link: a crew member FTL named like a player is not linked", function()
     local sent = crewLinkRun("crew_link")
     local lookalike = crewNamed("Lio")
-    lookalike._name = "Nina"
+    lookalike:SetName({ data = "Nina" })
     dies(crewNamed("Nina"))
     sent.to = {}
     dies(lookalike)
