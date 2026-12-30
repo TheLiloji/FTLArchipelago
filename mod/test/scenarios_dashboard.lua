@@ -703,6 +703,24 @@ test("dashboard: the journal colours each item by its Archipelago class, guessed
     closeDashboard()
 end)
 
+test("journal: the colour legend never runs over the title, in every language", function()
+    sim.startRun(true)
+    for _, lang in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(lang, "test")
+        openDashboard("journal")
+        local title = apUi.upper(apT("dash.journal.items"))
+        local titleEnd, legendX = nil, nil
+        for _, draw in ipairs(sim.draws) do
+            if draw.text == title and titleEnd == nil then titleEnd = draw.x + apUi.width(draw.size, draw.text) end
+            if draw.text == apT("dash.class.p") and legendX == nil then legendX = draw.x end
+        end
+        check(titleEnd ~= nil, lang .. ": the title is drawn")
+        check(legendX == nil or legendX > titleEnd + 8, lang .. ": the legend starts past the title, or is left out")
+        closeDashboard()
+    end
+    apLangSet("en", "test")
+end)
+
 test("journal: an item's class survives a restart, and a journal saved before classes still loads", function()
     sim.startRun(true)
     sim.durable = {}
