@@ -1468,6 +1468,11 @@ def apply_sector_floor(options: FTLOptions, sectors: Iterable[int]) -> tuple[int
     return tuple(sector for sector in sectors if floor <= sector <= ceiling)
 
 
+def layout_named(key: str) -> data.Layout | None:
+    """The layout a victory_layouts entry names, by its display name or short name."""
+    return _LAYOUT_BY_DISPLAY.get(key) or _LAYOUT_SHORT_NAMES.get(key)
+
+
 def goal_layouts(options: FTLOptions) -> tuple[str, ...] | None:
     if options.goal != Goal.option_victory_selection:
         return None

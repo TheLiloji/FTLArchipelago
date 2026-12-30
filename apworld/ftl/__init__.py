@@ -209,6 +209,7 @@ class FTLWorld(World):
     def _keep_required_layouts(self, warn) -> None:
         """Random or weighted options can leave out a layout the seed needs, or name a victory layout that
         ship_layouts does not reach: the exclusion is dropped and ship_layouts widened, with a warning."""
+        self._keep_victory_layouts_of_this_game(warn)
         goal = options.goal_layouts(self.options) or ()
         required = {self.start_ship.blueprint, *locations.always_unlocked(self.options), *goal}
         dropped = sorted(key for key in self.options.excluded_layouts.value
@@ -226,6 +227,24 @@ class FTLWorld(World):
                      self.options.ship_layouts.current_key,
                      options.ShipLayouts.name_lookup[needed])
                 self.options.ship_layouts.value = needed
+
+    def _keep_victory_layouts_of_this_game(self, warn) -> None:
+        """Random options can name base game layouts in victory_layouts under Multiverse, or Multiverse ones without
+        it: they are left out with a warning, and with none left the goal counts victories instead."""
+        if self.options.goal != options.Goal.option_victory_selection:
+            return
+        pool = {layout.blueprint for layout in (data.MV_LAYOUTS if locations.multiverse(self.options)
+                                                 else data.LAYOUTS)}
+        foreign = sorted(key for key in self.options.victory_layouts.value
+                         if options.layout_named(key) is not None and options.layout_named(key).blueprint not in pool)
+        if not foreign:
+            return
+        warn("FTL (%s): victory_layouts named %s, which this game does not play (%s): left out.", self.player_name,
+             ", ".join(foreign), "Multiverse" if locations.multiverse(self.options) else "the base game")
+        self.options.victory_layouts.value = {key for key in self.options.victory_layouts.value if key not in foreign}
+        if not self.options.victory_layouts.value:
+            warn("FTL (%s): no layout left in victory_layouts: goal set to victory_count.", self.player_name)
+            self.options.goal.value = options.Goal.option_victory_count
 
     def _restore_option(self, name: str, value: Any) -> None:
         """Universal Tracker: an option back to the value the seed was made with. Generation can take it past what

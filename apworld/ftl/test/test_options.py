@@ -1266,3 +1266,23 @@ class TestCumulativeCombatChecks(FTLTestBase):
         self.assertFalse(any("Sector 2 fight" in name for name in names), "no per-sector ones")
         self.assertEqual(self.world.fill_slot_data()["options"]["combat_checks_mode"], 2,
                          "the mod is told to count across runs")
+
+
+class TestBaseGameVictoryLayoutsUnderMultiverse(FTLTestBase):
+    """Random options can name a base game layout in victory_layouts under Multiverse: it is left out, and with
+    nothing left the goal counts victories, instead of refusing the seed."""
+
+    options = {"multiverse": True, "goal": "victory_selection", "victory_layouts": ["Zoltan Cruiser B"]}
+
+    def test_the_seed_generates_and_counts_victories(self) -> None:
+        self.assertEqual(self.world.options.goal.value, options.Goal.option_victory_count)
+        self.assertEqual(self.world.options.victory_layouts.value, set())
+
+
+class TestMixedVictoryLayoutsUnderMultiverse(FTLTestBase):
+    options = {"multiverse": True, "goal": "victory_selection",
+               "victory_layouts": ["Zoltan Cruiser B", data.MV_LAYOUTS[0].display]}
+
+    def test_only_the_multiverse_layout_stays(self) -> None:
+        self.assertEqual(self.world.options.goal.value, options.Goal.option_victory_selection)
+        self.assertEqual(options.goal_layouts(self.world.options), (data.MV_LAYOUTS[0].blueprint,))
