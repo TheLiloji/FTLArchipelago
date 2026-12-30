@@ -192,8 +192,19 @@ std::string Client::CrewBoxes() const
 {
     CApp* app = G_->GetCApp();
     if (app == nullptr || app->gui == nullptr) return std::string();
-    // The end screen and its credits cover the boxes: nothing to mark there.
-    if (app->gui->gameOverScreen.bOpen || app->gui->gameOverScreen.bShowingCredits) return std::string();
+    // One rule for every window FTL draws over the crew boxes (pause menu, options, ship and store screens,
+    // events, the map, the end screen and its credits): while one is open, nothing is marked. The marks are drawn
+    // after FTL's whole interface, so they would show through it.
+    CommandGui* gui = app->gui;
+    if (gui->bHideUI || gui->choiceBox.bOpen || gui->menuBox.bOpen || gui->optionsBox.bOpen
+        || gui->gameOverScreen.bOpen || gui->gameOverScreen.bShowingCredits || gui->shipScreens.bOpen
+        || gui->storeScreens.bOpen || gui->inputBox.bOpen || gui->leaveCrewDialog.bOpen
+        || (gui->starMap != nullptr && gui->starMap->bOpen)) {
+        return std::string();
+    }
+    for (FocusWindow* window : gui->focusWindows) {
+        if (window != nullptr && window->bOpen) return std::string();
+    }
     std::string out;
     for (CrewBox* box : app->gui->crewControl.crewBoxes) {
         if (box == nullptr || box->pCrew == nullptr) continue;
