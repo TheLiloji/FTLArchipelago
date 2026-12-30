@@ -7388,6 +7388,66 @@ test("after a won run, a new run: the weapons still waiting all come aboard as r
     end
 end)
 
+-- The same items, sent while there is no run to put them in: at the main menu before a new game, or on an end screen
+-- before REJOUER. Both must end the same, nothing lost, nothing twice.
+local function itemsBetweenRuns(endTheRun)
+    apShopForgetSeed()
+    apShopForgetOwed(_G.apSeedFingerprint and apSeedFingerprint() or 0)
+    apFillerResetForTesting()
+    _G.apShopConfig.deliver = true
+    _G.apInventory.shopAvailability = {}
+    local marked = {}
+    local restore = stub("apNetItemDelivered", function(index) marked[index] = (marked[index] or 0) + 1 return true end)
+    local items = { "BEAM_2", "LASER_BURST_3", "MISSILES_2", "DEFENSE_1", "COMBAT_1", "SCRAP_COLLECTOR" }
+    endTheRun()
+    for i, bp in ipairs(items) do
+        apQueueItem({ kind = "shop", bp = bp, display = bp, index = 300 + i })
+    end
+    apQueueItem({ kind = "crew", race = "engi", display = "Engi", index = 400 })
+    sim.tick(250)
+    sim.player.bDestroyed = false
+    sim.startRun(true)
+    sim.tick(250)
+    sim.jumpArrive()
+    sim.tick(250)
+    restore()
+    local result = { pending = #apFillerPendingForTesting(), aboard = sim.delivered(), shop = {} }
+    for i, bp in ipairs(items) do
+        result.shop[bp] = (_G.apInventory.shopAvailability or {})[bp]
+        result[bp] = marked[300 + i]
+    end
+    result.crew = marked[400]
+    return result
+end
+
+test("items sent between runs: REJOUER after a game over or a victory ends like a new game from the menu", function()
+    local fromMenu = itemsBetweenRuns(function()
+        sim.startRun(true)
+        sim.started = false
+    end)
+    local afterLoss = itemsBetweenRuns(function()
+        sim.startRun(true)
+        sim.tick(30)
+        sim.player.bDestroyed = true
+        sim.tick(30)
+    end)
+    local afterWin = itemsBetweenRuns(function()
+        sim.startRun(true)
+        sim.tick(30)
+        sim.gameEvent("BOSS_DESTROYED")
+    end)
+    equals(fromMenu.pending, 0, "from the menu, nothing left waiting")
+    for name, other in pairs({ ["game over"] = afterLoss, victory = afterWin }) do
+        equals(other.pending, fromMenu.pending, name .. ": as many items waiting as from the menu")
+        equals(other.aboard, fromMenu.aboard, name .. ": as much equipment aboard as from the menu")
+        for bp, copies in pairs(fromMenu.shop) do
+            equals(other.shop[bp], copies, name .. ": " .. bp .. " opened in the shop the same way")
+            equals(other[bp], 1, name .. ": " .. bp .. " counted once")
+        end
+        equals(other.crew, 1, name .. ": the crew member counted once")
+    end
+end)
+
 test("a crew just lost gets no item while the loss waits out a teleport: a recruit would bring the run back", function()
     sim.startRun(true)
     sim.tick(30)
