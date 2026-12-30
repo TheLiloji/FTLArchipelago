@@ -520,6 +520,9 @@ end
 
 local function reloadConsumed()
     local fingerprint = _G.apSeedFingerprint and _G.apSeedFingerprint() or 0
+    -- The names seen before this connection: a server that comes back with fewer is told apart by them.
+    state.sessionNames = state.itemNames
+    state.sessionNames.key = apNetSlotKey("ap_items_sig_" .. tostring(fingerprint or 0))
     state.itemNames = {}
     state.consumedUntil = consumedFor(fingerprint) - 1
     state.delivered = loadDelivered(fingerprint)
@@ -799,7 +802,8 @@ local function batchNames()
 end
 
 forgetStaleItems = function()
-    if state.consumedUntil < 0 or not _G.apNetRecallText then
+    -- Nothing consumed yet can still mean items seen this session and waiting to be delivered.
+    if (state.consumedUntil < 0 and state.lastItemIndex < 0) or not _G.apNetRecallText then
         return
     end
     local names, count = batchNames()
@@ -817,23 +821,43 @@ forgetStaleItems = function()
     -- start of the one consumed here. Its items are all replays (scrap is not given twice) and the inventory is
     -- built again from them, as at a launch: archives and levels match the server's list, and an item it lost
     -- and sends again later comes as a new one.
+    -- The list can also be shorter than what this session already saw without being shorter than what was
+    -- consumed (archives, items waiting for a run): the index of the last item seen would then swallow the
+    -- next items the server sends, as replays of the lost ones.
+    local wentBack = count <= state.lastItemIndex
     local kept = state.consumedNames
-    if stale and count > 0 and kept ~= nil and kept.key == signatureKey(fingerprint) and kept[count - 1] ~= nil then
+    if kept ~= nil and kept.key ~= signatureKey(fingerprint) then kept = nil end
+    local session = state.sessionNames
+    if session ~= nil and session.key ~= signatureKey(fingerprint) then session = nil end
+    local function known(index)
+        return (kept and kept[index]) or (session and session[index])
+    end
+    if (stale or wentBack) and count > 0 and known(count - 1) ~= nil then
         local samePrefix = true
         for index = 0, count - 1 do
-            if names[index] ~= kept[index] then samePrefix = false break end
+            local name = known(index)
+            if name ~= nil and names[index] ~= name then samePrefix = false break end
         end
         if samePrefix then
-            netLog(string.format("the server came back with %d of the %d items consumed here: it lost the last "
-                .. "ones (killed before saving), its list is taken as it is and nothing is credited twice", count, consumed))
-            state.consumedUntil = count - 1
+            netLog(string.format("the server came back with %d items, %d were consumed and %d seen here: it lost the "
+                .. "last ones (killed before saving), its list is taken as it is and nothing is credited twice",
+                count, consumed, state.lastItemIndex + 1))
+            state.consumedUntil = math.min(state.consumedUntil, count - 1)
+            local delivered = {}
+            for index in pairs(state.delivered) do
+                if index < count then delivered[index] = true end
+            end
             if _G.apInventoryClear then pcall(_G.apInventoryClear) end
             state.lastItemIndex = -1
-            state.delivered = {}
-            state.deliveredSaved = false
-            writeMeta(consumedKey(fingerprint), count)
-            apNetRememberText(deliveredKey(fingerprint), "")
-            writeSignature(fingerprint, count)
+            -- Clearing the inventory forgets the names seen this session, the one at index 0 included, which
+            -- has already gone by: put the server's list back, or the next signature misses it and the next cut
+            -- is taken for another game.
+            state.itemNames = {}
+            for index = 0, count - 1 do state.itemNames[index] = names[index] end
+            state.delivered = delivered
+            writeMeta(consumedKey(fingerprint), state.consumedUntil + 1)
+            saveDelivered(fingerprint)
+            writeSignature(fingerprint, state.consumedUntil + 1)
             return
         end
     end
