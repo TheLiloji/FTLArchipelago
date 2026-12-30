@@ -846,10 +846,33 @@ test("crew link both: the last death sends one death to everyone and none to its
     sent.restore()
 end)
 
-test("crew link: a lost run sends nothing without crew_link_both", function()
+test("crew link: a destroyed ship sends each linked crew member's death to their player, nothing for everyone", function()
     local sent = crewLinkRun("crew_link")
     apDeathLinkOnRunEnd("destroyed", "hull destroyed")
     equals(sent.all, 0, "crew_link only follows the crew")
+    equals(#sent.to, 2, "Berserker and Nina were aboard")
+    sim.tick(120)
+    equals(#sent.to, 2, "and nobody is counted twice afterwards")
+    sent.restore()
+end)
+
+test("crew link: the whole crew dying at once, the last deaths at the end screen still go, a taken-over link too", function()
+    local sent = crewLinkRun("crew_link")
+    dies(crewNamed("Nina"))
+    equals(sent.to[1].slot, 2, "Nina's death goes to Nina")
+    local heir = crewNamed("Nina")
+    check(heir ~= nil, "a free crew member took Nina's place")
+    sim.tick(60 * 11)
+    -- Everyone falls at once: the end screen comes before the crew check sees them dead.
+    for i = 0, sim.player.vCrewList:size() - 1 do sim.player.vCrewList[i].health.first = 0 end
+    apDeathLinkOnRunEnd("crew", "no living crew left")
+    local slots = {}
+    for _, entry in ipairs(sent.to) do slots[#slots + 1] = entry.slot end
+    table.sort(slots)
+    equals(table.concat(slots, ","), "2,2,3", "Berserker's, and the new Nina's: each once")
+    equals(sent.all, 0, "nothing for everyone")
+    sim.tick(120)
+    equals(#sent.to, 3, "nothing more afterwards")
     sent.restore()
 end)
 
