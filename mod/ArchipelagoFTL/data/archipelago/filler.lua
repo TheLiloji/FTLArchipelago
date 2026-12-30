@@ -894,7 +894,8 @@ function apDeliverPending()
     tellWaitJump()
     local counts = runCounts()
     local inRun = safeToDeliver() and counts
-    if not inRun and counts and not noRunStarted() and _G.apShopKeepOwed then
+    local runOver = _G.apRunOver ~= nil and apRunOver()
+    if not inRun and counts and not noRunStarted() and not runOver and _G.apShopKeepOwed then
         for _, descriptor in ipairs(pending) do
             if descriptor.kind == "shop" and not descriptor.isReplay and not descriptor.keptOwed then
                 descriptor.keptOwed = true
@@ -906,7 +907,9 @@ function apDeliverPending()
         if inRun or SHIPLESS_KINDS[descriptor.kind] == true then
             return true
         end
-        if CATALOG_KINDS[descriptor.kind] and (noRunStarted() or not counts) then
+        -- On an end screen (REJOUER comes next) as at the main menu: a weapon, drone or crew member opens the shop
+        -- and the run start menu, it is not carried into the next run's cargo.
+        if CATALOG_KINDS[descriptor.kind] and (noRunStarted() or not counts or runOver) then
             descriptor.noDelivery = true
             return true
         end
