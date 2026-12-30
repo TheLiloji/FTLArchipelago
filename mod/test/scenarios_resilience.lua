@@ -1873,6 +1873,43 @@ test("a seed made with another apworld version says so once, an older seed witho
     applySeed({})
 end)
 
+test("a seed from another apworld version stays written on the home card and in the TAB, not only in a message", function()
+    apContractResetForTesting()
+    apConnectResetForTesting()
+    apInventoryClear()
+    applySeed({ seed_name = "VERSIONS5", world_version = "0.6.9", goal = { kind = "victories", count = 3 } })
+    local line = apT("contract.version_mismatch", { seed = "0.6.9", mod = apModVersion:match("^(%d+%.%d+%.%d+)") })
+    equals(apVersionMismatchText(), line, "the line is kept")
+    sim.renderMenu()
+    check(sim.drawnParagraph(line), "the connected home card says it")
+    for _ = 1, 3000 do sim.renderMenu() end
+    check(sim.drawnParagraph(line), "and still says it a minute later")
+    sim.startRun(true)
+    if not apDashboardOpen() then apToggleHud() end
+    apDashboardPage("overview")
+    sim.renderGui()
+    check(sim.drawnText(apT("dash.goal.version", apVersionMismatch())), "the TAB's goal card says it too")
+    apToggleHud()
+    applySeed({ seed_name = "VERSIONS6", world_version = apModVersion })
+    equals(apVersionMismatchText(), nil, "a seed of the same version: no line")
+    applySeed({})
+end)
+
+test("toasts: a message with no room under the home card waits instead of running out unseen", function()
+    apNotifyResetForTesting()
+    apNotifyPlaceMenu()
+    local saved = _G.apHomeStackBottom
+    _G.apHomeStackBottom = 540
+    apNotifyWarning("a warning nobody could see")
+    for _ = 1, 3000 do apDrawToasts() end
+    equals(#apToastsForTesting(), 1, "still waiting after a minute with no room")
+    _G.apHomeStackBottom = 200
+    for _ = 1, 3000 do apDrawToasts() end
+    equals(#apToastsForTesting(), 0, "shown once there is room, then gone")
+    _G.apHomeStackBottom = saved
+    apNotifyPlaceRun()
+end)
+
 test("an AP STORE package's bubble has no weapon stats, a real weapon keeps them", function()
     local package = { name = "AP_GIFT_2", desc = { description = { data = "Next packages: sector 3", isLiteral = true } } }
     local laser = { name = "LASER_BURST_2", desc = { description = { data = "A laser", isLiteral = false } } }

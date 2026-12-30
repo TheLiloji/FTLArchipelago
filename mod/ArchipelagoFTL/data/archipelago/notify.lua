@@ -98,6 +98,7 @@ function apDrawToasts()
     if area == "menu" then
         y = math.max(AREA.menu.top, (_G.apHomeStackBottom or 0) + 8)
     end
+    for _, toast in ipairs(toasts) do toast.shown = false end
     for index = #toasts, 1, -1 do
         local toast = toasts[index]
         local h = toastHeight(toast.text, w - 24)
@@ -110,6 +111,7 @@ function apDrawToasts()
         ui.rect(x, top, w, h, "window", (area == "menu" and 0.7 or 0.92) * alpha)
         ui.rect(x, top, 2, h, toast.tone, alpha)
         ui.wrapped(10, x + 14, top + 6, w - 24, "text", toast.text, alpha)
+        toast.shown = true
         if area == "menu" then
             y = y + h + TOAST.gap
         else
@@ -118,7 +120,10 @@ function apDrawToasts()
     end
     local step = frameSeconds()
     for index = #toasts, 1, -1 do
-        toasts[index].age = toasts[index].age + step
+        -- A message with no room under the home card waits for its turn (or for the run) instead of running out unseen.
+        if toasts[index].shown or area ~= "menu" then
+            toasts[index].age = toasts[index].age + step
+        end
         if toasts[index].age >= toasts[index].life then
             table.remove(toasts, index)
         end

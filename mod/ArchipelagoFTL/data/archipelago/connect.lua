@@ -437,6 +437,12 @@ local function statusRows(w)
             rows[#rows + 1] = { text = piece, font = 9, tone = "warn", h = 15 }
         end
     end
+    local mismatch = _G.apVersionMismatchText and apVersionMismatchText() or nil
+    if mismatch ~= nil then
+        for _, piece in ipairs(ui.lines(9, mismatch, w, 4)) do
+            rows[#rows + 1] = { text = piece, font = 9, tone = "warn", h = 15 }
+        end
+    end
     if _G.apSeedSummaryLine then
         rows[#rows + 1] = { kind = "gap", h = 6 }
         rows[#rows + 1] = { text = apSeedSummaryLine(), font = 9, tone = "dim", h = 15 }
