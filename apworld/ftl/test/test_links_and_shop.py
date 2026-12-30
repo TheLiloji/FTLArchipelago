@@ -476,6 +476,8 @@ class TestAnUsualShopIsNotAnnounced(FTLTestBase):
 
 class TestItemClassesForTheJournal(FTLTestBase):
     options = {"trap_chance": 30}
+    # About ten filler slots at 30 %: one draw in fifty has no trap at all (seen on Windows). A seed with one.
+    fixed_seed = 1
 
     def test_each_item_tells_the_mod_its_class_in_this_seed(self) -> None:
         descriptors = self.world.fill_slot_data()["items"]

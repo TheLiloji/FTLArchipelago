@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from BaseClasses import CollectionState
 from Fill import distribute_items_restrictive
 from test.bases import WorldTestBase
@@ -10,6 +12,26 @@ from .. import FTLWorld, data
 class FTLTestBase(WorldTestBase):
     game = data.GAME_NAME
     world: FTLWorld
+    # A fixed multiworld seed for a test that needs a given draw; FTL_TEST_SEED replays a failure seen elsewhere.
+    fixed_seed: int | None = None
+
+    def world_setup(self, seed: int | None = None) -> None:
+        if seed is None:
+            seed = self.fixed_seed
+        if seed is None and os.environ.get("FTL_TEST_SEED"):
+            seed = int(os.environ["FTL_TEST_SEED"])
+        super().world_setup(seed)
+
+    # A failure names the multiworld seed, so a random draw that breaks a test can be replayed (FTL_TEST_SEED=...).
+    def _callTestMethod(self, method) -> None:
+        try:
+            super()._callTestMethod(method)
+        except AssertionError as error:
+            multiworld = getattr(self, "multiworld", None)
+            seed = getattr(multiworld, "seed", None)
+            if seed is None:
+                raise
+            raise AssertionError(f"{error} [multiworld seed {seed}, replay with FTL_TEST_SEED={seed}]") from error
 
     def addressed_locations(self):
         return [

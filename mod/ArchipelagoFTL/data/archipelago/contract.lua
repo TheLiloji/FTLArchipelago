@@ -34,6 +34,8 @@ end
 -- (a wrong one left in the launcher) still loads, but options may not mean the same. Said once per seed.
 -- Older seeds do not send their version: nothing is said.
 local versionWarned = nil
+-- Kept for the home card and the TAB: a message alone scrolled away unseen under the home card (Alfred).
+local versionMismatch = nil
 
 local function versionCore(text)
     return tostring(text or ""):match("^(%d+%.%d+%.%d+)")
@@ -42,8 +44,10 @@ end
 function warnVersion(worldVersion)
     local seedCore, modCore = versionCore(worldVersion), versionCore(_G.apModVersion)
     if seedCore == nil or modCore == nil or seedCore == modCore then
+        versionMismatch = nil
         return false
     end
+    versionMismatch = { seed = seedCore, mod = modCore }
     local key = tostring(state.seedName) .. "|" .. seedCore
     if versionWarned == key then
         return true
@@ -54,6 +58,19 @@ function warnVersion(worldVersion)
         _G.apNotifyWarning(apT("contract.version_mismatch", { seed = seedCore, mod = modCore }))
     end
     return true
+end
+
+-- The warning line while the connected seed comes from another apworld version, else nil.
+function apVersionMismatch()
+    if versionMismatch == nil or not state.connected then
+        return nil
+    end
+    return { seed = versionMismatch.seed, mod = versionMismatch.mod }
+end
+
+function apVersionMismatchText()
+    local versions = apVersionMismatch()
+    return versions and apT("contract.version_mismatch", versions) or nil
 end
 
 local function refuse(reason)

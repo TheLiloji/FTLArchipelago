@@ -630,11 +630,16 @@ local function drawGoalCard(x, y, w, h)
     local font = ui.fittingFont({ 18, 12 }, w - 32, goal.headline)
     text(font, x + 16, y + 30, w - 32, goal.reached and "good" or "title", goal.headline)
     local lineY = y + 60
+    -- Warnings first: the card has room for two or three lines above its gauges, the goal's details come after.
     local lines = {}
-    for _, line in ipairs(goal.lines) do lines[#lines + 1] = line end
     if _G.apAdvancedEditionOff and apAdvancedEditionOff() then
         lines[#lines + 1] = { text = apT("hud.advanced_off"), tone = "warn" }
     end
+    local versions = _G.apVersionMismatch and apVersionMismatch() or nil
+    if versions ~= nil then
+        lines[#lines + 1] = { text = apT("dash.goal.version", versions), tone = "warn" }
+    end
+    for _, line in ipairs(goal.lines) do lines[#lines + 1] = line end
     local gauges = goal.archives and 2 or 1
     local gaugeTop = y + h - 8 - gauges * 18
     for _, line in ipairs(lines) do
@@ -857,9 +862,9 @@ end
 
 -- A line too wide for the card wraps onto a second one (translations run longer than English).
 local function runLineHeight(line, w)
-    -- Words break early: a line counts as full a little before the card's width.
-    local lines = math.max(1, math.ceil(width(10, apT(line.key, line.params)) / math.max(40, (w - 32) * 0.85)))
-    return 20 + (lines - 1) * 14
+    -- Counted the way FTL wraps them: an estimate from the width let a three-line entry touch the next one.
+    local lines = ui.lineCount(10, math.max(40, w - 32), apT(line.key, line.params))
+    return 20 + (lines - 1) * math.max(14, ui.lineHeight(10, 14))
 end
 
 local function runCardHeight(lines, w)
@@ -1014,7 +1019,8 @@ local function drawOverview(x, y, w, h)
     nextY = nextY + linksH - OVERLAP
     local lines = runLines()
     if #lines > 0 then
-        local runH = runCardHeight(lines, rw) + 46
+        -- Measured at the width the lines are drawn at, inside the pane's rim.
+        local runH = runCardHeight(lines, rw - 2 * PANE_RIM + 8) + 46
         drawRunCard(rx, nextY, rw, runH, lines)
         nextY = nextY + runH - OVERLAP
     end
