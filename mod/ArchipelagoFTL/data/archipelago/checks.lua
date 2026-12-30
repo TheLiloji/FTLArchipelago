@@ -854,9 +854,10 @@ script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
     end
 end)
 
-script.on_init(function()
+-- Not at the beacon a run starts at: Multiverse offers a blue choice there in every run (its database).
+script.on_init(function(newGame)
     blueBox = nil
-    blueCountedHere = false
+    blueCountedHere = newGame == true
 end)
 
 script.on_internal_event(Defines.InternalEvents.JUMP_ARRIVE, function(shipManager)
