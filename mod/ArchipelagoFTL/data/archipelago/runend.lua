@@ -42,6 +42,10 @@ function apRunOver()
     if run.goesOn then
         return false
     end
+    -- Nobody alive aboard either ship: FTL may already show its game over while the crew loss waits out a teleport.
+    if not run.ended and (run.crewZero or 0) > 0 then
+        return true
+    end
     return run.ended == true and (run.cause == "victory" or run.cause == "crew" or run.cause == "destroyed")
 end
 
@@ -183,6 +187,7 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
             run.crewZero = 0
         elseif run.crewSeen then
             if cloneBayWaiting(player) then
+                run.crewZero = 0
                 if not run.cloneLogged then
                     run.cloneLogged = true
                     endLog("no living crew, but the Clone Bay brings some back: the run goes on")
