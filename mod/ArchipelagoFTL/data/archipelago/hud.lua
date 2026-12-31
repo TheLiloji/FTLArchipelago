@@ -72,7 +72,7 @@ local function snapshot()
     return info
 end
 
-local function summary(withoutChecks)
+local function summaryParts(withoutChecks)
     local info = snapshot()
     local parts = {}
 
@@ -90,11 +90,12 @@ local function summary(withoutChecks)
     end
     parts[#parts + 1] = apT("hud.summary.start_levels", { levels = levels })
 
-    return table.concat(parts, "   ")
+    return parts
 end
 
-function apSeedSummaryLine()
-    return summary(true)
+-- The seed's summary, piece by piece, for a window that puts them on more than one line.
+function apSeedSummaryParts()
+    return summaryParts(true)
 end
 
 local function shipList(layouts)

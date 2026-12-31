@@ -454,9 +454,19 @@ local function statusRows(w)
             rows[#rows + 1] = { text = piece, font = small, tone = "warn", h = smallH }
         end
     end
-    if _G.apSeedSummaryLine then
+    if _G.apSeedSummaryParts then
         rows[#rows + 1] = { kind = "gap", h = 6 }
-        rows[#rows + 1] = { text = apSeedSummaryLine(), font = small, tone = "dim", h = smallH }
+        -- Whole parts on each line: a long translation goes on to a second line instead of being cut.
+        local line = nil
+        for _, part in ipairs(apSeedSummaryParts()) do
+            local joined = line and (line .. "   " .. part) or part
+            if line ~= nil and ui.width(small, ui.glyphs(small, joined)) > w then
+                rows[#rows + 1] = { text = line, font = small, tone = "dim", h = smallH }
+                joined = part
+            end
+            line = joined
+        end
+        if line ~= nil then rows[#rows + 1] = { text = line, font = small, tone = "dim", h = smallH } end
     end
     return rows
 end
@@ -506,9 +516,14 @@ local function geometry()
     for _, row in ipairs(rows) do linesH = linesH + row.h end
     local leaveWords = { apT(_G.apSoloEnabled and "connect.solo.stop" or "connect.disconnect") }
     if profilesOn() then leaveWords[2] = apT("saves.button") end
-    -- Both words on one line when they fit whole, else one under the other.
-    local stacked = #leaveWords > 1 and not ui.menuRowFits(leaveWords, w)
-    local leaveH = BUTTON_H + (stacked and BUTTON_H + 6 or 0)
+    -- Both words on one line when they fit whole, in the smaller button font if need be (French under Multiverse,
+    -- whose button font is wider), else one under the other with a little more room above the frame.
+    local leaveFont = nil
+    if #leaveWords > 1 and not ui.menuRowFits(leaveWords, w) and ui.menuRowFits(leaveWords, w, ui.FONT_BUTTON_SMALL) then
+        leaveFont = ui.FONT_BUTTON_SMALL
+    end
+    local stacked = #leaveWords > 1 and leaveFont == nil and not ui.menuRowFits(leaveWords, w)
+    local leaveH = BUTTON_H + (stacked and BUTTON_H + 10 or 0)
     local statusWellH = PAD + 18 + 10 + linesH + 12 + leaveH + PAD - 2
     local statusH = HEADER + statusWellH + ui.GAME_RIM
     g.status = { x = WINDOW.x, y = top, w = WINDOW.w, h = statusH }
@@ -521,7 +536,7 @@ local function geometry()
         local _, under = ui.menuRow({ leaveWords[2] }, x, buttonsY + BUTTON_H + 6, w, BUTTON_H)
         g.savesStatus = under[1]
     else
-        g.statusFont, areas = ui.menuRow(leaveWords, x, buttonsY, w, BUTTON_H)
+        g.statusFont, areas = ui.menuRow(leaveWords, x, buttonsY, w, BUTTON_H, leaveFont)
         g.leave = areas[1]
         g.savesStatus = areas[2] or { x = -100, y = -100, w = 0, h = 0 }
     end
