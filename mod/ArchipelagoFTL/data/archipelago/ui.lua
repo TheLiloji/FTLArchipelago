@@ -42,18 +42,11 @@ end
 
 -- Multiverse ships its own fonts 5, 10 and 13, without the letters English does not use (ß ü í á ò ã...). Font 0
 -- has them but is bigger, with lines that overlap: layouts made for font 10 broke. So under Multiverse, outside
--- English, 5 is written in 6 and 13 in 12 (same sizes, every letter), and font 10, which has no twin, writes its
--- accented letters plain (é as e, ü as ue, ß as ss): the text keeps the size every layout was made for.
+-- English, 5 is written in 6 and 13 in 12 (same sizes, every letter). Font 10 has no twin: the Multiverse build
+-- ships its own fonts/JustinFont10.font, Multiverse's font with the missing letters taken from the base game
+-- (mod/tools/merge_mv_font.py). Only the letters that neither font has are still written plain.
 local TWIN_FONTS = { [5] = 6, [13] = 12 }
-local PLAIN = {
-    ["à"] = "a", ["â"] = "a", ["á"] = "a", ["ã"] = "a", ["ä"] = "ae", ["ç"] = "c", ["é"] = "e", ["è"] = "e",
-    ["ê"] = "e", ["ë"] = "e", ["í"] = "i", ["ì"] = "i", ["î"] = "i", ["ï"] = "i", ["ñ"] = "n", ["ó"] = "o",
-    ["ò"] = "o", ["ô"] = "o", ["õ"] = "o", ["ö"] = "oe", ["ú"] = "u", ["ù"] = "u", ["û"] = "u", ["ü"] = "ue",
-    ["ß"] = "ss", ["À"] = "A", ["Â"] = "A", ["Á"] = "A", ["Ã"] = "A", ["Ä"] = "Ae", ["Ç"] = "C", ["É"] = "E",
-    ["È"] = "E", ["Ê"] = "E", ["Ë"] = "E", ["Í"] = "I", ["Î"] = "I", ["Ñ"] = "N", ["Ó"] = "O", ["Ô"] = "O",
-    ["Õ"] = "O", ["Ö"] = "Oe", ["Ú"] = "U", ["Ù"] = "U", ["Û"] = "U", ["Ü"] = "Ue", ["¿"] = "", ["¡"] = "",
-    ["º"] = "o", ["ª"] = "a", ["œ"] = "oe", ["Œ"] = "OE",
-}
+local PLAIN = { ["º"] = "o", ["ª"] = "a" }
 local function multiverse()
     return _G.apGameName == "FTL Multiverse"
 end
@@ -68,11 +61,11 @@ function ui.font(font, value)
     return font
 end
 
--- The text as the font can write it: under Multiverse, font 10 loses its accents rather than letters.
+-- The text as the font can write it: under Multiverse, font 10 writes plain the few letters it lacks.
 function ui.glyphs(font, value)
     value = tostring(value)
     if font == 10 and multiverse() and value:find("[\128-\255]") then
-        return (value:gsub("[\194-\197][\128-\191]", function(letter) return PLAIN[letter] end))
+        return (value:gsub("[\194-\197][\128-\191]", function(letter) return PLAIN[letter] or letter end))
     end
     return value
 end
