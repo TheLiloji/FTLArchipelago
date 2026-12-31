@@ -28,6 +28,14 @@ local function placeOf(hint)
     return place and (tostring(hint.location) .. " (" .. place .. ")") or hint.location
 end
 
+-- One of our own shop slots: the AP STORE hints its packages on the server several at a time.
+local function ownShopSlot(hint)
+    local own = _G.apOwnSlotName and _G.apOwnSlotName() or nil
+    local ours = hint.solo or (own ~= nil and tostring(hint.finder) == tostring(own))
+    local checkKey = ours and _G.apCheckKeyFor and apCheckKeyFor(hint.location) or nil
+    return checkKey ~= nil and tostring(checkKey):match("^shop:") ~= nil
+end
+
 function apHintText(hint)
     if hint.solo then
         return apT("hint.received.solo", { item = hint.item, location = placeOf(hint) })
@@ -65,8 +73,13 @@ function apHintReceived(hint)
     hintLog(string.format("%s for %s, at %s by %s%s", tostring(hint.item),
         tostring(hint.receiver), tostring(hint.location), tostring(hint.finder),
         hint.found and " (already found)" or ""))
-    if existing == nil and not hint.known and not hint.found and _G.apNotifyStatus then
-        _G.apNotifyStatus(apHintText(hint))
+    if existing == nil and not hint.known and not hint.found then
+        if ownShopSlot(hint) and _G.apNotifyShopHint then
+            -- A package of our own AP STORE: several come back at once, they make one line.
+            apNotifyShopHint(apHintText(hint))
+        elseif _G.apNotifyStatus then
+            _G.apNotifyStatus(apHintText(hint))
+        end
     end
     return existing == nil
 end

@@ -860,6 +860,28 @@ function apFillerEquipmentWaiting()
     return count
 end
 
+-- The weapons, drones and augments still waiting to come aboard, with why, for the Journal's waiting list.
+-- reason: "cargo" (slots and cargo hold full), "store" (last cargo slot kept free at a store), "augment" (no free
+-- augment slot), "jump" (they come aboard as the ship arrives at a beacon).
+local WAIT_REASONS = { ["weapon slots and cargo full"] = "cargo", ["last cargo slot kept free at a store"] = "store",
+                       ["no free augment slot"] = "augment" }
+function apFillerWaitingItems()
+    local list = {}
+    for _, descriptor in ipairs(pending) do
+        local family = descriptor.kind
+        if family == "shop" and descriptor.bp and _G.apBlueprintFamily then
+            family = apBlueprintFamily(descriptor.bp)
+        end
+        if (family == "weapon" or family == "drone" or family == "augment") and descriptor.bp then
+            local label = descriptor.display or descriptor.bp
+            if _G.apBlueprintLabel then label = apBlueprintLabel(descriptor.bp, descriptor.display) end
+            list[#list + 1] = { bp = descriptor.bp, label = label,
+                                reason = WAIT_REASONS[descriptor.waiting] or "jump" }
+        end
+    end
+    return list
+end
+
 -- A run started without this seed does not count: what it would use up waits for a run that does.
 local function runCounts()
     local contract = _G.apContractState

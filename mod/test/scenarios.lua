@@ -1659,7 +1659,7 @@ test("an augment received with all three slots taken waits for a free slot", fun
     apApplyShopItem({ kind = "shop", bp = "ENERGY_SHIELD", display = "Shield Charge Booster" })
     drain(6)
     equals(#sim.player._augments, 3, "nothing forced into a full set")
-    local waiting = apT("item.waiting_augment", { name = "Shield Charge Booster" })
+    local waiting = apT("item.waiting", { name = "Shield Charge Booster" })
     local shown, logged = 0, 0
     for _, line in ipairs(sim.screen) do
         if line:find(waiting, 1, true) then shown = shown + 1 end
@@ -1703,8 +1703,8 @@ test("many augments waiting at once make one line, not a flood", function()
         apApplyShopItem({ kind = "shop", bp = name, display = name })
     end
     drain()
-    check(sim.shown(apT("item.waiting_augment.many", { n = 4 })), "one line counts them")
-    check(not sim.shown(apT("item.waiting_augment", { name = "REPAIR_ARM" })), "instead of one line each")
+    check(sim.shown(apT("item.waiting.many", { n = 4 })), "one line counts them")
+    check(not sim.shown(apT("item.waiting", { name = "REPAIR_ARM" })), "instead of one line each")
 end)
 
 test("with slots and cargo full, only a few weapons per beacon go to the over capacity box, the rest wait for a jump", function()
@@ -1736,10 +1736,11 @@ test("with weapon slots and the cargo hold full, weapons and drones wait for roo
     sim.tick(240)
     equals(#sim.overflow, 0, "nothing goes to the over capacity box, which a jump would empty")
     equals(#_G.apFillerPendingForTesting(), 2, "both wait in the queue")
-    check(shownKey("item.waiting_cargo"), "the player is told why")
+    check(sim.shown(apT("item.waiting.many", { n = 2 })), "the player is told, in one line")
+    equals(_G.apFillerWaitingItems()[1].reason, "cargo", "and the Journal says why")
     sim.clearLog()
     sim.tick(240)
-    check(not shownKey("item.waiting_cargo"), "once, not at every retry")
+    check(not shownKey("item.waiting.many"), "once, not at every retry")
     table.remove(sim.cargo)
     sim.tick(240)
     equals(#sim.cargo, 3, "a slot freed during the stay stays free: selling does not refill it")
@@ -1768,7 +1769,9 @@ test("a weapon held back by the beacon limit, then by a full cargo hold, still s
     sim.jumpArrive()
     sim.tick(240)
     equals(#_G.apFillerPendingForTesting(), 1, "next beacon: the cargo hold is full, it still waits")
-    check(shownKey("item.waiting_cargo"), "and the player is told the cargo hold is full")
+    equals(_G.apFillerWaitingItems()[1].reason, "cargo", "and the Journal says the cargo hold is full")
+    check(sim.shown(apT("item.waiting", { name = "Burst Laser Mark III" })),
+        "and the player is told once, now that it is really held back, not for the beacon limit")
     sim.cargo = {}
     sim.cargoCap = 999
     sim.tick(240)
@@ -2050,6 +2053,90 @@ test("a shop object is announced once when it unlocks, and its copy once when it
     equals(shownCount, 2, "one line when it unlocks, one when its copy lands at the next arrival")
     check(shownKey("shop.unlocked", { item = "Artemis Missiles" }), "the first says it is sold in stores now")
     equals(sim.delivered(), 1, "the copy is delivered anyway")
+end)
+
+test("waiting items: one line the first time they are held back, nothing more at the next jumps", function()
+    _G.apInventory = { ships = {}, shopAvailability = {} }
+    apShopForgetSeed()
+    apShopConfigure({ mode = "rarity_boost", deliver = true, baseline = {} })
+    sim.startRun(true)
+    apNotifyResetForTesting()
+    sim.slots.weapon, sim.slots.drone = 0, 0
+    sim.cargoCap = 4
+    sim.cargo = { "BEAM_2", "BEAM_2", "BEAM_2", "BEAM_2" }
+    apApplyShopItem({ kind = "shop", bp = "LASER_BURST_3", display = "Burst Laser Mark III" })
+    apApplyShopItem({ kind = "shop", bp = "MISSILES_2", display = "Artemis Missiles" })
+    apApplyShopItem({ kind = "shop", bp = "DEFENSE_1", display = "Defense Drone Mark I" })
+    sim.clearLog()
+    for _ = 1, 3 do
+        sim.jumpArrive()
+        sim.tick(240)
+    end
+    local lines = 0
+    for _, line in ipairs(sim.screen) do
+        if line:find(apT("item.waiting.many", { n = 3 }), 1, true) then lines = lines + 1 end
+    end
+    equals(lines, 1, "the three held back make one line, said once over three jumps")
+    check(not shownKey("item.waiting"), "and no line for each of them")
+    equals(#_G.apFillerWaitingItems(), 3, "the Journal keeps listing them")
+    for _, item in ipairs(_G.apFillerWaitingItems()) do
+        equals(item.reason, "cargo", item.bp .. ": the Journal says why, the same at each jump")
+    end
+    sim.cargo = {}
+    sim.cargoCap = 999
+    sim.slots.weapon, sim.slots.drone = 4, 2
+    sim.clearLog()
+    sim.jumpArrive()
+    sim.tick(240)
+    equals(#_G.apFillerWaitingItems(), 0, "with room, all come aboard")
+    check(sim.shown(apT("item.aboard", { item = apBlueprintLabel("LASER_BURST_3", "Burst Laser Mark III") })),
+        "a copy that comes aboard late says so plainly")
+    check(not shownKey("item.received", { item = "Burst Laser Mark III" }), "not as if it were a new item")
+end)
+
+test("waiting items: the same item said waiting twice makes one line, a new one makes its own", function()
+    apNotifyResetForTesting()
+    sim.clearLog()
+    -- Both still wait between the two lines: an item said again once nothing waits any more is a new story.
+    local restore = stub("apFillerWaitingItems", function() return { { bp = "BOMB_FIRE", label = "Fire Bomb" } } end)
+    apNotifyWaiting("Fire Bomb")
+    apNotifyFlushForTesting()
+    apNotifyWaiting("Fire Bomb")
+    apNotifyFlushForTesting()
+    local lines = 0
+    for _, toast in ipairs(apToastsForTesting()) do
+        if toast.text == apT("item.waiting", { name = "Fire Bomb" }) then lines = lines + 1 end
+    end
+    equals(lines, 1, "said once")
+    apNotifyWaiting("Halberd Beam")
+    apNotifyWaiting("Charge Gun")
+    apNotifyFlushForTesting()
+    check(sim.shown(apT("item.waiting.many", { n = 2 })), "two new ones in the same moment: one line counts them")
+    restore()
+    apNotifyResetForTesting()
+end)
+
+test("toasts: the text keeps as much room on the right as on the left, in every language", function()
+    apNotifyPlaceRun()
+    for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(code, "test")
+        apNotifyResetForTesting()
+        apNotifyStatus(apT("item.waiting.many", { n = 3 }))
+        sim.draws = {}
+        apDrawToasts()
+        local line = nil
+        for _, draw in ipairs(sim.draws) do
+            if draw.maxWidth and draw.maxWidth > 0 then line = draw end
+        end
+        check(line ~= nil, code .. ": the toast is drawn")
+        if line then
+            local left = line.x - 12
+            local right = 12 + 300 - (line.x + line.maxWidth)
+            check(right >= left, code .. ": right margin " .. right .. " at least the left one " .. left)
+        end
+    end
+    apLangSet("en", "test")
+    apNotifyResetForTesting()
 end)
 
 test("a shop object unlocked is announced with the game's name, in the game's language", function()
@@ -9448,7 +9535,7 @@ test("at a store, a weapon that would go to cargo waits for the jump, so the fre
     sim.tick(240)
     equals(#sim.cargo, 3, "the free cargo slot stays free at the store")
     equals(#_G.apFillerPendingForTesting(), 1, "the weapon waits")
-    check(not shownKey("item.waiting_cargo"), "and the player is not told the cargo hold is full: it is not")
+    equals(_G.apFillerWaitingItems()[1].reason, "store", "and the Journal says the slot is kept for the store, not that the hold is full")
     sim.equipped.weapon = {}
     sim.jumpArrive()
     sim.tick(240)
@@ -9535,8 +9622,9 @@ test("a weapon received in the middle of a stay waits for the next jump, and the
     for _ = 1, 3 do apQueueItem({ kind = "weapon", bp = "BEAM_2", display = "Halberd Beam" }) end
     sim.clearLog()
     sim.jumpArrive()
-    sim.tick(2)
-    check(shownKey("item.waiting_jump", { n = 3 }), "what does not fit: the player reads that three wait for the next jump")
+    sim.tick(4)
+    check(sim.shown(apT("item.waiting", { name = "Halberd Beam" })), "what does not fit: the player reads once that it waits")
+    equals(#_G.apFillerWaitingItems(), 3, "and the Journal lists the three copies")
     sim.cargo = {}
 end)
 
