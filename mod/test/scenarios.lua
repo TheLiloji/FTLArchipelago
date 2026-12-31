@@ -3756,6 +3756,35 @@ test("gifts don't change places before the player's eyes", function()
     restore_apSendCheck()
 end)
 
+test("after Save and Quit then Continue, the package left on the shelf keeps its box and sends its check", function()
+    local two = {
+        { slot = "Navigator", item = "A", location = "shop:49", cost = 45 },
+        { slot = "Berserker", item = "B", location = "shop:50", cost = 45 },
+    }
+    sim.startRun(true)
+    apShopGiftsConfigure(two)
+    local sent = {}
+    local restore_send = stub("apSendCheck", function(location) sent[#sent + 1] = location return true end)
+    sim.buy("AP_GIFT_1")
+    sim.tick(60)
+    equals(sent[1], "shop:49", "the first package went out")
+    sim.player._weapons = {}
+
+    -- FTL restarts: the module forgets what it sold, the server still knows shop:49 is checked.
+    apShopGiftsForgetSeed()
+    local restore_sent = stub("apCheckAlreadySent", function(key) return key == "shop:49" end)
+    apShopGiftsConfigure(two)
+    sim.startRun(false)
+    sim.tick(2)
+    equals(sim.rarityFor("AP_GIFT_2", 0).shortTitle.data, "Berserker",
+        "the second box still holds the second package, as the saved store does")
+    sim.buy("AP_GIFT_2")
+    sim.tick(60)
+    equals(sent[2], "shop:50", "and buying it sends its check, not nothing")
+    restore_sent()
+    restore_send()
+end)
+
 test("when there's nothing left to offer, the slot refunds", function()
     sim.startRun(true)
     apShopGiftsConfigure({ { slot = "Navigator", item = "A", location = "solo:1", cost = 45 } })
