@@ -259,6 +259,7 @@ end
 -- The answer to a click on the home screen that does nothing else, such as CONTINUE refused: shown even low down.
 function apNotifyUrgent(message)
     print(apT("status.prefix", { message = message }))
+    apNotifyWithdraw(message)
     push(message, "warn", true, true)
 end
 
