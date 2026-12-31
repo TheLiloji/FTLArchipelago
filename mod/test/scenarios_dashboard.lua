@@ -1429,28 +1429,34 @@ test("dashboard button: Trapper444's whole button when the game's box is redrawn
     apHudButtonResetForTesting()
 end)
 
-test("dashboard button: hidden and dead under the game's windows (pause menu, event, map), like FTL's own top buttons", function()
+test("dashboard button: hidden and dead under the game's windows (pause menu, event, map, ship screens, store), like FTL's own top buttons", function()
     sim.startRun(true)
     local area = apHudButtonArea()
     local function shown()
         sim.images = {}
+        if sim.tabOpen then sim.renderTab(sim.tabOpen) end
         sim.renderGui()
         return #imagesNamed("ap_button_icon.png") > 0
     end
     check(shown(), "drawn in a plain run")
+    local order = {}
     for name, open in pairs({
         ["pause menu"] = function(on) sim.pauseOpen = on end,
         event = function(on) sim.choiceBoxShown = on end,
         map = function(on) sim.starMap.bOpen = on end,
+        ["ship screens"] = function(on) sim.tabOpen = on and "upgrade" or nil end,
+        ["store"] = function(on) sim.tabOpen = on and "store" or nil end,
     }) do
+        order[#order + 1] = name
         open(true)
         check(not shown(), "not drawn under the " .. name)
         sim.click(area.x + 5, area.y + 5)
         check(not apDashboardOpen(), "a click under the " .. name .. " does not open the dashboard")
         if apDashboardOpen() then apToggleHud() end
         open(false)
+        shown()
     end
-    check(shown(), "back once the windows are closed")
+    check(shown(), "back once the windows are closed (" .. table.concat(order, ", ") .. ")")
 end)
 
 test("dashboard button: not drawn outside a run", function()

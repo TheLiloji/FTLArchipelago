@@ -41,9 +41,23 @@ local function inRun()
     return ok and yes
 end
 
--- FTL dims its own top bar buttons under its windows (pause menu, event, map, ship and store screens, end screen):
--- the button is drawn after the whole interface, so it would stay lit on top of them and open the TAB from there.
+-- FTL dims its own top bar buttons under its windows (pause menu, event, map, ship and store screens): the button is
+-- drawn after the whole interface, so it would stay lit on top of them and open the TAB from there. Hyperspace does
+-- not expose the ship and store windows themselves, only their drawing: a tabbed window drawn this frame or the one
+-- before (a click comes between two frames) means one is open.
+local frame = 0
+local tabbedFrame = -10
+
+if Defines.RenderEvents.TABBED_WINDOW ~= nil then
+    script.on_render_event(Defines.RenderEvents.TABBED_WINDOW, function() end, function()
+        tabbedFrame = frame
+    end)
+end
+
 local function underGameWindow()
+    if tabbedFrame >= frame - 1 then
+        return true
+    end
     local open = false
     local function seen(read)
         local ok, yes = pcall(read)
@@ -51,9 +65,6 @@ local function underGameWindow()
     end
     seen(function() local gui = Hyperspace.App.gui return gui.menu_pause or gui.event_pause or gui.choiceBoxOpen end)
     seen(function() return Hyperspace.App.world.starMap.bOpen end)
-    seen(function() return Hyperspace.App.gui.shipScreens.bOpen end)
-    seen(function() return Hyperspace.App.gui.storeScreens.bOpen end)
-    seen(function() return Hyperspace.App.gui.gameOverScreen.bOpen end)
     return open
 end
 
@@ -97,6 +108,7 @@ end
 
 script.on_render_event(Defines.RenderEvents.GUI_CONTAINER, function() end, function()
     pcall(draw)
+    frame = frame + 1
 end)
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
