@@ -282,6 +282,8 @@ function apShopOwedAlreadyAboard(name)
     writeOwed(owed)
     counts[name] = nil
     writeCounts(counts)
+    -- Queued as waiting a moment ago: the Journal says it is aboard.
+    markAboard(name)
     shopLog("owed copy already in the saved run: " .. name)
     return true
 end
