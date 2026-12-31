@@ -564,6 +564,7 @@
     "sector_locks.offline": "Estás sin conexión: las salidas siguen cerradas como manda la seed, con los Sector Pass que tenía esta nave. Vuelve a conectarte para abrir el resto.",
     "check.offline_held": "Sin conexión: los checks de esta partida esperan a que vuelvas a conectarte a su seed.",
     "dash.ships.type.passes_short": "{letter}: {n}/2",
-    "dash.goal.version": "Seed de la apworld {seed}, mod {mod}: usa la misma versión"
+    "dash.goal.version": "Seed de la apworld {seed}, mod {mod}: usa la misma versión",
+    "hangar.advanced_off": "Actívalo: esta seed lo necesita"
   }
 }

@@ -358,6 +358,30 @@ local function writeGift(blueprintName, gift)
     return true
 end
 
+-- FTL saves the store's boxes with the run, not what this module put in them: each box's shop slot is saved in a
+-- run variable too, so a Continue finds the package left on the shelf in its own box, not in the one already sold.
+local function savedSlot(rank)
+    local ok, value = pcall(function() return Hyperspace.playerVariables["ap_gift_box_" .. rank] end)
+    value = ok and math.floor(tonumber(value) or 0) or 0
+    return value > 0 and value or nil
+end
+
+local function saveSlots()
+    for rank, blueprintName in ipairs(GIFT_BLUEPRINTS) do
+        local slot = giftSlot(assignment[blueprintName]) or 0
+        pcall(function() Hyperspace.playerVariables["ap_gift_box_" .. rank] = slot end)
+    end
+end
+
+local function giftAtSlot(slot)
+    for _, gift in ipairs(_G.apShopGifts or {}) do
+        if giftSlot(gift) == slot then
+            return gift
+        end
+    end
+    return nil
+end
+
 function apApplyShopGifts()
     local applied = 0
     local function giftKey(gift)
@@ -365,13 +389,30 @@ function apApplyShopGifts()
     end
 
     local placed = {}
+    local restored = {}
+    for rank, blueprintName in ipairs(GIFT_BLUEPRINTS) do
+        local slot = savedSlot(rank)
+        if slot ~= nil then
+            restored[blueprintName] = true
+            local gift = giftAtSlot(slot)
+            local key = giftKey(gift)
+            if gift ~= nil and not placed[key] and not alreadyGone(key) and soldHere(gift) then
+                assignment[blueprintName] = gift
+                placed[key] = true
+            else
+                assignment[blueprintName] = nil
+            end
+        end
+    end
     for _, blueprintName in ipairs(GIFT_BLUEPRINTS) do
-        local current = assignment[blueprintName]
-        local key = giftKey(current)
-        if not alreadyGone(key) and soldHere(current) then
-            placed[key] = true
-        else
-            assignment[blueprintName] = nil
+        if not restored[blueprintName] then
+            local current = assignment[blueprintName]
+            local key = giftKey(current)
+            if not placed[key] and not alreadyGone(key) and soldHere(current) then
+                placed[key] = true
+            else
+                assignment[blueprintName] = nil
+            end
         end
     end
 
@@ -403,6 +444,7 @@ function apApplyShopGifts()
             applied = applied + 1
         end
     end
+    saveSlots()
 
     for index, blueprintName in ipairs(DEAL_BLUEPRINTS) do
         local desc = dealDesc(blueprintName)

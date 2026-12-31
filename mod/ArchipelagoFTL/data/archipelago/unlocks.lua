@@ -334,6 +334,42 @@ local function drawOutOfSeed(help)
     end
 end
 
+-- A new FTL profile has Advanced Edition content off, and the hangar is where it is turned on: say it right over
+-- the game's toggle, not only on the home screen the player has already left.
+local ADVANCED_BOX = { x = 962, y = 340, w = 272, h = 50 }
+
+local function drawAdvancedOff()
+    if not (_G.apAdvancedEditionOff and apAdvancedEditionOff()) then
+        return
+    end
+    if not (_G.apContractState and apContractState.connected == true) then
+        return
+    end
+    local ok, open = pcall(function()
+        return Hyperspace.App.menu.shipBuilder.bOpen == true
+            and not Hyperspace.CustomShipSelect.GetInstance():IsOpen()
+    end)
+    if not (ok and open) then
+        return
+    end
+    -- Pointing at a system, a crew member or a weapon, FTL opens its description over this corner.
+    local mx, my = apMousePosition(-1, -1)
+    if my >= 395 and mx < 950 then
+        return
+    end
+    local b = ADVANCED_BOX
+    local lines = apUi.lines(10, apT("hangar.advanced_off"), b.w - 16, 2)
+    local h = 10 + #lines * 16
+    apUi.rect(b.x, b.y + b.h - h, b.w, h, "window", 0.92)
+    for index, line in ipairs(lines) do
+        apUi.textCenter(10, b.x + b.w / 2, b.y + b.h - h + 5 + (index - 1) * 16, b.w - 8, "warn", line)
+    end
+end
+
+function apHangarAdvancedAreaForTesting()
+    return ADVANCED_BOX
+end
+
 -- The first time a profile opens the list, FTL shows its help over it, which Lua cannot see. The game sets
 -- openedList to 2 as it does: opened while it was lower, the list shows the help until it closes again.
 local listOpen, helpShown, openedBefore = false, false, 2
@@ -359,6 +395,7 @@ script.on_render_event(Defines.RenderEvents.MAIN_MENU, function() end, function(
         return
     end
     pcall(drawOutOfSeed, not ok or help)
+    pcall(drawAdvancedOff)
     local drawn, err = pcall(drawKestrelLock)
     if not drawn then
         unlockLog("hangar lock not drawn: " .. tostring(err))

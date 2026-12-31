@@ -41,6 +41,33 @@ local function inRun()
     return ok and yes
 end
 
+-- FTL dims its own top bar buttons under its windows (pause menu, event, map, ship and store screens): the button is
+-- drawn after the whole interface, so it would stay lit on top of them and open the TAB from there. Hyperspace does
+-- not expose the ship and store windows themselves, only their drawing: a tabbed window drawn this frame or the one
+-- before (a click comes between two frames) means one is open.
+local frame = 0
+local tabbedFrame = -10
+
+if Defines.RenderEvents.TABBED_WINDOW ~= nil then
+    script.on_render_event(Defines.RenderEvents.TABBED_WINDOW, function() end, function()
+        tabbedFrame = frame
+    end)
+end
+
+local function underGameWindow()
+    if tabbedFrame >= frame - 1 then
+        return true
+    end
+    local open = false
+    local function seen(read)
+        local ok, yes = pcall(read)
+        if ok and yes == true then open = true end
+    end
+    seen(function() local gui = Hyperspace.App.gui return gui.menu_pause or gui.event_pause or gui.choiceBoxOpen end)
+    seen(function() return Hyperspace.App.world.starMap.bOpen end)
+    return open
+end
+
 local function inside(x, y)
     return x >= AREA.x and x < AREA.x + AREA.w and y >= AREA.y and y < AREA.y + AREA.h
 end
@@ -54,7 +81,7 @@ function apHudButtonResetForTesting()
 end
 
 local function draw()
-    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) then
+    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) or underGameWindow() then
         hovering = false
         return
     end
@@ -81,10 +108,11 @@ end
 
 script.on_render_event(Defines.RenderEvents.GUI_CONTAINER, function() end, function()
     pcall(draw)
+    frame = frame + 1
 end)
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
-    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) then
+    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) or underGameWindow() then
         return Defines.Chain.CONTINUE
     end
     x, y = apMousePosition(x, y)

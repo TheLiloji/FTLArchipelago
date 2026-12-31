@@ -3774,6 +3774,35 @@ test("gifts don't change places before the player's eyes", function()
     restore_apSendCheck()
 end)
 
+test("after Save and Quit then Continue, the package left on the shelf keeps its box and sends its check", function()
+    local two = {
+        { slot = "Navigator", item = "A", location = "shop:49", cost = 45 },
+        { slot = "Berserker", item = "B", location = "shop:50", cost = 45 },
+    }
+    sim.startRun(true)
+    apShopGiftsConfigure(two)
+    local sent = {}
+    local restore_send = stub("apSendCheck", function(location) sent[#sent + 1] = location return true end)
+    sim.buy("AP_GIFT_1")
+    sim.tick(60)
+    equals(sent[1], "shop:49", "the first package went out")
+    sim.player._weapons = {}
+
+    -- FTL restarts: the module forgets what it sold, the server still knows shop:49 is checked.
+    apShopGiftsForgetSeed()
+    local restore_sent = stub("apCheckAlreadySent", function(key) return key == "shop:49" end)
+    apShopGiftsConfigure(two)
+    sim.startRun(false)
+    sim.tick(2)
+    equals(sim.rarityFor("AP_GIFT_2", 0).shortTitle.data, "Berserker",
+        "the second box still holds the second package, as the saved store does")
+    sim.buy("AP_GIFT_2")
+    sim.tick(60)
+    equals(sent[2], "shop:50", "and buying it sends its check, not nothing")
+    restore_sent()
+    restore_send()
+end)
+
 test("when there's nothing left to offer, the slot refunds", function()
     sim.startRun(true)
     apShopGiftsConfigure({ { slot = "Navigator", item = "A", location = "solo:1", cost = 45 } })
@@ -7964,6 +7993,40 @@ test("home screen: Advanced Edition off is announced under the goal", function()
     check(sim.drawnText(apT("hud.advanced_off")),
         "off, the player is warned: the seed hands out systems that don't exist without it")
     sim.dlc = true
+end)
+
+test("hangar: Advanced Edition off is said over the game's toggle, where it is turned on", function()
+    apContractResetForTesting()
+    apConnectResetForTesting()
+    apInventoryClear()
+    applySeed({ goal = { kind = "victories", count = 3 } })
+    sim.hangarOpen = true
+
+    sim.dlc = true
+    sim.renderMenu()
+    check(not sim.drawnText(apT("hangar.advanced_off")), "nothing while advanced content is on")
+
+    sim.dlc = false
+    sim.renderMenu()
+    check(sim.drawnText(apT("hangar.advanced_off")), "off: the hangar says to turn it on")
+    local area = apHangarAdvancedAreaForTesting()
+    local placed = false
+    for _, draw in ipairs(sim.draws) do
+        if draw.text == apT("hangar.advanced_off") and draw.y >= area.y and draw.y < area.y + area.h then
+            placed = true
+        end
+    end
+    check(placed, "just above the game's Advanced Edition toggle")
+    Hyperspace.Mouse = { position = { x = 580, y = 440 } }
+    sim.renderMenu()
+    check(not sim.drawnText(apT("hangar.advanced_off")), "not over the description FTL shows for a system pointed at")
+    Hyperspace.Mouse = nil
+
+    apContractResetForTesting()
+    sim.renderMenu()
+    check(not sim.drawnText(apT("hangar.advanced_off")), "a normal FTL game without a seed is left alone")
+    sim.dlc = true
+    sim.hangarOpen = false
 end)
 
 test("home screen: nothing is drawn on top of options, stats, credits or saves", function()

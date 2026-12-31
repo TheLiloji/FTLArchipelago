@@ -564,6 +564,7 @@
     "sector_locks.offline": "You are offline: the exits stay shut as the seed set them, with the Sector Passes this ship had. Connect again to open the rest.",
     "check.offline_held": "Offline: this run's checks wait until you connect again to its seed.",
     "dash.ships.type.passes_short": "{letter}: {n}/2",
-    "dash.goal.version": "Seed from apworld {seed}, mod {mod}: use the same version"
+    "dash.goal.version": "Seed from apworld {seed}, mod {mod}: use the same version",
+    "hangar.advanced_off": "Turn it on: this seed needs it"
   }
 }

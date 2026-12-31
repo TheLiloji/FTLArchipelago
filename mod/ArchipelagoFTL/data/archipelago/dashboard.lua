@@ -400,6 +400,10 @@ local function shipRows()
             -- Ship Victories seeds share their checks per cruiser: "cruiser:PLAYER_SHIP_HARD:sector:2".
             local prefix = tostring(key):match("^(PLAYER_SHIP_[%w_]+)")
                 or tostring(key):match("^cruiser:(PLAYER_SHIP_[%w_]-):")
+            -- Its packages at the AP STORE belong to the ship too: the Checks page counts them for it.
+            if prefix == nil and tostring(key):sub(1, 5) == "shop:" and _G.apShopSlotWhere then
+                prefix = apShopSlotWhere(key)
+            end
             if prefix and prefix:gsub("_[23]$", "") == ship.name and not sentCheck(key) then
                 row.remaining = row.remaining + 1
             end
