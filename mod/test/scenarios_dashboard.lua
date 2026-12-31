@@ -609,6 +609,22 @@ test("dashboard: a ship's checks left count its AP STORE packages too, as the Ch
     closeDashboard()
 end)
 
+test("dashboard: a ship's checks left count its ship achievements too, as the Achievements page does", function()
+    sim.startRun(true)
+    applySeed({ items = {}, loc = {
+        ["PLAYER_SHIP_HARD:sector:2"] = "Kestrel Cruiser A: Reach sector 2",
+        ["PLAYER_SHIP_CIRCLE:sector:2"] = "Engi Cruiser A: Reach sector 2",
+        ["ach:ACH_FULL_ARSENAL"] = "Achievement: Full Arsenal",
+        ["ach:ACH_TOUGH_SHIP"] = "Achievement: Tough Little Ship",
+        ["ach:ACH_IONED"] = "Achievement: I'm Ionized",
+    } })
+    _G.apInventory.ships = { "PLAYER_SHIP_HARD", "PLAYER_SHIP_CIRCLE" }
+    openDashboard("ships")
+    check(sim.drawnText(apT("dash.ships.remaining", { n = 3 })), "the Kestrel: one sector and its two achievements")
+    check(sim.drawnText(apT("dash.ships.remaining", { n = 2 })), "the Engi: one sector and its achievement")
+    closeDashboard()
+end)
+
 test("dashboard: the journal keeps the items received, newest first, and the hints", function()
     sim.startRun(true)
     dashboardSeed()

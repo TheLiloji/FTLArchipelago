@@ -512,7 +512,7 @@
     "hangar.refused.not_received": "{ship} : pas encore reçu. Choisissez un autre vaisseau.",
     "question.solo_save.title": "Mode démo",
     "dash.links.energy_short": "EnergyLink {n}",
-    "item.wait_first_jump": "{n} objet(s) attendent votre premier saut.",
+    "item.wait_first_jump": "{n} objet(s) arriveront une fois le début de la run passé.",
     "button.dashboard": "Tableau de bord Archipelago (TAB)",
     "dash.ships.passes": "Sector Pass",
     "dash.ships.type.passes": "Type {letter} : {n}/2",
@@ -566,6 +566,6 @@
     "dash.goal.version": "Seed de l'apworld {seed}, mod {mod} : prenez la même version",
     "hangar.advanced_off": "Activez-le : cette seed en a besoin",
     "menu.continue.other_mv": "Partie sauvegardée avec Multiverse : elle ferait planter FTL ici. Lancez une nouvelle partie, ou reprenez-la avec Multiverse.",
-    "menu.continue.other_vanilla": "Partie sauvegardée sans Multiverse : elle ferait planter FTL ici. Lancez une nouvelle partie, ou reprenez-la avec ce mod."
+    "menu.continue.other_vanilla": "Partie sauvegardée sans Multiverse : elle ferait planter FTL ici. Lancez une nouvelle partie, ou reprenez-la avec le mod sans Multiverse."
   }
 }

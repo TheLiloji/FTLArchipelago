@@ -513,7 +513,7 @@
     "hangar.refused.not_received": "{ship}: noch nicht erhalten. Wähle ein anderes Schiff.",
     "question.solo_save.title": "Demomodus",
     "dash.links.energy_short": "EnergyLink {n}",
-    "item.wait_first_jump": "{n} Gegenstand/Gegenstände warten auf deinen ersten Sprung.",
+    "item.wait_first_jump": "{n} Gegenstand/Gegenstände kommen, sobald der Start des Laufs vorbei ist.",
     "button.dashboard": "Archipelago-Übersicht (TAB)",
     "dash.ships.passes": "Sector Pass",
     "dash.ships.type.passes": "Typ {letter}: {n}/2",
@@ -567,6 +567,6 @@
     "dash.goal.version": "Seed von apworld {seed}, Mod {mod}: nimm dieselbe Version",
     "hangar.advanced_off": "Einschalten: dieser Seed braucht sie",
     "menu.continue.other_mv": "Lauf aus der Multiverse-Mod gespeichert: er würde FTL hier abstürzen lassen. Starte neu oder spiele ihn mit Multiverse.",
-    "menu.continue.other_vanilla": "Lauf aus der Mod ohne Multiverse gespeichert: er würde FTL hier abstürzen lassen. Starte neu oder spiele ihn mit dieser Mod."
+    "menu.continue.other_vanilla": "Lauf aus der Mod ohne Multiverse gespeichert: er würde FTL hier abstürzen lassen. Starte neu oder spiele ihn mit der Mod ohne Multiverse."
   }
 }
