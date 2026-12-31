@@ -114,7 +114,7 @@ test("dashboard: arrows, digits and clicks on tabs change page; Esc and a click 
     local tab = apDashboardAreaForTesting("tab:3")
     sim.click(tab.x + 10, tab.y + 10)
     sim.renderGui()
-    check(sim.drawnText(apT("dash.system.locked")), "a click on the third tab opens the systems page")
+    check(sim.drawnText(apT("dash.systems.group.sub")), "a click on the third tab opens the systems page")
 
     sim.keyDown(Defines.SDL.KEY_ESCAPE)
     check(not apDashboardOpen(), "Esc closes it")
@@ -260,9 +260,9 @@ test("dashboard: the systems page tells locked, levels and head starts apart", f
     openDashboard("systems")
     check(sim.drawnText(apT("dash.systems.header", { done = 1, total = 16 })),
         "one system unlocked out of sixteen: cloaking has a level but no blueprint")
-    check(sim.drawnText(apT("dash.system.locked")), "the others are locked")
     check(sim.drawnText(apT("dash.system.start", { n = 1 })), "the head start is shown on its system")
     check(sim.drawnText(apT("dash.systems.reactor", { n = 2 })), "and the reactor bonus in the header")
+    equals(sim.systemStatus("teleporter"), apT("dash.system.locked"), "the others are locked")
     closeDashboard()
 end)
 
@@ -790,7 +790,10 @@ test("dashboard: a system already on the ship counts its upgrades, its blueprint
     apToggleHud()
     check(sim.drawnText(apT("dash.system.aboard", { received = 0, total = 7 })),
         "shields on the ship read 0/7, blueprint missing, like the other systems")
-    check(sim.drawnText(apT("dash.system.locked")), "and a system the ship lacks still reads as locked")
+    apToggleHud()
+    apDashboardPage(3)
+    equals(sim.systemStatus("teleporter"), apT("dash.system.locked"), "and a system the ship lacks still reads as locked")
+    apToggleHud()
 end)
 
 test("dashboard: with no known count of upgrades, a system on the ship reads on board, never a question mark", function()
