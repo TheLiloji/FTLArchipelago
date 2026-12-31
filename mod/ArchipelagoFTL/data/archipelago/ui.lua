@@ -61,10 +61,21 @@ function ui.font(font, value)
     return font
 end
 
--- The text as the font can write it: under Multiverse, font 10 writes plain the few letters it lacks.
+-- Multiverse draws icons in place of $ { | } ~ (a wrench, a gear...) in its fonts: a chat line or an item name
+-- from another game that has one gets the nearest plain sign instead.
+local ICON_SIGNS = { ["$"] = "S", ["{"] = "(", ["}"] = ")", ["|"] = "/", ["~"] = "-" }
+
+-- The text as the font can write it: under Multiverse, no icon in place of a sign, and font 10 writes plain the few
+-- letters it lacks.
 function ui.glyphs(font, value)
     value = tostring(value)
-    if font == 10 and multiverse() and value:find("[\128-\255]") then
+    if not multiverse() then
+        return value
+    end
+    if value:find("[%${|}~]") then
+        value = value:gsub("[%${|}~]", ICON_SIGNS)
+    end
+    if font == 10 and value:find("[\128-\255]") then
         return (value:gsub("[\194-\197][\128-\191]", function(letter) return PLAIN[letter] or letter end))
     end
     return value

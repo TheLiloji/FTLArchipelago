@@ -911,6 +911,7 @@ test("text: under Multiverse accents keep the size of fonts 5, 10 and 13, and th
     equals(apUi.glyphs(10, "Schließe für está però não ¿Sí? sauvegardée"), "Schließe für está però não ¿Sí? sauvegardée",
         "the Multiverse build ships font 10 with every letter: accents stay")
     equals(apUi.glyphs(10, "1º 2ª"), "1o 2a", "only the letters neither font has are written plain")
+    equals(apUi.glyphs(9, "5$ {x} a|b ~"), "5S (x) a/b -", "Multiverse's fonts draw icons for $ { | } ~: plain signs instead")
     equals(apUi.glyphs(12, "für"), "für", "other fonts keep them")
     apLangSet("en", "test")
     equals(apUi.font(13, "Checks"), 13, "plain English keeps its font")
@@ -918,6 +919,7 @@ test("text: under Multiverse accents keep the size of fonts 5, 10 and 13, and th
     apLangSet("de", "test")
     equals(apUi.font(13, "Checks übrig"), 13, "the base game's fonts have every letter")
     equals(apUi.glyphs(10, "Schließe"), "Schließe", "so nothing is written plain")
+    equals(apUi.glyphs(10, "{x} $"), "{x} $", "and their signs are signs")
     apLangSet("en", "test")
     _G.apGameName = game
 end)
