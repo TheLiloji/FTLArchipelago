@@ -2116,6 +2116,21 @@ test("waiting items: the same item said waiting twice makes one line, a new one 
     apNotifyResetForTesting()
 end)
 
+test("waiting items: the line counts everything that waits, the same number as the Journal's tab", function()
+    apNotifyResetForTesting()
+    sim.clearLog()
+    local waiting = {}
+    for i = 1, 5 do waiting[i] = { bp = "BEAM_" .. i, label = "Beam " .. i } end
+    local restore = stub("apFillerWaitingItems", function() return waiting end)
+    apNotifyWaiting("Beam 4")
+    apNotifyWaiting("Beam 5")
+    apNotifyFlushForTesting()
+    restore()
+    check(sim.shown(apT("item.waiting.many", { n = 5 })), "five wait in the Journal: the line says five")
+    check(not sim.shown(apT("item.waiting.many", { n = 2 })), "not only the two that just joined")
+    apNotifyResetForTesting()
+end)
+
 test("toasts: the text keeps as much room on the right as on the left, in every language", function()
     apNotifyPlaceRun()
     for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
@@ -9623,7 +9638,8 @@ test("a weapon received in the middle of a stay waits for the next jump, and the
     sim.clearLog()
     sim.jumpArrive()
     sim.tick(4)
-    check(sim.shown(apT("item.waiting", { name = "Halberd Beam" })), "what does not fit: the player reads once that it waits")
+    check(sim.shown(apT("item.waiting.many", { n = 3 })),
+        "what does not fit: the player reads once that it waits, with the Journal's count")
     equals(#_G.apFillerWaitingItems(), 3, "and the Journal lists the three copies")
     sim.cargo = {}
 end)

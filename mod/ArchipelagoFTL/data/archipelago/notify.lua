@@ -193,8 +193,11 @@ end
 
 local function flushWaiting()
     if #pendingWaiting > 0 then
-        local line = #pendingWaiting == 1 and apT("item.waiting", { name = pendingWaiting[1] })
-            or apT("item.waiting.many", { n = #pendingWaiting })
+        -- The same count as the Journal's tab: everything that waits, not only what just joined.
+        local total = _G.apFillerWaitingItems and #apFillerWaitingItems() or 0
+        total = math.max(total, #pendingWaiting)
+        local line = total == 1 and apT("item.waiting", { name = pendingWaiting[1] })
+            or apT("item.waiting.many", { n = total })
         print(line)
         push(line, "title")
         pendingWaiting = {}
