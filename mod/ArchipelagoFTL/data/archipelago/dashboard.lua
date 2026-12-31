@@ -369,6 +369,18 @@ local function unlockedLayouts()
     return set
 end
 
+-- The ship an achievement belongs to (Kestrel, Engi...), nil for a general one.
+local achievementShip = nil
+local function shipOfAchievement(id)
+    if achievementShip == nil then
+        achievementShip = {}
+        for ship, list in pairs(((_G.apGameData or {}).shipAchievements) or {}) do
+            for _, achievement in ipairs(list) do achievementShip[achievement] = ship end
+        end
+    end
+    return achievementShip[id]
+end
+
 local function shipRows()
     local unlocked = unlockedLayouts()
     local book = ((_G.apContractState or {}).locNames) or {}
@@ -402,6 +414,10 @@ local function shipRows()
             -- Its packages at the AP STORE belong to the ship too: the Checks page counts them for it.
             if prefix == nil and tostring(key):sub(1, 5) == "shop:" and _G.apShopSlotWhere then
                 prefix = apShopSlotWhere(key)
+            end
+            -- So do its ship achievements: the Achievements page counts them under "this ship".
+            if prefix == nil and tostring(key):sub(1, 4) == "ach:" then
+                prefix = shipOfAchievement(tostring(key):sub(5))
             end
             if prefix and prefix:gsub("_[23]$", "") == ship.name and not sentCheck(key) then
                 row.remaining = row.remaining + 1
@@ -1562,17 +1578,6 @@ end
 
 -- The Checks page draws a category as a grid: one row per ship (or system), one box per sector,
 -- fight, level or achievement, green once done. Pointing at a box tells what it is and what it gave.
-local achievementShip = nil
-local function shipOfAchievement(id)
-    if achievementShip == nil then
-        achievementShip = {}
-        for ship, list in pairs(((_G.apGameData or {}).shipAchievements) or {}) do
-            for _, achievement in ipairs(list) do achievementShip[achievement] = ship end
-        end
-    end
-    return achievementShip[id]
-end
-
 -- Where a check sits: its row (a ship, a system, or one row for the rest) and its box in that row.
 local function placeOf(key, name, category)
     key = tostring(key)
