@@ -154,26 +154,58 @@ local function seedFingerprint()
     return _G.apSeedFingerprint and apSeedFingerprint() or 0
 end
 
-local function readOwed()
-    local owed = {}
+local function readSet(key)
+    local set = {}
     if _G.apNetRecallText then
-        for name in tostring(apNetRecallText(owedKey(seedFingerprint()))):gmatch("[^,]+") do
-            owed[name] = true
+        for name in tostring(apNetRecallText(key)):gmatch("[^,]+") do
+            set[name] = true
         end
     end
-    return owed
+    return set
 end
 
-local function writeOwed(owed)
+local function writeSet(key, set)
     if not _G.apNetRememberText then
         return
     end
     local list = {}
-    for name in pairs(owed) do
+    for name in pairs(set) do
         list[#list + 1] = name
     end
     table.sort(list)
-    apNetRememberText(owedKey(seedFingerprint()), table.concat(list, ","))
+    apNetRememberText(key, table.concat(list, ","))
+end
+
+local function readOwed()
+    return readSet(owedKey(seedFingerprint()))
+end
+
+local function writeOwed(owed)
+    writeSet(owedKey(seedFingerprint()), owed)
+end
+
+-- Also kept in the profile, for a game closed and launched again (FTL's SAVE + QUIT closes it): which copies came
+-- aboard, for the Journal, and which items were already announced as sold in stores. A bundle still waiting is sent
+-- again by the server at the next launch, as new: its items must not be announced a second time.
+local function aboardKey(fingerprint)
+    return apNetSlotKey("ap_aboard_" .. tostring(fingerprint or 0))
+end
+
+local function announcedKey(fingerprint)
+    return apNetSlotKey("ap_announced_" .. tostring(fingerprint or 0))
+end
+
+local function addToSet(key, name)
+    local set = readSet(key)
+    if not set[name] then
+        set[name] = true
+        writeSet(key, set)
+    end
+end
+
+local function markAboard(name)
+    copyState[name] = "aboard"
+    addToSet(aboardKey(seedFingerprint()), name)
 end
 
 -- FTL saves the run at each jump and on the way back to the menu: a copy put aboard since then stays owed, so a
@@ -182,7 +214,7 @@ local unsaved = {}
 local continuedRun = false
 
 function apShopCopyAboard(name)
-    copyState[name] = "aboard"
+    markAboard(name)
     local owed = readOwed()
     if not owed[name] then
         owed[name] = true
@@ -230,6 +262,8 @@ end
 function apShopForgetOwed(fingerprint)
     if _G.apNetRememberText then
         apNetRememberText(owedKey(fingerprint), "")
+        apNetRememberText(aboardKey(fingerprint), "")
+        apNetRememberText(announcedKey(fingerprint), "")
     end
 end
 
@@ -335,7 +369,7 @@ function apApplyShopItem(descriptor)
         aboard = _G.apDeliverEquipment(attempt) == true
         if aboard then
             deliveredOnce[name] = true
-            copyState[name] = "aboard"
+            markAboard(name)
         elseif _G.apQueueItem then
             -- Not now (a fight, full slots, the menu): the one copy waits in the queue rather than being lost.
             -- The copy takes the item's number with it: the item only counts as received once the copy is
@@ -363,8 +397,12 @@ function apApplyShopItem(descriptor)
         copyState[name] = "none"
     end
     if _G.apNotifyUnlocked and not descriptor.isReplay then
-        -- A bundle opens several at once: they make one line, not one each.
-        _G.apNotifyUnlocked(label, aboard)
+        local announced = announcedKey(seedFingerprint())
+        if aboard or not readSet(announced)[name] then
+            -- A bundle opens several at once: they make one line, not one each.
+            _G.apNotifyUnlocked(label, aboard)
+            addToSet(announced, name)
+        end
     end
     return true
 end
@@ -375,7 +413,14 @@ function apShopItemState(name)
     local inventory = _G.apInventory or {}
     local copies = tonumber((inventory.shopAvailability or {})[name]) or 0
     local state = copyState[name]
-    if state == nil and _G.apShopConfig.deliver and readOwed()[name] then state = "waiting" end
+    if (state == nil or state == "none") and _G.apShopConfig.deliver then
+        -- From an earlier launch: still owed, or already aboard.
+        if readOwed()[name] then
+            state = "waiting"
+        elseif readSet(aboardKey(seedFingerprint()))[name] then
+            state = "aboard"
+        end
+    end
     return { copies = copies, sold = copies > 0, copy = state, deliver = _G.apShopConfig.deliver == true }
 end
 

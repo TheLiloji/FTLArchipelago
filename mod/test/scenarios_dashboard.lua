@@ -768,6 +768,64 @@ test("journal: what waits to come aboard is listed on top with why, the tab coun
     closeDashboard()
 end)
 
+test("journal: after SAVE + QUIT and CONTINUE, a copy aboard still says so and the bundle is not announced again", function()
+    _G.apInventory = { ships = {}, shopAvailability = {} }
+    sim.startRun(true)
+    applySeed({ items = { ["Weapon Bundle 12"] = { k = "bundle", bps = { "LASER_BURST_3", "MISSILES_2", "BEAM_2" },
+        names = { "Burst Laser Mark III", "Artemis Missiles", "Halberd Beam" }, c = "u" } } })
+    apShopConfigure({ mode = "rarity_boost", deliver = true, baseline = {} })
+    apShopForgetSeed()
+    apShopForgetOwed(apSeedFingerprint())
+    apFillerResetForTesting()
+    _G.apReceivedHistory = {}
+    sim.slots.weapon = 0
+    sim.cargoCap = 4
+    sim.cargo = { "BEAM_1", "BEAM_1", "BEAM_1" }
+    apReceiveItem("Weapon Bundle 12", "Axel", false, 5)
+    sim.tick(240)
+    sim.jumpArrive()
+    sim.tick(240)
+    local aboardBp = sim.cargo[4]
+    check(aboardBp ~= nil and #sim.cargo == 4, "one copy came aboard, in the cargo")
+    equals(#apFillerWaitingItems(), 2, "the two others wait")
+    local names = { LASER_BURST_3 = "Burst Laser Mark III", MISSILES_2 = "Artemis Missiles", BEAM_2 = "Halberd Beam" }
+    local aboardLabel = apBlueprintLabel(aboardBp or "LASER_BURST_3", names[aboardBp or "LASER_BURST_3"])
+
+    -- SAVE + QUIT closes FTL. At the next launch the bundle, still waiting, is sent again as new.
+    apFillerResetForTesting()
+    apShopForgetSeed()
+    apNotifyResetForTesting()
+    local unlocked = 0
+    local restore = stub("apNotifyUnlocked", function() unlocked = unlocked + 1 end)
+    sim.started = false
+    apReceiveItem("Weapon Bundle 12", "Axel", false, 5)
+    sim.tick(240)
+    sim.startRun(false)
+    sim.tick(240)
+    sim.jumpArrive()
+    sim.tick(240)
+    restore()
+    equals(unlocked, 0, "its items are not announced as sold in stores a second time")
+    local copies = 0
+    for _, bp in ipairs(sim.cargo) do if bp == aboardBp then copies = copies + 1 end end
+    for _, w in ipairs(sim.equipped.weapon) do if w == aboardBp then copies = copies + 1 end end
+    equals(copies, 1, "the copy already aboard is not given twice")
+    equals(#apFillerWaitingItems(), 2, "the two others still wait, none lost")
+    openDashboard("journal")
+    local said = tipText(pointAtText(aboardLabel))
+    check(said:find(apT("dash.tip.aboard"), 1, true) ~= nil, "the copy aboard still says it came aboard (" .. said .. ")")
+    check(said:find(apT("dash.tip.short.store"), 1, true) == nil or said:find(apT("dash.tip.aboard"), 1, true) ~= nil,
+        "not only sold in stores")
+    said = tipText(pointAtText("Weapon Bundle 12"))
+    check(said:find(apT("dash.tip.member", { item = aboardLabel, state = apT("dash.tip.short.aboard") }), 1, true) ~= nil,
+        "the bundle says it too (" .. said .. ")")
+    check(said:find(apT("dash.tip.short.waiting", { reason = apT("dash.waiting.cargo") }), 1, true) ~= nil,
+        "and that the others wait (" .. said .. ")")
+    closeDashboard()
+    sim.cargo = {}
+    sim.cargoCap = 999
+end)
+
 test("journal: with no copy handed out by the seed, the hover says so and that it is sold in stores", function()
     _G.apInventory = { ships = {}, shopAvailability = {} }
     sim.startRun(true)
