@@ -1527,6 +1527,40 @@ local function gamePictures()
     return seen
 end
 
+test("dashboard look: the honeycomb fills each window's well from its top, under the title too, on every page", function()
+    sim.startRun(true)
+    dashboardSeed()
+    for _, page in ipairs({ "overview", "ships", "systems", "checks", "journal", "chat" }) do
+        sim.images = {}
+        openDashboard(page)
+        local wells, hex = {}, {}
+        for _, image in ipairs(sim.images) do
+            local name = tostring(image.texture.name)
+            if name == "optionsUI/escape_main.png" then wells[image.x .. "," .. image.y] = true end
+            if name == "dash_hex.png" and image.alpha == 0.4 then hex[#hex + 1] = image end
+        end
+        local starts, stray = 0, nil
+        for _, piece in ipairs(hex) do
+            local first = true
+            for _, other in ipairs(hex) do
+                if (other.x + other.w == piece.x and other.y == piece.y)
+                    or (other.y + other.h == piece.y and other.x == piece.x) then
+                    first = false
+                    break
+                end
+            end
+            if first then
+                starts = starts + 1
+                if not wells[(piece.x - 6) .. "," .. (piece.y - 6)] then stray = piece.x .. "," .. piece.y end
+            end
+        end
+        check(starts > 0, page .. ": the windows have their honeycomb")
+        check(stray == nil, page .. ": each honeycomb starts at its well's top corner, no plain band under the title"
+            .. (stray and (" (one starts at " .. stray .. ")") or ""))
+    end
+    closeDashboard()
+end)
+
 test("dashboard look: the game's own pictures and buttons, the way its Options window and pause menu are drawn", function()
     sim.startRun(true)
     dashboardSeed()

@@ -242,7 +242,9 @@ local function pane(x, y, w, h, key, params, centred, raw, titleFont, titleTone)
     local well = { x = x + PANE_RIM, y = y + PANE_RIM, w = w - 2 * PANE_RIM, h = h - 2 * PANE_RIM }
     ui.gameWell(well.x, well.y, well.w, well.h)
     local top = PANE_RIM + PANE_LABEL_H + 6
-    hexPart(well.x + 6, y + top + 6, well.w - 12, h - top - PANE_RIM - 12, 0.4)
+    -- The honeycomb fills the whole well, under the title tab too: started under the title, it left a plain band
+    -- across the top of every window with a hard edge where the pattern began.
+    hexPart(well.x + 6, well.y + 6, well.w - 12, well.h - 12, 0.4)
     band.h = TAB_H
     lastTitleTab = title ~= "" and titleTab(band, title, centred, lead, titleTone, false, titleFont) or nil
     return well.x - 4, y + top - 22, well.w + 8, h - top - PANE_RIM + 22
