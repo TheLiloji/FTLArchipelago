@@ -577,7 +577,6 @@
     "dash.tip.menu.count": "Run start menu: {have}/{n} copies.",
     "item.received.list": "Received: {items}",
     "item.received.list.more": "Received: {items} and {n} more. See the Journal (TAB).",
-    "dash.ships.out_of_seed": "{letter}: not in seed",
     "hangar.layout.mark": "{letter}: {state}",
     "hangar.layout.out_of_seed": "Layout {letter} is not in this seed: achievements won't open it for Archipelago.",
     "hangar.layout.not_received": "Layout {letter} is locked: you need its item from Archipelago. Achievements don't open it.",

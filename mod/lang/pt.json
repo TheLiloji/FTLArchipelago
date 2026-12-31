@@ -577,7 +577,6 @@
     "dash.tip.menu.count": "Menu de início: {have}/{n} cópias.",
     "item.received.list": "Recebido: {items}",
     "item.received.list.more": "Recebido: {items} e mais {n}. Veja o Diário (TAB).",
-    "dash.ships.out_of_seed": "{letter}: fora da seed",
     "hangar.layout.mark": "{letter}: {state}",
     "hangar.layout.out_of_seed": "A configuração {letter} não está nesta seed: as conquistas não a abrem para o Archipelago.",
     "hangar.layout.not_received": "A configuração {letter} está bloqueada: precisa do item dela no Archipelago. As conquistas não a abrem.",

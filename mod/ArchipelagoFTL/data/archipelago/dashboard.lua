@@ -1120,7 +1120,10 @@ local function drawShipPane(row, x, y, w, h, titleFont)
         if layout.waiting then
             typeLabel = apT("dash.ships.needs_a", { letter = layout.letter })
         elseif layout.outOfSeed then
-            typeLabel = apT("dash.ships.out_of_seed", { letter = layout.letter })
+            -- Said over its faded picture, as the hangar's ship list does: under it there is only room for the letter.
+            typeLabel = layout.letter
+            ui.textCenterTwoLines(8, mx + math.floor(miniW / 2), my + math.floor(miniH / 2) - 5, miniW - 4, 11, "text",
+                apT("hangar.out_of_seed"))
         end
         textCenter(9, mx + math.floor(miniW / 2), my + miniH + 4, miniW + miniGap,
             layout.waiting and "warn" or (layout.unlocked and "text" or "dim"), typeLabel)
