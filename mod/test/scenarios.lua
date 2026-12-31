@@ -8953,7 +8953,7 @@ test("home screen: in every language, no word of the panel is cut, connected or 
     apLangSet("en", "test")
 end)
 
-test("home screen under Multiverse: the seed's line goes on to a second line, SAVES stays beside DISCONNECT", function()
+test("home screen under Multiverse: the seed's line goes on to a second line, SAVES keeps clear of the frame", function()
     local game = _G.apGameName
     _G.apGameName = "FTL Multiverse"
     for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
@@ -8999,24 +8999,23 @@ test("home screen under Multiverse: the seed's line goes on to a second line, SA
     equals(whole, #pieces, "every piece written whole, the last ones on the next line")
     apContractResetForTesting()
 
-    -- Multiverse's button font is wider than the simulator's: words too wide in it take the smaller button font,
-    -- still on one line, before going one under the other.
+    -- Words too wide for one line (Multiverse's button font is wider than the simulator's): one under the other,
+    -- the second clear of the frame below.
     onTheHomeScreen()
     _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
     applySeed({ goal = { kind = "victories", count = 5 } })
     local restoreSaves = stub("apSavesSupported", function() return true end)
     local fits = apUi.menuRowFits
-    apUi.menuRowFits = function(labels, w, font)
-        if font == nil and #labels > 1 then return false end
-        return fits(labels, w, font)
+    apUi.menuRowFits = function(labels, w)
+        if #labels > 1 then return false end
+        return fits(labels, w)
     end
     local leave, saves = apConnectAreaForTesting("leave"), apConnectAreaForTesting("savesStatus")
-    local font = apConnectAreaForTesting("statusFont")
+    local well = apConnectAreaForTesting("statusWell")
     apUi.menuRowFits = fits
     restoreSaves()
-    equals(saves.y, leave.y, "SAVES on the line of DISCONNECT, not alone under it")
-    check(saves.x > leave.x + leave.w, "beside it, on its right")
-    equals(font, apUi.FONT_BUTTON_SMALL, "in the smaller button font")
+    check(saves.y >= leave.y + leave.h + 8, "SAVES under DISCONNECT, with room between them")
+    check(saves.y + saves.h <= well.y + well.h - 18, "and clear of the bottom of the window")
     apContractResetForTesting()
     _G.apGameName = game
 end)
