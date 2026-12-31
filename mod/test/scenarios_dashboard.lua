@@ -1733,7 +1733,7 @@ test("dashboard: under Multiverse the race keeps its line, the Sector Pass count
     openDashboard("ships")
     check(sim.drawnText("Slug Clansman"), "the race is written")
     check(not sim.drawnText(apT("dash.ships.passes")), "the caption gives way, nothing drawn over the race")
-    check(sim.drawnText(apT("dash.ships.type.passes", { letter = "A", n = 1 })), "the counts stay")
+    check(sim.drawnText(apT("dash.ships.type.passes_short", { letter = "A", n = 1 })), "the counts stay")
     closeDashboard()
     restore()
     _G.apInventory.passes = nil
