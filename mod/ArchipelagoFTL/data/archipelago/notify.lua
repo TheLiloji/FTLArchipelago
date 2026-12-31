@@ -237,8 +237,25 @@ local function flushQueue(queue, lineFor, manyKey, tone)
     return {}
 end
 
+-- A burst (the end of a fight, a reconnection) names what came in one line, the first few by name: a bare count
+-- told nothing, and the Journal of the TAB lists the rest.
+local LIST_NAMES = 5
+local function flushItems(queue)
+    if #queue <= GROUP_ABOVE then
+        return flushQueue(queue, itemLine, nil, "good")
+    end
+    local names = {}
+    for index = 1, math.min(LIST_NAMES, #queue) do names[#names + 1] = queue[index].name end
+    local listed = table.concat(names, ", ")
+    local line = #queue > LIST_NAMES and apT("item.received.list.more", { items = listed, n = #queue - LIST_NAMES })
+        or apT("item.received.list", { items = listed })
+    print(line)
+    push(line, "good")
+    return {}
+end
+
 local function flushAll()
-    pendingItems = flushQueue(pendingItems, itemLine, "item.received.many", "good")
+    pendingItems = flushItems(pendingItems)
     -- A burst made while the server is away must not say "sent".
     local checksKey = "check.sent.many"
     for _, entry in ipairs(pendingChecks) do

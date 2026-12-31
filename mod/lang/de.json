@@ -269,7 +269,6 @@
     "item.failed": "{name} konnte nicht geliefert werden. Siehe FTL_HS.log.",
     "item.received": "Erhalten: {item}",
     "item.received.from": "Erhalten: {item}, von {sender}",
-    "item.received.many": "{n} Gegenstände erhalten. TAB zeigt, was sich geändert hat.",
     "item.received.server": "Erhalten: {item}, vom Server",
     "item.unknown": "{name}: Gegenstand dem Mod unbekannt.",
     "item.not_in_seed": "{name} gehört nicht zu diesem Seed: nichts zu erhalten. Mit !getitem gegebene Gegenstände müssen in deinem Seed sein.",
@@ -511,7 +510,6 @@
     "item.wait_first_jump": "{n} Gegenstand/Gegenstände kommen, sobald der Start des Laufs vorbei ist.",
     "button.dashboard": "Archipelago-Übersicht (TAB)",
     "dash.ships.passes": "Sector Pass",
-    "dash.ships.type.passes": "Typ {letter}: {n}/2",
     "dash.close": "SCHLIESSEN",
     "deathlink.sent_to": "DeathLink an {who} verschickt.",
     "deathlink.crew_link.old_server": "Crew Link braucht einen Archipelago-Server ab 0.6.8: kein Tod verschickt.",
@@ -578,6 +576,14 @@
     "dash.tip.none": "Außerhalb eines Laufs erhalten: kein Exemplar an Bord.",
     "dash.tip.no_copy": "Diese Seed gibt kein Exemplar: im Laden kaufen.",
     "dash.tip.menu.yes": "Im Startmenü des Laufs verfügbar.",
-    "dash.tip.menu.count": "Startmenü des Laufs: {have}/{n} Exemplare."
+    "dash.tip.menu.count": "Startmenü des Laufs: {have}/{n} Exemplare.",
+    "item.received.list": "Erhalten: {items}",
+    "item.received.list.more": "Erhalten: {items} und {n} weitere. Siehe Journal (TAB).",
+    "dash.ships.out_of_seed": "{letter}: nicht im Seed",
+    "hangar.layout.mark": "{letter}: {state}",
+    "hangar.layout.out_of_seed": "Variante {letter} ist nicht in diesem Seed: Erfolge schalten sie für Archipelago nicht frei.",
+    "hangar.layout.not_received": "Variante {letter} ist gesperrt: Du brauchst ihren Gegenstand aus Archipelago. Erfolge schalten sie nicht frei.",
+    "hangar.layout.not_received.item": "Variante {letter} ist gesperrt: Du brauchst den Gegenstand {item}. Erfolge schalten sie nicht frei.",
+    "hangar.layout.needs_type_a": "Variante {letter} gehört dir, aber zuerst muss der Schlüssel des Schiffs (seine Variante A) kommen."
   }
 }

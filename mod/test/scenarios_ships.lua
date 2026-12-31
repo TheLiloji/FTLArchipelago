@@ -1079,6 +1079,37 @@ test("Sweet Revenge: with an older library, the Crystal Cruiser's check goes out
     sim.player.myBlueprint.blueprintName = "PLAYER_SHIP_HARD"
 end)
 
+test("hangar: a Type B left out of the seed and a Type C not received say so where FTL names its achievements", function()
+    shipConnect({ "Mantis Cruiser Key" })
+    local notes = apHangarLayoutNotes("PLAYER_SHIP_MANTIS")
+    check(notes ~= nil, "the Mantis has something to say about its B and C")
+    local b = apT("hangar.layout.mark", { letter = "B", state = apT("hangar.out_of_seed") })
+    local c = apT("hangar.layout.mark", { letter = "C", state = apT("hangar.not_received") })
+    check(notes and notes.mark:find(b, 1, true) ~= nil, "B: not in the seed")
+    check(notes and notes.mark:find(c, 1, true) ~= nil, "C: not received, not the same mark as B")
+    local tips = notes and table.concat(notes.tips, " ") or ""
+    check(tips:find(apT("hangar.layout.out_of_seed", { letter = "B" }), 1, true) ~= nil, "B in full: not in this seed")
+    check(tips:find(apT("hangar.layout.not_received.item", { letter = "C", item = "Layout C - Mantis Cruiser" }), 1, true)
+        ~= nil, "C in full: the item it needs, by name")
+    sim.hangarOpen = true
+    sim.shipList.open = false
+    sim.hangarShip = "PLAYER_SHIP_MANTIS"
+    sim.renderMenu()
+    check(sim.drawnText(notes and notes.mark or "?"), "the hangar shows both over FTL's achievement line")
+    sim.draws = {}
+    Hyperspace.Mouse = { position = { x = 130, y = 265 } }
+    sim.renderMenu()
+    Hyperspace.Mouse = nil
+    check(sim.drawnText(apT("hangar.layout.out_of_seed", { letter = "B" }):sub(1, 20)), "over the layout buttons, the full text")
+
+    shipConnect({ "Mantis Cruiser Key", "Layout C - Mantis Cruiser" })
+    notes = apHangarLayoutNotes("PLAYER_SHIP_MANTIS")
+    check(notes and notes.mark:find(c, 1, true) == nil, "C received: nothing more said about it")
+    sim.hangarOpen = false
+    sim.hangarShip = nil
+    shipDone()
+end)
+
 test("ships: a Type C received before its ship's key says it needs the Type A first", function()
     shipConnect({ "Layout C - Mantis Cruiser" })
     check(apLayoutWaitsForKey("PLAYER_SHIP_MANTIS_3"), "the layout waits for its key")

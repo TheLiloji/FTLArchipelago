@@ -269,7 +269,6 @@
     "item.failed": "{name} could not be delivered. See FTL_HS.log.",
     "item.received": "Received {item}",
     "item.received.from": "Received {item} from {sender}",
-    "item.received.many": "{n} items received. TAB shows what changed.",
     "item.received.server": "Received: {item}, from the server",
     "item.unknown": "{name}: item unknown to the mod.",
     "item.not_in_seed": "{name} is not part of this seed: nothing to receive. Items given with !getitem must be in your seed.",
@@ -511,7 +510,6 @@
     "item.wait_first_jump": "{n} item(s) arrive once the start of the run is over.",
     "button.dashboard": "Archipelago dashboard (TAB)",
     "dash.ships.passes": "Sector Passes",
-    "dash.ships.type.passes": "Type {letter}: {n}/2",
     "dash.close": "CLOSE",
     "deathlink.sent_to": "DeathLink sent to {who}.",
     "deathlink.crew_link.old_server": "Crew link needs an Archipelago server 0.6.8 or newer: no death was sent.",
@@ -578,6 +576,14 @@
     "dash.tip.none": "Received outside a run: no copy aboard.",
     "dash.tip.no_copy": "This seed hands out no copy: buy it in a store.",
     "dash.tip.menu.yes": "Offered in the run start menu.",
-    "dash.tip.menu.count": "Run start menu: {have}/{n} copies."
+    "dash.tip.menu.count": "Run start menu: {have}/{n} copies.",
+    "item.received.list": "Received: {items}",
+    "item.received.list.more": "Received: {items} and {n} more. See the Journal (TAB).",
+    "dash.ships.out_of_seed": "{letter}: not in seed",
+    "hangar.layout.mark": "{letter}: {state}",
+    "hangar.layout.out_of_seed": "Layout {letter} is not in this seed: achievements won't open it for Archipelago.",
+    "hangar.layout.not_received": "Layout {letter} is locked: you need its item from Archipelago. Achievements don't open it.",
+    "hangar.layout.not_received.item": "Layout {letter} is locked: you need the item {item}. Achievements don't open it.",
+    "hangar.layout.needs_type_a": "Layout {letter} is yours, but the ship's key (its layout A) must come first."
   }
 }

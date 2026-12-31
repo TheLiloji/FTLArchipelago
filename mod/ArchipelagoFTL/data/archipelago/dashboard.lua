@@ -389,6 +389,7 @@ local function shipRows()
     local rows, open, total = {}, 0, 0
     for _, ship in ipairs(apSeedShips()) do
         local row = { base = ship.name, layouts = {}, remaining = 0, playable = false }
+        local inSeed = 0
         row.label = _G.apShipLabel and apShipLabel(ship.name) or ship.name
         row.species = _G.apShipSpecies and apShipSpecies(ship.name) or nil
         for index = 0, (ship.layouts or 1) - 1 do
@@ -400,6 +401,7 @@ local function shipRows()
                                                   unlocked = unlocked[name] == true and not waiting,
                                                   waiting = waiting }
                 total = total + 1
+                inSeed = inSeed + 1
                 if unlocked[name] and not waiting then
                     open = open + 1
                     row.playable = true
@@ -407,6 +409,9 @@ local function shipRows()
                         row.victoryCounts = true
                     end
                 end
+            else
+                -- Left out of the seed: still shown, greyed and said, so it does not just vanish from the ship.
+                row.layouts[#row.layouts + 1] = { name = name, letter = string.char(65 + index), outOfSeed = true }
             end
         end
         for key in pairs(book) do
@@ -426,7 +431,7 @@ local function shipRows()
                 row.remaining = row.remaining + 1
             end
         end
-        if #row.layouts > 0 then
+        if inSeed > 0 then
             rows[#rows + 1] = row
         end
     end
@@ -1108,18 +1113,16 @@ local function drawShipPane(row, x, y, w, h, titleFont)
     local contentH = miniH + 18 + 18 + 14 + (_G.apGameName == "FTL Multiverse" and 14 or 0)
     local my = wy + math.max(6, math.floor((wellH - contentH) / 2))
     for _, layout in ipairs(row.layouts) do
-        if not ui.shipMini(layout.name, mx, my, miniW, miniH, layout.unlocked and (spent and 0.5 or 1) or 0.3) then
+        if not ui.shipMini(layout.name, mx, my, miniW, miniH, layout.unlocked and (spent and 0.5 or 1) or (layout.outOfSeed and 0.12 or 0.3)) then
             rect(mx, my, miniW, miniH, layout.unlocked and "faint" or "card")
         end
+        -- With sector locks the short form on every ship alike ("A: 1/2"): two long ones side by side touched.
         local typeLabel = passes == nil and apT("dash.ships.type", { letter = layout.letter })
-            or apT("dash.ships.type.passes", { letter = layout.letter, n = math.min(2, passes[layout.name] or 0) })
-        -- Two labels side by side must not touch ("Type A: 0/2Type C: 0/2"): too wide, the short form.
-        if passes ~= nil and count > 1 and ui.width(9, typeLabel) > miniW + miniGap - 6 then
-            typeLabel = apT("dash.ships.type.passes_short",
-                { letter = layout.letter, n = math.min(2, passes[layout.name] or 0) })
-        end
+            or apT("dash.ships.type.passes_short", { letter = layout.letter, n = math.min(2, passes[layout.name] or 0) })
         if layout.waiting then
             typeLabel = apT("dash.ships.needs_a", { letter = layout.letter })
+        elseif layout.outOfSeed then
+            typeLabel = apT("dash.ships.out_of_seed", { letter = layout.letter })
         end
         textCenter(9, mx + math.floor(miniW / 2), my + miniH + 4, miniW + miniGap,
             layout.waiting and "warn" or (layout.unlocked and "text" or "dim"), typeLabel)
