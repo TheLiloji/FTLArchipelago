@@ -102,6 +102,40 @@ test("hints: a hint arriving from the server shows once and stays on the dashboa
     check(sim.drawnText("Burst Laser II"), "and the hint is in it")
 end)
 
+test("hints: our shop packages hinted together make one line, other hints keep theirs", function()
+    apContractResetForTesting()
+    apForgetChecksForTesting()
+    apNetResetForTesting()
+    apHintsForgetSeed()
+    apNetConnect("ws://localhost:38281", "Navigator", "")
+    sim.netEvent("connected", { name = "Navigator", extra = slotData({
+        seed_hash = "SHOPHINTS",
+        loc = { ["shop:1"] = "Archipelago Shop 01", ["shop:2"] = "Archipelago Shop 02",
+                ["shop:3"] = "Archipelago Shop 03" },
+    }) })
+    sim.net.connected = true
+    sim.tick(1)
+    apNotifyResetForTesting()
+    sim.clearLog()
+    for slot = 1, 3 do
+        sim.netEvent("hint", { name = "Item " .. slot, sender = "Axel", other = "Navigator",
+                               extra = "Archipelago Shop 0" .. slot, value = 0, index = 0 })
+    end
+    sim.netEvent("hint", { name = "Burst Laser II", sender = "Navigator", other = "Nina",
+                           extra = "Nina's Temple", value = 0, index = 0 })
+    sim.tick(2)
+    check(sim.shown(apT("hint.shop.many", { n = 3 })), "the three packages: one line")
+    check(not sim.shown("Item 2"), "not one line each")
+    check(sim.shown(apT("hint.received.mine", { item = "Burst Laser II", finder = "Nina", location = "Nina's Temple" })),
+        "a hint from another world still shows on its own")
+    equals(#apHintsForDisplay(10), 4, "all are kept in the hints of the TAB")
+    sim.clearLog()
+    sim.netEvent("hint", { name = "Item 4", sender = "Axel", other = "Navigator",
+                           extra = "Archipelago Shop 01", value = 0, index = 0 })
+    sim.tick(2)
+    check(sim.shown("Item 4"), "a single package hinted alone keeps its full line")
+end)
+
 test("hints: ones already known at connection make no noise", function()
     seedWithTwoLocations()
     sim.clearLog()

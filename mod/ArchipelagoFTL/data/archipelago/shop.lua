@@ -140,6 +140,9 @@ _G.apShopConfig = {
 }
 
 local deliveredOnce = {}
+-- Where the copy of each item received this session is: "aboard", "waiting" or "none" (received outside a run, it
+-- only opened the shops and the run start menu). Earlier sessions are not known, so nothing is said about them.
+local copyState = {}
 
 -- A first copy that could not come aboard yet is owed. The list is kept in the profile: a game closed in
 -- between replays the item at the menu, where it would only fill the catalogue, and the copy would be lost.
@@ -179,6 +182,7 @@ local unsaved = {}
 local continuedRun = false
 
 function apShopCopyAboard(name)
+    copyState[name] = "aboard"
     local owed = readOwed()
     if not owed[name] then
         owed[name] = true
@@ -244,6 +248,7 @@ function apShopForgetSeed()
     end
     lockedBySeed = {}
     deliveredOnce = {}
+    copyState = {}
     _G.apShopConfig.offers = {}
     shopLog("new seed: " .. restored .. " item(s) restocked, deliveries forgotten")
     return restored
@@ -330,14 +335,16 @@ function apApplyShopItem(descriptor)
         aboard = _G.apDeliverEquipment(attempt) == true
         if aboard then
             deliveredOnce[name] = true
+            copyState[name] = "aboard"
         elseif _G.apQueueItem then
             -- Not now (a fight, full slots, the menu): the one copy waits in the queue rather than being lost.
             -- The copy takes the item's number with it: the item only counts as received once the copy is
             -- aboard, so a game closed in between gives it again next time.
             _G.apQueueItem({ kind = attempt.kind, bp = name, display = label, waiting = attempt.waiting,
-                             index = descriptor.index })
+                             index = descriptor.index, aboardNotice = true })
             descriptor.index = nil
             deliveredOnce[name] = true
+            copyState[name] = "waiting"
             local owed = readOwed()
             owed[name] = true
             writeOwed(owed)
@@ -345,17 +352,31 @@ function apApplyShopItem(descriptor)
         end
     elseif _G.apShopConfig.deliver and not deliveredOnce[name] and _G.apQueueItem and readOwed()[name] then
         _G.apQueueItem({ kind = "weapon", bp = name, display = label, owed = true,
-                         index = not descriptor.isReplay and descriptor.index or nil })
+                         index = not descriptor.isReplay and descriptor.index or nil, aboardNotice = true })
         descriptor.index = nil
         deliveredOnce[name] = true
+        copyState[name] = "waiting"
         shopLog("copy owed from an earlier session, queued: " .. name)
     end
 
+    if _G.apShopConfig.deliver and descriptor.noDelivery and not descriptor.isReplay and copyState[name] == nil then
+        copyState[name] = "none"
+    end
     if _G.apNotifyStatus and not descriptor.isReplay then
         _G.apNotifyStatus(apT(aboard and "shop.unlocked.aboard" or "shop.unlocked",
                               { item = label }))
     end
     return true
+end
+
+-- What an item of the shop gives the player, for the Journal: sold in stores, how many copies were received, where
+-- this session's copy is, and whether the seed hands copies out at all.
+function apShopItemState(name)
+    local inventory = _G.apInventory or {}
+    local copies = tonumber((inventory.shopAvailability or {})[name]) or 0
+    local state = copyState[name]
+    if state == nil and _G.apShopConfig.deliver and readOwed()[name] then state = "waiting" end
+    return { copies = copies, sold = copies > 0, copy = state, deliver = _G.apShopConfig.deliver == true }
 end
 
 function apShopStatus()

@@ -124,9 +124,6 @@ local function deliverOnArrival()
     local waiting = _G.apFillerEquipmentWaiting and apFillerEquipmentWaiting() or 0
     if waiting > 0 then
         equipLog(waiting .. " weapon(s) or drone(s) wait for the next jump")
-        if _G.apNotifyStatus then
-            _G.apNotifyStatus(apT("item.waiting_jump", { n = waiting }))
-        end
     end
 end
 
@@ -239,15 +236,20 @@ function apDeliverEquipment(descriptor)
     end
 
     if delivered == nil then
+        -- Between two beacons every try says "next jump": the reason found at the last arrival (cargo full, the
+        -- slot kept for the store) stays the one the Journal shows.
+        if err == NEXT_JUMP and queued.waiting ~= nil then
+            return false, "retry"
+        end
         -- Retried every few seconds until it fits: say it once per reason, not at each try.
         if queued.waiting ~= err then
             queued.waiting = err
             equipLog("delivery deferred for " .. tostring(name) .. ": " .. tostring(err))
             local label = descriptor.display or (_G.apHumaniseId and _G.apHumaniseId(name)) or name
-            if descriptor.kind == "augment" and _G.apNotifyWaiting then
+            -- Said once per item, however often the reason changes: the Journal of the TAB lists what waits and why.
+            -- Waiting for the next beacon is the usual way in, worth no line of its own: only what is held back is.
+            if _G.apNotifyWaiting and err ~= NEXT_JUMP and err ~= "enough equipment for this beacon" then
                 _G.apNotifyWaiting(label)
-            elseif err == CARGO_FULL and _G.apNotifyWaiting then
-                _G.apNotifyWaiting(label, "cargo")
             end
         end
         return false, "retry"
@@ -258,7 +260,10 @@ function apDeliverEquipment(descriptor)
     if not descriptor.chosen and _G.apShopCopyAboard then
         apShopCopyAboard(name)
     end
-    if _G.apNotifyItem and not descriptor.silent then
+    if queued.aboardNotice and _G.apNotifyStatus then
+        -- The copy of an item received earlier, put aboard now: said plainly, it is not a new item.
+        _G.apNotifyStatus(apT("item.aboard", { item = label }))
+    elseif _G.apNotifyItem and not descriptor.silent then
         _G.apNotifyItem(label, descriptor.sender)
     end
     return true

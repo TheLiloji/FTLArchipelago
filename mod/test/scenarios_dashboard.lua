@@ -697,6 +697,92 @@ test("dashboard: a bundle in the journal lists what it brought", function()
     closeDashboard()
 end)
 
+local function journalTitleDraw(n)
+    for _, draw in ipairs(sim.draws) do
+        local value = tostring(draw.text or "")
+        if value:lower():find("journal", 1, true) and value:find("(" .. n .. ")", 1, true) then return draw end
+    end
+end
+
+local function tipText(tip)
+    local parts = {}
+    for _, line in ipairs(tip or {}) do parts[#parts + 1] = line.text end
+    return table.concat(parts, " | ")
+end
+
+local function pointAtText(value)
+    for _, draw in ipairs(sim.draws) do
+        if draw.text == value then
+            Hyperspace.Mouse = { position = { x = draw.x + 4, y = draw.y + 4 } }
+            sim.renderGui()
+            local tip = apDashboardJournalTipForTesting()
+            Hyperspace.Mouse = nil
+            return tip
+        end
+    end
+end
+
+test("journal: what waits to come aboard is listed on top with why, the tab counts it, a bundle tells each state", function()
+    _G.apInventory = { ships = {}, shopAvailability = {} }
+    sim.startRun(true)
+    applySeed({ items = { ["Weapon Bundle 11"] = { k = "bundle", bps = { "LASER_BURST_3", "MISSILES_2" },
+                                                   names = { "Burst Laser Mark III", "Artemis Missiles" }, c = "u" } } })
+    apShopConfigure({ mode = "rarity_boost", deliver = true, baseline = {} })
+    _G.apReceivedHistory = {}
+    sim.slots.weapon = 0
+    sim.cargoCap = 4
+    sim.cargo = { "BEAM_2", "BEAM_2", "BEAM_2", "BEAM_2" }
+    apReceiveItem("Weapon Bundle 11", "Axel")
+    sim.tick(240)
+    sim.jumpArrive()
+    sim.tick(240)
+    local laser = apBlueprintLabel("LASER_BURST_3", "Burst Laser Mark III")
+    openDashboard("checks")
+    check(journalTitleDraw(2) ~= nil, "the Journal's tab counts the two waiting, like the chat its unread lines")
+    openDashboard("journal")
+    check(sim.drawnText(apUi.upper(apT("dash.journal.waiting"))), "the Journal has its waiting part")
+    check(sim.drawnText(apT("dash.waiting.cargo")), "with the reason: slots and cargo full")
+    local tip = pointAtText(laser)
+    check(tip ~= nil, "pointing at a waiting item shows its state")
+    local said = tipText(tip)
+    check(said:find(apT("dash.tip.waiting", { reason = apT("dash.waiting.cargo") }), 1, true) ~= nil,
+        "its copy waits, and why (" .. said .. ")")
+    check(said:find(apT("dash.tip.store"), 1, true) ~= nil, "it is sold in stores")
+    check(said:find(apT("dash.tip.menu.count", { have = 1, n = apRunStartCopies() }), 1, true) ~= nil,
+        "and how far it is from the run start menu")
+    tip = pointAtText("Weapon Bundle 11")
+    said = tipText(tip)
+    check(said:find(laser, 1, true) ~= nil and said:find(apT("dash.waiting.cargo"), 1, true) ~= nil,
+        "the bundle lists each thing it brought with its state (" .. said .. ")")
+    sim.cargo = {}
+    sim.cargoCap = 999
+    sim.slots.weapon = 4
+    sim.jumpArrive()
+    sim.tick(240)
+    openDashboard("journal")
+    check(not sim.drawnText(apUi.upper(apT("dash.journal.waiting"))), "once aboard, nothing waits")
+    check(journalTitleDraw(2) == nil and journalTitleDraw(1) == nil, "and the tab has no count")
+    said = tipText(pointAtText(laser))
+    check(said:find(apT("dash.tip.aboard"), 1, true) ~= nil, "the item now says its copy came aboard (" .. said .. ")")
+    closeDashboard()
+end)
+
+test("journal: with no copy handed out by the seed, the hover says so and that it is sold in stores", function()
+    _G.apInventory = { ships = {}, shopAvailability = {} }
+    sim.startRun(true)
+    applySeed({ items = { ["Weapon Bundle 11"] = { k = "bundle", bps = { "LASER_BURST_3", "MISSILES_2" },
+                                                   names = { "Burst Laser Mark III", "Artemis Missiles" }, c = "u" } } })
+    apShopConfigure({ mode = "rarity_boost", deliver = false, baseline = {} })
+    _G.apReceivedHistory = {}
+    apReceiveItem("Weapon Bundle 11", "Axel")
+    sim.tick(240)
+    openDashboard("journal")
+    local said = tipText(pointAtText(apBlueprintLabel("MISSILES_2", "Artemis Missiles")))
+    check(said:find(apT("dash.tip.no_copy"), 1, true) ~= nil, "no copy with this seed (" .. said .. ")")
+    check(said:find(apT("dash.tip.store"), 1, true) ~= nil, "sold in stores")
+    closeDashboard()
+end)
+
 test("dashboard: a bundle's contents read with the game's names, as the message that announced them", function()
     sim.startRun(true)
     sim.resetBlueprints()
@@ -748,6 +834,9 @@ test("dashboard: the journal colours each item by its Archipelago class, guessed
     for _, name in ipairs({ "Kestrel Key", "Glaive Beam", "Breach Trap", "50 Scrap", "Old Archive", "Old Trap" }) do
         apReceiveItem(name, "Axel")
     end
+    -- The beam comes aboard at the next beacon: until then the Journal also lists it as waiting, on top.
+    sim.jumpArrive()
+    sim.tick(240)
     openDashboard("journal")
     check(sameColor(drawnColor("Kestrel Key"), "good"), "progression is green")
     check(sameColor(drawnColor("Glaive Beam"), "useful"), "useful is blue")

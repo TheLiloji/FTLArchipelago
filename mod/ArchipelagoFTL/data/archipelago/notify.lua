@@ -102,7 +102,7 @@ function apDrawToasts()
     for _, toast in ipairs(toasts) do toast.shown = false end
     for index = #toasts, 1, -1 do
         local toast = toasts[index]
-        local h = toastHeight(toast.text, w - 24)
+        local h = toastHeight(toast.text, w - 28)
         local left = toast.life - toast.age
         local alpha = left < TOAST.fade and math.max(0, left / TOAST.fade) or 1
         local top = area == "menu" and y or (y - h)
@@ -113,7 +113,8 @@ function apDrawToasts()
         -- A plain dark strip with a thin coloured mark: several at once must stay quiet, no rim around them.
         ui.rect(x, top, w, h, "window", (area == "menu" and 0.7 or 0.92) * alpha)
         ui.rect(x, top, 2, h, toast.tone, alpha)
-        ui.wrapped(10, x + 14, top + 6, w - 24, "text", toast.text, alpha)
+        -- As much room on the right as on the left of the text: a long word in German stopped against the edge.
+        ui.wrapped(10, x + 14, top + 6, w - 28, "text", toast.text, alpha)
         toast.shown = true
         if area == "menu" then
             y = y + h + TOAST.gap
@@ -172,14 +173,47 @@ local function checkLine(check)
 end
 
 local pendingWaiting = {}
-local pendingCargo = {}
+-- Items already announced as waiting: said once, the Journal of the TAB lists them with the reason until they come.
+local toldWaiting = {}
+local pendingShopHints = {}
 
-function apNotifyWaiting(itemName, reason)
-    if reason == "cargo" then
-        pendingCargo[#pendingCargo + 1] = tostring(itemName)
-    else
-        pendingWaiting[#pendingWaiting + 1] = tostring(itemName)
+function apNotifyWaiting(itemName)
+    local name = tostring(itemName)
+    if toldWaiting[name] then
+        return
     end
+    toldWaiting[name] = true
+    pendingWaiting[#pendingWaiting + 1] = name
+end
+
+-- A hint on one of our own AP STORE packages: several seen at once make one line, the TAB lists them.
+function apNotifyShopHint(text)
+    pendingShopHints[#pendingShopHints + 1] = tostring(text)
+end
+
+local function flushWaiting()
+    if #pendingWaiting > 0 then
+        local line = #pendingWaiting == 1 and apT("item.waiting", { name = pendingWaiting[1] })
+            or apT("item.waiting.many", { n = #pendingWaiting })
+        print(line)
+        push(line, "title")
+        pendingWaiting = {}
+    end
+    -- Once nothing waits any more, an item that waits again is a new story, worth one line.
+    if next(toldWaiting) ~= nil and _G.apFillerWaitingItems and #apFillerWaitingItems() == 0 then
+        toldWaiting = {}
+    end
+end
+
+local function flushShopHints()
+    if #pendingShopHints == 0 then
+        return
+    end
+    local line = #pendingShopHints == 1 and pendingShopHints[1]
+        or apT("hint.shop.many", { n = #pendingShopHints })
+    print(line)
+    push(line, "title")
+    pendingShopHints = {}
 end
 
 -- A quiet tick shows one line per entry; a burst (several checks/items landing at once,
@@ -213,10 +247,8 @@ local function flushAll()
         end
     end
     pendingChecks = flushQueue(pendingChecks, checkLine, checksKey, "border")
-    pendingWaiting = flushQueue(pendingWaiting,
-        function(name) return apT("item.waiting_augment", { name = name }) end, "item.waiting_augment.many", "title")
-    pendingCargo = flushQueue(pendingCargo,
-        function(name) return apT("item.waiting_cargo", { name = name }) end, "item.waiting_cargo.many", "title")
+    flushWaiting()
+    flushShopHints()
 end
 
 script.on_internal_event(Defines.InternalEvents.ON_TICK, flushAll)
@@ -229,7 +261,8 @@ function apNotifyResetForTesting()
     pendingChecks = {}
     pendingItems = {}
     pendingWaiting = {}
-    pendingCargo = {}
+    toldWaiting = {}
+    pendingShopHints = {}
     toasts = {}
 end
 

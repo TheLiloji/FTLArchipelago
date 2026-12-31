@@ -2170,6 +2170,78 @@ local function drawChecks(x, y, w, h)
     drawPointed(px + 16, y + h - detailH, pw - 32, current.done >= current.total)
 end
 
+local WAIT_TEXT = { cargo = "dash.waiting.cargo", store = "dash.waiting.store", augment = "dash.waiting.augment",
+                    jump = "dash.waiting.jump" }
+
+-- What waits to come aboard, the same item for the same reason once with its count: the Journal's mailbox.
+local function journalWaiting()
+    local list, byKey = {}, {}
+    for _, item in ipairs(_G.apFillerWaitingItems and apFillerWaitingItems() or {}) do
+        local key = tostring(item.label) .. "|" .. tostring(item.reason)
+        if byKey[key] then
+            byKey[key].count = byKey[key].count + 1
+        else
+            byKey[key] = { waiting = true, label = item.label, reason = item.reason, bp = item.bp, count = 1 }
+            list[#list + 1] = byKey[key]
+        end
+    end
+    return list
+end
+
+-- The real state of an item of the shop, for the Journal's hover: where its copy is, sold in stores or not, and
+-- the run start menu. What the seed does not do is not said, and a copy from an earlier session is not known.
+local function itemTipLines(bp, label, waiting)
+    local lines = { { text = label, tone = "title" } }
+    local st = _G.apShopItemState and apShopItemState(bp) or nil
+    if st == nil then
+        return lines
+    end
+    local reason = nil
+    for _, item in ipairs(waiting) do
+        if item.bp == bp then reason = item.reason break end
+    end
+    if not st.deliver then
+        lines[#lines + 1] = { text = apT("dash.tip.no_copy"), tone = "dim" }
+    elseif reason or st.copy == "waiting" then
+        lines[#lines + 1] = { text = apT("dash.tip.waiting", { reason = apT(WAIT_TEXT[reason] or WAIT_TEXT.jump) }),
+                              tone = "warn" }
+    elseif st.copy == "aboard" then
+        lines[#lines + 1] = { text = apT("dash.tip.aboard"), tone = "good" }
+    elseif st.copy == "none" then
+        lines[#lines + 1] = { text = apT("dash.tip.none"), tone = "dim" }
+    end
+    if st.sold then
+        lines[#lines + 1] = { text = apT("dash.tip.store"), tone = "text" }
+    end
+    local family = _G.apBlueprintFamily and apBlueprintFamily(bp) or nil
+    if (family == "weapon" or family == "drone") and _G.apRunStartCopies then
+        local need = apRunStartCopies()
+        lines[#lines + 1] = st.copies >= need and { text = apT("dash.tip.menu.yes"), tone = "good" }
+            or { text = apT("dash.tip.menu.count", { have = st.copies, n = need }), tone = "dim" }
+    end
+    return lines
+end
+
+-- A box of its own beside the mouse, kept on the screen: FTL's tooltip is hidden under the TAB.
+local function drawTip(lines)
+    local mx, my = mouse()
+    local w = 300
+    local h = 12
+    for _, line in ipairs(lines) do
+        local font = line.tone == "title" and 10 or 9
+        line.h = ui.lineCount(font, w - 24, line.text) * ui.lineHeight(font, 14) + 2
+        h = h + line.h
+    end
+    local x = math.min(mx + 16, 1280 - w - 8)
+    local y = math.max(8, math.min(my + 16, 720 - h - 8))
+    ui.window(x, y, w, h, "border")
+    local ly = y + 7
+    for _, line in ipairs(lines) do
+        ui.wrapped(line.tone == "title" and 10 or 9, x + 12, ly, w - 24, line.tone, line.text)
+        ly = ly + line.h
+    end
+end
+
 local function drawJournal(x, y, w, h)
     local colW = math.floor((w + OVERLAP) / 2)
     local x0, y0, h0 = x, y, h
@@ -2185,11 +2257,18 @@ local function drawJournal(x, y, w, h)
         y, listH = y + 18, listH - 18
     end
     local history = _G.apReceivedHistory or {}
-    if #history == 0 then
+    local waiting = journalWaiting()
+    local tip = nil
+    if #history == 0 and #waiting == 0 then
         ui.wrapped(10, x + 16, y + 20, pw - 32, "dim", apT("dash.recent.none"))
     else
         -- A bundle lists what it brought, one line each, under its own name.
         local rows = {}
+        -- On top, what was received but is not aboard yet, with the reason.
+        if #waiting > 0 then
+            rows[#rows + 1] = { heading = apT("dash.journal.waiting"), tone = "warn" }
+            for _, item in ipairs(waiting) do rows[#rows + 1] = item end
+        end
         local descriptors = (_G.apContractState or {}).itemDescriptors or {}
         -- This session, then what came while away, then before; no heading if this session brought nothing.
         local groups = { live = {}, away = {}, earlier = {} }
@@ -2198,7 +2277,7 @@ local function drawJournal(x, y, w, h)
             table.insert(groups[this], entry)
         end
         local ordered = {}
-        local headed = #groups.live + #groups.away > 0
+        local headed = #groups.live + #groups.away > 0 or #waiting > 0
         local HEADINGS = { live = "dash.journal.live", away = "dash.journal.away", earlier = "dash.journal.earlier" }
         for _, name in ipairs({ "live", "away", "earlier" }) do
             if headed and #groups[name] > 0 then
@@ -2222,23 +2301,55 @@ local function drawJournal(x, y, w, h)
             if descriptor and descriptor.k == "bundle" then
                 -- Each by the game's own name, as the message that announced it: the seed's names are English.
                 local names = descriptor.names or {}
+                entry.members = {}
                 for position, blueprint in ipairs(descriptor.bps or names) do
                     local display = names[position] or blueprint
-                    rows[#rows + 1] = { member = _G.apBlueprintLabel and descriptor.bps
-                        and apBlueprintLabel(blueprint, display) or tostring(display) }
+                    local member = { member = _G.apBlueprintLabel and descriptor.bps
+                        and apBlueprintLabel(blueprint, display) or tostring(display),
+                        bp = descriptor.bps and blueprint or nil }
+                    rows[#rows + 1] = member
+                    entry.members[#entry.members + 1] = member
                 end
+            elseif descriptor and descriptor.k == "shop" and descriptor.bp then
+                entry.bp = descriptor.bp
             end
         end
         scrollList("journal:items", { x = x + 16, y = y + 20, w = pw - 32, h = listH }, rows, 20,
             function(entry, rx, ry, rw)
                 if entry.heading then
-                    text(9, rx, ry + 4, rw, "title", ui.upper(entry.heading))
+                    text(9, rx, ry + 4, rw, entry.tone or "title", ui.upper(entry.heading))
+                    return
+                end
+                local over = hovered({ x = rx, y = ry, w = rw, h = 18 })
+                if entry.waiting then
+                    local reason = apT(WAIT_TEXT[entry.reason] or WAIT_TEXT.jump)
+                    local reasonW = math.min(width(9, reason), math.floor(rw * 0.45))
+                    rect(rx + 6, ry + 6, 5, 5, "warn")
+                    textRight(9, rx + rw, ry + 2, reasonW, "dim", reason)
+                    text(10, rx + 18, ry, rw - 18 - reasonW - 8, over and "game_yellow" or "text",
+                        entry.count > 1 and (entry.label .. " x" .. entry.count) or entry.label)
+                    if over then tip = itemTipLines(entry.bp, entry.label, waiting) end
                     return
                 end
                 if entry.member then
                     rect(rx + 6, ry + 7, 4, 4, "faint")
-                    text(9, rx + 18, ry + 2, rw - 18, "dim", entry.member)
+                    text(9, rx + 18, ry + 2, rw - 18, (over and entry.bp) and "game_yellow" or "dim", entry.member)
+                    if over and entry.bp then tip = itemTipLines(entry.bp, entry.member, waiting) end
                     return
+                end
+                if over and entry.bp then
+                    tip = itemTipLines(entry.bp, entry.item, waiting)
+                elseif over and entry.members then
+                    -- A bundle: each thing it brought, with where its copy is.
+                    tip = { { text = entry.item, tone = "title" } }
+                    for _, member in ipairs(entry.members) do
+                        local lines = member.bp and itemTipLines(member.bp, member.member, waiting) or {}
+                        -- One short state each: the copy's, or sold in stores when the seed hands out none.
+                        local first = lines[2]
+                        if first and first.text == apT("dash.tip.no_copy") then first = lines[3] end
+                        tip[#tip + 1] = { text = member.member .. (first and (": " .. first.text) or ""),
+                                          tone = first and first.tone or "text" }
+                    end
                 end
                 local senderW = 0
                 if entry.sender and entry.sender ~= "" then
@@ -2250,6 +2361,7 @@ local function drawJournal(x, y, w, h)
                     (entry.count or 1) > 1 and (entry.item .. " x" .. entry.count) or entry.item)
             end)
     end
+    state.journalTip = tip
 
     local hx, hy, hw, hh = pane(x0 + colW - OVERLAP, y0, w - colW + OVERLAP, h0, "hud.hints")
     local hints = _G.apHintsForDisplay and apHintsForDisplay(200) or {}
@@ -2277,6 +2389,11 @@ local function drawJournal(x, y, w, h)
                 ui.wrapped(10, rx, ry, rw, tone, apHintLine(hint))
             end)
     end
+    if tip then drawTip(tip) end
+end
+
+function apDashboardJournalTipForTesting()
+    return state.journalTip
 end
 
 -- Unread chat lines past 99 show as 99+, so the button keeps its width.
@@ -2284,6 +2401,10 @@ local function tabTitle(index)
     local page = PAGES[index]
     local title = apT(PAGE_TITLE[page], { n = "" }):gsub("^%s+", "")
     local unread = page == "chat" and index ~= state.page and _G.apChatUnread and apChatUnread() or 0
+    -- The Journal counts what waits to come aboard, like the chat its unread lines: the mailbox has something.
+    if page == "journal" and _G.apFillerWaitingItems then
+        unread = #apFillerWaitingItems()
+    end
     if unread > 99 then unread = "99+" end
     return unread ~= 0 and (title .. " (" .. unread .. ")") or title
 end
