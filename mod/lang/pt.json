@@ -565,6 +565,8 @@
     "check.offline_held": "Offline: os checks desta run esperam até voltares a ligar-te à sua seed.",
     "dash.ships.type.passes_short": "{letter}: {n}/2",
     "dash.goal.version": "Seed da apworld {seed}, mod {mod}: usa a mesma versão",
-    "hangar.advanced_off": "Ative-o: esta seed precisa dele"
+    "hangar.advanced_off": "Ative-o: esta seed precisa dele",
+    "menu.continue.other_mv": "O teu jogo guardado vem do mod Multiverse: o FTL fecharia com um erro ao carregá-lo aqui. Começa um jogo novo, ou continua-o com o Multiverse.",
+    "menu.continue.other_vanilla": "O teu jogo guardado vem do mod sem Multiverse: o FTL fecharia com um erro ao carregá-lo aqui. Começa um jogo novo, ou continua-o com esse mod."
   }
 }

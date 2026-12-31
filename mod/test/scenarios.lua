@@ -8052,6 +8052,43 @@ test("home screen: nothing is drawn on top of options, stats, credits or saves",
     sim.menuWindowOpen = nil
 end)
 
+test("home screen: CONTINUE refuses a run saved by the other build of the mod (Multiverse or not), saying why", function()
+    apMenuGuessReset()
+    Hyperspace.metaVariables.ap_profile_seen = 1
+    sim.subScreen = nil
+    local mine = _G.apGameName == "FTL Multiverse" and 2 or 1
+    sim.startRun(true)
+    equals(Hyperspace.metaVariables.ap_run_edition, mine, "a run marks the profile with its build")
+    sim.menuOpen = true
+    Hyperspace.App.menu.bOpen = true
+    local said = {}
+    local restore = stub("apNotifyStatus", function(text) said[#said + 1] = text end)
+    local mouse = Hyperspace.Mouse
+    local function clickContinue()
+        Hyperspace.Mouse = { position = { x = 1090, y = 305 } }
+        local result = Defines.Chain.CONTINUE
+        for _, fn in ipairs(sim.handlers.ON_MOUSE_L_BUTTON_DOWN) do
+            local chain = fn(1090, 305)
+            if chain == Defines.Chain.PREEMPT then result = chain break end
+        end
+        return result
+    end
+    equals(clickContinue(), Defines.Chain.CONTINUE, "its own build's run: CONTINUE goes through")
+    equals(#said, 0, "and nothing is said")
+    Hyperspace.metaVariables.ap_run_edition = 3 - mine
+    equals(clickContinue(), Defines.Chain.PREEMPT, "the other build's run: CONTINUE is refused")
+    equals(said[1], apT(mine == 2 and "menu.continue.other_vanilla" or "menu.continue.other_mv"), "and says why")
+    local before = #said
+    Hyperspace.Mouse = { position = { x = 1090, y = 360 } }
+    sim.click(1090, 360)
+    equals(#said, before, "NEW GAME, just below, is left alone")
+    sim.startRun(true)
+    equals(Hyperspace.metaVariables.ap_run_edition, mine, "a new run of this build takes the profile back")
+    Hyperspace.Mouse = mouse
+    restore()
+    Hyperspace.App.menu.bOpen = false
+end)
+
 test("home screen: without our library, clicks on FTL's buttons tell which window covers the panel", function()
     apContractResetForTesting()
     apConnectResetForTesting()

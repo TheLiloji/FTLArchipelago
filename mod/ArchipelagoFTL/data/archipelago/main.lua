@@ -154,9 +154,43 @@ function apMenuGuessReset()
     guessedScreen, guessedSub, welcomeOpen = nil, nil, nil
 end
 
+-- The mod with Multiverse and the one without save under the same names (and every FTL of a Windows account shares
+-- one save folder): a run of the other build crashes FTL while it loads, before any Lua runs. Each run marks the
+-- profile with its build, and CONTINUE refuses the other build's run, saying why.
+local CONTINUE_ROW = { 288, 326 }
+
+local function edition()
+    return _G.apGameName == "FTL Multiverse" and 2 or 1
+end
+
+script.on_init(function()
+    pcall(function() Hyperspace.metaVariables.ap_run_edition = edition() end)
+end)
+
+function apSavedRunOtherBuild()
+    local ok, value = pcall(function() return Hyperspace.metaVariables.ap_run_edition end)
+    value = ok and math.floor(tonumber(value) or 0) or 0
+    return value ~= 0 and value ~= edition()
+end
+
+local function refuseOtherBuildContinue(x, y)
+    if x < 780 or x > 1240 or y < CONTINUE_ROW[1] or y > CONTINUE_ROW[2] then return false end
+    if not homeShown() or apMenuSubScreen() or not apSavedRunOtherBuild() then return false end
+    log("[AP] CONTINUE refused: the saved run comes from the other build of the mod")
+    if _G.apNotifyStatus then
+        apNotifyStatus(apT(edition() == 2 and "menu.continue.other_vanilla" or "menu.continue.other_mv"))
+    end
+    return true
+end
+
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
     -- In a window of another size, the event carries window pixels: the game's own position is the one to compare.
-    apTry("[AP] menu guess: ", apMenuGuessClick, apMousePosition(x, y))
+    local px, py = apMousePosition(x, y)
+    local okRefuse, refused = pcall(refuseOtherBuildContinue, px, py)
+    if okRefuse and refused then
+        return Defines.Chain.PREEMPT
+    end
+    apTry("[AP] menu guess: ", apMenuGuessClick, px, py)
     return Defines.Chain.CONTINUE
 end)
 

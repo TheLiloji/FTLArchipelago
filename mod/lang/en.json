@@ -565,6 +565,8 @@
     "check.offline_held": "Offline: this run's checks wait until you connect again to its seed.",
     "dash.ships.type.passes_short": "{letter}: {n}/2",
     "dash.goal.version": "Seed from apworld {seed}, mod {mod}: use the same version",
-    "hangar.advanced_off": "Turn it on: this seed needs it"
+    "hangar.advanced_off": "Turn it on: this seed needs it",
+    "menu.continue.other_mv": "Your saved run comes from the Multiverse mod: FTL would crash loading it here. Start a new game, or play it with Multiverse.",
+    "menu.continue.other_vanilla": "Your saved run comes from the mod without Multiverse: FTL would crash loading it here. Start a new game, or play it with that mod."
   }
 }
