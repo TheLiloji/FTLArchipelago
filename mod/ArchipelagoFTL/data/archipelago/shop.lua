@@ -213,6 +213,35 @@ end
 local unsaved = {}
 local continuedRun = false
 
+-- For each copy put aboard since the last save, how many of that blueprint the ship held right after: a continued
+-- run holding as many was saved with the copy. The ship may already have had the same weapon (a start weapon), so
+-- holding one is not enough, and a copy that was still waiting never came aboard at all.
+local function aboardCountKey(fingerprint)
+    return apNetSlotKey("ap_owed_aboard_" .. tostring(fingerprint or 0))
+end
+
+local function readCounts()
+    local counts = {}
+    if _G.apNetRecallText then
+        for name, n in tostring(apNetRecallText(aboardCountKey(seedFingerprint()))):gmatch("([^,=]+)=(%d+)") do
+            counts[name] = tonumber(n)
+        end
+    end
+    return counts
+end
+
+local function writeCounts(counts)
+    if not _G.apNetRememberText then
+        return
+    end
+    local list = {}
+    for name, n in pairs(counts) do
+        list[#list + 1] = name .. "=" .. tostring(n)
+    end
+    table.sort(list)
+    apNetRememberText(aboardCountKey(seedFingerprint()), table.concat(list, ","))
+end
+
 function apShopCopyAboard(name)
     markAboard(name)
     local owed = readOwed()
@@ -220,6 +249,9 @@ function apShopCopyAboard(name)
         owed[name] = true
         writeOwed(owed)
     end
+    local counts = readCounts()
+    counts[name] = _G.apShipCount and apShipCount(name) or 1
+    writeCounts(counts)
     unsaved[name] = true
 end
 
@@ -228,21 +260,28 @@ local function runSaved()
         return
     end
     local owed = readOwed()
+    local counts = readCounts()
     for name in pairs(unsaved) do
         owed[name] = nil
+        counts[name] = nil
     end
     writeOwed(owed)
+    writeCounts(counts)
     unsaved = {}
 end
 
 -- A continued run that already holds the owed copy was saved after it came aboard.
 function apShopOwedAlreadyAboard(name)
-    if not (continuedRun and _G.apShipHolds and apShipHolds(name)) then
+    local counts = readCounts()
+    local needed = counts[name]
+    if not (continuedRun and needed ~= nil and _G.apShipCount and apShipCount(name) >= needed) then
         return false
     end
     local owed = readOwed()
     owed[name] = nil
     writeOwed(owed)
+    counts[name] = nil
+    writeCounts(counts)
     shopLog("owed copy already in the saved run: " .. name)
     return true
 end
@@ -257,11 +296,17 @@ function apShopKeepOwed(name)
         owed[name] = true
         writeOwed(owed)
     end
+    local counts = readCounts()
+    if counts[name] ~= nil then
+        counts[name] = nil
+        writeCounts(counts)
+    end
 end
 
 function apShopForgetOwed(fingerprint)
     if _G.apNetRememberText then
         apNetRememberText(owedKey(fingerprint), "")
+        apNetRememberText(aboardCountKey(fingerprint), "")
         apNetRememberText(aboardKey(fingerprint), "")
         apNetRememberText(announcedKey(fingerprint), "")
     end
@@ -382,6 +427,12 @@ function apApplyShopItem(descriptor)
             local owed = readOwed()
             owed[name] = true
             writeOwed(owed)
+            -- This copy waits: whatever the ship holds of the same blueprint is not it.
+            local counts = readCounts()
+            if counts[name] ~= nil then
+                counts[name] = nil
+                writeCounts(counts)
+            end
             shopLog("immediate delivery deferred, queued: " .. name)
         end
     elseif _G.apShopConfig.deliver and not deliveredOnce[name] and _G.apQueueItem and readOwed()[name] then

@@ -169,33 +169,33 @@ local function deliverAugment(name)
     return name
 end
 
-function apShipHolds(name)
-    local ok, found = pcall(function()
-        local player = Hyperspace.ships.player
-        local lists = {
-            player:GetWeaponList(),
-            Hyperspace.App.gui.equipScreen:GetCargoHold(),
-            player:GetAugmentationList(),
-        }
-        for _, list in ipairs(lists) do
-            for i = 0, list:size() - 1 do
-                local held = list[i]
-                if tostring(type(held) == "string" and held or held.blueprint.name) == name then
-                    return true
-                end
+-- How many copies of a weapon, drone or augment the ship holds: slots, cargo, augments and drones.
+function apShipCount(name)
+    local count = 0
+    local function countIn(getList)
+        local ok, list = pcall(getList)
+        if not ok or list == nil then
+            return
+        end
+        for i = 0, list:size() - 1 do
+            local held = list[i]
+            local okName, heldName = pcall(function()
+                return type(held) == "string" and held or held.blueprint.name
+            end)
+            if okName and tostring(heldName) == name then
+                count = count + 1
             end
         end
-        if player.droneSystem ~= nil then
-            local drones = player.droneSystem.drones
-            for i = 0, drones:size() - 1 do
-                if tostring(drones[i].blueprint.name) == name then
-                    return true
-                end
-            end
-        end
-        return false
-    end)
-    return ok and found
+    end
+    local player = Hyperspace.ships.player
+    if player == nil then
+        return 0
+    end
+    countIn(function() return player.weaponSystem and player.weaponSystem.weapons end)
+    countIn(function() return player.droneSystem and player.droneSystem.drones end)
+    countIn(function() return Hyperspace.App.gui.equipScreen:GetCargoHold() end)
+    countIn(function() return player:GetAugmentationList() end)
+    return count
 end
 
 function apDeliverEquipment(descriptor)

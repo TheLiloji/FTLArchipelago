@@ -1870,6 +1870,97 @@ test("a copy owed after a crash is not given twice when the saved run already ha
     equals(#sim.cargo + #sim.equipped.weapon, 1, "the saved copy is enough")
 end)
 
+test("a copy still waiting at SAVE + QUIT comes aboard after CONTINUE, even when the ship has the same one already", function()
+    for _, case in ipairs({ { family = "weapon", bp = "BEAM_2", display = "Halberd Beam" },
+                            { family = "drone", bp = "DEFENSE_1", display = "Defense Drone I" } }) do
+        sim.startRun(true)
+        apShopForgetSeed()
+        apShopForgetOwed(apSeedFingerprint())
+        apFillerResetForTesting()
+        _G.apShopConfig.deliver = true
+        local marked = {}
+        local restore = stub("apNetItemDelivered", function(index) marked[#marked + 1] = index return true end)
+        -- The ship starts with one, every slot and the cargo hold are full: the copy of the item waits.
+        sim.slots.weapon, sim.slots.drone = 1, 1
+        sim.equipped.weapon, sim.equipped.drone = {}, {}
+        sim.equipped[case.family] = { case.bp }
+        sim.equipped[case.family == "weapon" and "drone" or "weapon"] = { case.family == "weapon" and "COMBAT_1" or "LASER_BURST_3" }
+        sim.cargo = { "MISSILES_2", "MISSILES_2", "MISSILES_2", "MISSILES_2" }
+        apQueueItem({ kind = "shop", bp = case.bp, display = case.display, index = 11 })
+        sim.jumpArrive()
+        sim.tick(240)
+        equals(#apFillerWaitingItems(), 1, case.bp .. ": the copy waits")
+
+        -- SAVE + QUIT closes FTL with no jump in between; at the next launch the server sends the item again.
+        apFillerResetForTesting()
+        apShopForgetSeed()
+        sim.started = false
+        apQueueItem({ kind = "shop", bp = case.bp, display = case.display, index = 11 })
+        sim.tick(240)
+        sim.startRun(false)
+        sim.cargo = {}
+        sim.jumpArrive()
+        sim.tick(240)
+        restore()
+        local held = 0
+        for _, bp in ipairs(sim.equipped[case.family]) do if bp == case.bp then held = held + 1 end end
+        for _, bp in ipairs(sim.cargo) do if bp == case.bp then held = held + 1 end end
+        equals(held, 2, case.bp .. ": the copy comes aboard next to the one the ship had, it is not taken for it")
+        equals(marked[#marked], 11, case.bp .. ": and only then is the item marked")
+        check(not sim.logged("owed copy already in the saved run: " .. case.bp), case.bp .. ": never said to be aboard")
+    end
+    sim.slots.weapon, sim.slots.drone = 4, 2
+    sim.equipped.weapon, sim.equipped.drone = {}, {}
+    sim.cargo = {}
+end)
+
+test("a copy put aboard is not given twice after CONTINUE when the ship had the same one already", function()
+    sim.startRun(true)
+    apShopForgetSeed()
+    apShopForgetOwed(apSeedFingerprint())
+    apFillerResetForTesting()
+    _G.apShopConfig.deliver = true
+    sim.slots.weapon = 4
+    sim.equipped.weapon = { "BEAM_2" }
+    sim.cargo = {}
+    apQueueItem({ kind = "shop", bp = "BEAM_2", display = "Halberd Beam", index = 12 })
+    sim.jumpArrive()
+    sim.tick(240)
+    equals(#sim.equipped.weapon, 2, "the copy comes aboard next to the start weapon")
+    -- SAVE + QUIT before the next jump: FTL saved the run with the copy.
+    apFillerResetForTesting()
+    apShopForgetSeed()
+    sim.started = false
+    apQueueItem({ kind = "shop", bp = "BEAM_2", display = "Halberd Beam", index = 12 })
+    sim.tick(240)
+    sim.startRun(false)
+    sim.jumpArrive()
+    sim.tick(240)
+    equals(#sim.equipped.weapon, 2, "no second copy: the saved run already holds both")
+
+    -- A crash this time: the run comes back as FTL saved it, with the start weapon only. The copy is owed again.
+    sim.startRun(true)
+    apShopForgetSeed()
+    apShopForgetOwed(apSeedFingerprint())
+    apFillerResetForTesting()
+    sim.equipped.weapon = { "BEAM_2" }
+    apQueueItem({ kind = "shop", bp = "BEAM_2", display = "Halberd Beam", index = 13 })
+    sim.jumpArrive()
+    sim.tick(240)
+    equals(#sim.equipped.weapon, 2, "the copy comes aboard next to the start weapon")
+    apFillerResetForTesting()
+    apShopForgetSeed()
+    sim.equipped.weapon = { "BEAM_2" }
+    sim.started = false
+    apQueueItem({ kind = "shop", bp = "BEAM_2", display = "Halberd Beam", index = 13, isReplay = true })
+    sim.tick(240)
+    sim.startRun(false)
+    sim.jumpArrive()
+    sim.tick(240)
+    equals(#sim.equipped.weapon, 2, "the start weapon alone is not taken for the copy: it comes aboard again")
+    sim.equipped.weapon = {}
+end)
+
 test("a weapon still waiting when the game closes comes aboard in the next run, not only in the catalogue", function()
     sim.startRun(true)
     apShopForgetSeed()
@@ -2113,6 +2204,25 @@ test("waiting items: the same item said waiting twice makes one line, a new one 
     apNotifyFlushForTesting()
     check(sim.shown(apT("item.waiting.many", { n = 2 })), "two new ones in the same moment: one line counts them")
     restore()
+    apNotifyResetForTesting()
+end)
+
+test("items: two or three received in the same moment make one line, a single one keeps its sender", function()
+    apNotifyResetForTesting()
+    apNotifyItem("Drone Parts", nil, true)
+    apNotifyItem("Hull Repair", nil, true)
+    apNotifyItem("Progressive Weapon Control", "Tester")
+    apNotifyFlushForTesting()
+    local toasts = apToastsForTesting()
+    equals(#toasts, 1, "three items after a fight: one line")
+    equals(toasts[1] and toasts[1].text, apT("item.received.list", { items = "Drone Parts, Hull Repair, Progressive Weapon Control" }),
+        "naming the three")
+    apNotifyResetForTesting()
+    apNotifyItem("Hull Repair", "Tester")
+    apNotifyFlushForTesting()
+    toasts = apToastsForTesting()
+    equals(#toasts, 1, "one item: one line")
+    check(toasts[1] and toasts[1].text:find("Tester", 1, true) ~= nil, "with who sent it")
     apNotifyResetForTesting()
 end)
 
