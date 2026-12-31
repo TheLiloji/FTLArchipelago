@@ -2184,7 +2184,7 @@ local function drawChecks(x, y, w, h)
 end
 
 local WAIT_TEXT = { cargo = "dash.waiting.cargo", store = "dash.waiting.store", augment = "dash.waiting.augment",
-                    jump = "dash.waiting.jump" }
+                    jump = "dash.waiting.jump", fight = "dash.waiting.fight" }
 
 -- What waits to come aboard, the same item for the same reason once with its count: the Journal's mailbox.
 local function journalWaiting()
@@ -2213,18 +2213,20 @@ local function itemTipLines(bp, label, waiting)
     for _, item in ipairs(waiting) do
         if item.bp == bp then reason = item.reason break end
     end
+    -- short: the same state in a few words, for the list a bundle's hover makes of its contents.
     if not st.deliver then
-        lines[#lines + 1] = { text = apT("dash.tip.no_copy"), tone = "dim" }
+        lines[#lines + 1] = { text = apT("dash.tip.no_copy"), tone = "dim", short = apT("dash.tip.short.store") }
     elseif reason or st.copy == "waiting" then
-        lines[#lines + 1] = { text = apT("dash.tip.waiting", { reason = apT(WAIT_TEXT[reason] or WAIT_TEXT.jump) }),
-                              tone = "warn" }
+        local why = apT(WAIT_TEXT[reason] or WAIT_TEXT.jump)
+        lines[#lines + 1] = { text = apT("dash.tip.waiting", { reason = why }), tone = "warn",
+                              short = apT("dash.tip.short.waiting", { reason = why }) }
     elseif st.copy == "aboard" then
-        lines[#lines + 1] = { text = apT("dash.tip.aboard"), tone = "good" }
+        lines[#lines + 1] = { text = apT("dash.tip.aboard"), tone = "good", short = apT("dash.tip.short.aboard") }
     elseif st.copy == "none" then
-        lines[#lines + 1] = { text = apT("dash.tip.none"), tone = "dim" }
+        lines[#lines + 1] = { text = apT("dash.tip.none"), tone = "dim", short = apT("dash.tip.short.store") }
     end
     if st.sold then
-        lines[#lines + 1] = { text = apT("dash.tip.store"), tone = "text" }
+        lines[#lines + 1] = { text = apT("dash.tip.store"), tone = "text", short = apT("dash.tip.short.store") }
     end
     local family = _G.apBlueprintFamily and apBlueprintFamily(bp) or nil
     if (family == "weapon" or family == "drone") and _G.apRunStartCopies then
@@ -2357,10 +2359,11 @@ local function drawJournal(x, y, w, h)
                     tip = { { text = entry.item, tone = "title" } }
                     for _, member in ipairs(entry.members) do
                         local lines = member.bp and itemTipLines(member.bp, member.member, waiting) or {}
-                        -- One short state each: the copy's, or sold in stores when the seed hands out none.
+                        -- One short state each: where its copy is, or sold in stores when there is none.
                         local first = lines[2]
-                        if first and first.text == apT("dash.tip.no_copy") then first = lines[3] end
-                        tip[#tip + 1] = { text = member.member .. (first and (": " .. first.text) or ""),
+                        tip[#tip + 1] = { text = first and apT("dash.tip.member", { item = member.member,
+                                                                                    state = first.short })
+                                              or member.member,
                                           tone = first and first.tone or "text" }
                     end
                 end

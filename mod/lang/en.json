@@ -584,6 +584,13 @@
     "hangar.layout.out_of_seed": "Layout {letter} is not in this seed: achievements won't open it for Archipelago.",
     "hangar.layout.not_received": "Layout {letter} is locked: you need its item from Archipelago. Achievements don't open it.",
     "hangar.layout.not_received.item": "Layout {letter} is locked: you need the item {item}. Achievements don't open it.",
-    "hangar.layout.needs_type_a": "Layout {letter} is yours, but the ship's key (its layout A) must come first."
+    "hangar.layout.needs_type_a": "Layout {letter} is yours, but the ship's key (its layout A) must come first.",
+    "dash.waiting.fight": "after the fight",
+    "dash.tip.short.waiting": "waiting, {reason}",
+    "dash.tip.short.aboard": "aboard",
+    "dash.tip.short.store": "sold in stores",
+    "dash.tip.member": "{item}: {state}",
+    "shop.unlocked.list": "Now sold in stores: {items}",
+    "shop.unlocked.list.aboard": "One is aboard: {items}."
   }
 }

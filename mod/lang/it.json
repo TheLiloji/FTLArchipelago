@@ -584,6 +584,13 @@
     "hangar.layout.out_of_seed": "La configurazione {letter} non è in questo seed: gli obiettivi non la sbloccano per Archipelago.",
     "hangar.layout.not_received": "La configurazione {letter} è bloccata: ti serve il suo oggetto da Archipelago. Gli obiettivi non la sbloccano.",
     "hangar.layout.not_received.item": "La configurazione {letter} è bloccata: ti serve l'oggetto {item}. Gli obiettivi non la sbloccano.",
-    "hangar.layout.needs_type_a": "La configurazione {letter} è tua, ma prima deve arrivare la chiave della nave (la sua configurazione A)."
+    "hangar.layout.needs_type_a": "La configurazione {letter} è tua, ma prima deve arrivare la chiave della nave (la sua configurazione A).",
+    "dash.waiting.fight": "dopo lo scontro",
+    "dash.tip.short.waiting": "in attesa, {reason}",
+    "dash.tip.short.aboard": "a bordo",
+    "dash.tip.short.store": "nei negozi",
+    "dash.tip.member": "{item}: {state}",
+    "shop.unlocked.list": "Ora in vendita nei negozi: {items}",
+    "shop.unlocked.list.aboard": "Una copia è a bordo: {items}."
   }
 }

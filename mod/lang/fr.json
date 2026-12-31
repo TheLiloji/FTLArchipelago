@@ -583,6 +583,13 @@
     "hangar.layout.out_of_seed": "Agencement {letter} : pas dans cette seed, les succès ne l'ouvrent pas pour Archipelago.",
     "hangar.layout.not_received": "Agencement {letter} verrouillé : il faut recevoir son objet d'Archipelago. Les succès ne l'ouvrent pas.",
     "hangar.layout.not_received.item": "Agencement {letter} verrouillé : il faut l'objet {item}. Les succès ne l'ouvrent pas.",
-    "hangar.layout.needs_type_a": "Agencement {letter} reçu, mais la clé du vaisseau (son agencement A) doit arriver d'abord."
+    "hangar.layout.needs_type_a": "Agencement {letter} reçu, mais la clé du vaisseau (son agencement A) doit arriver d'abord.",
+    "dash.waiting.fight": "après le combat",
+    "dash.tip.short.waiting": "en attente, {reason}",
+    "dash.tip.short.aboard": "livré à bord",
+    "dash.tip.short.store": "en boutique",
+    "dash.tip.member": "{item} : {state}",
+    "shop.unlocked.list": "Vendus en boutique désormais : {items}",
+    "shop.unlocked.list.aboard": "Un exemplaire est à bord : {items}."
   }
 }
