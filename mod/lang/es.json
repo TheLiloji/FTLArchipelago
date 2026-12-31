@@ -582,6 +582,13 @@
     "hangar.layout.out_of_seed": "El diseño {letter} no está en esta seed: los logros no lo abren para Archipelago.",
     "hangar.layout.not_received": "El diseño {letter} está bloqueado: necesitas su objeto de Archipelago. Los logros no lo abren.",
     "hangar.layout.not_received.item": "El diseño {letter} está bloqueado: necesitas el objeto {item}. Los logros no lo abren.",
-    "hangar.layout.needs_type_a": "El diseño {letter} es tuyo, pero antes debe llegar la llave de la nave (su diseño A)."
+    "hangar.layout.needs_type_a": "El diseño {letter} es tuyo, pero antes debe llegar la llave de la nave (su diseño A).",
+    "dash.waiting.fight": "tras el combate",
+    "dash.tip.short.waiting": "en espera, {reason}",
+    "dash.tip.short.aboard": "a bordo",
+    "dash.tip.short.store": "en las tiendas",
+    "dash.tip.member": "{item}: {state}",
+    "shop.unlocked.list": "Ahora en las tiendas: {items}",
+    "shop.unlocked.list.aboard": "Una copia ya está a bordo: {items}."
   }
 }

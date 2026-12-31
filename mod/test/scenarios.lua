@@ -9648,6 +9648,32 @@ test("items held during a fight come in one line naming them once it is over", f
     equals(lines, 1, "and only one")
 end)
 
+test("a bundle opening several items in stores says it in one line, and the Journal says they wait for the fight", function()
+    _G.apInventory = { ships = {}, shopAvailability = {} }
+    apShopForgetSeed()
+    apShopConfigure({ mode = "rarity_boost", deliver = true, baseline = {} })
+    sim.startRun(true)
+    sim.tick(10)
+    apNotifyResetForTesting()
+    sim.enemy = sim.makeShip(1)
+    sim.jumpArrive()
+    sim.tick(10)
+    sim.clearLog()
+    apApplyShopItem({ kind = "shop", bp = "LASER_BURST_3", display = "Burst Laser Mark III" })
+    apApplyShopItem({ kind = "shop", bp = "MISSILES_2", display = "Artemis Missiles" })
+    apApplyShopItem({ kind = "shop", bp = "DEFENSE_1", display = "Defense Drone Mark I" })
+    sim.tick(2)
+    local names = table.concat({ apBlueprintLabel("LASER_BURST_3", "Burst Laser Mark III"),
+        apBlueprintLabel("MISSILES_2", "Artemis Missiles"), apBlueprintLabel("DEFENSE_1", "Defense Drone Mark I") }, ", ")
+    check(sim.shown(apT("shop.unlocked.list", { items = names })), "one line names the three")
+    check(not shownKey("shop.unlocked", { item = "Artemis Missiles" }), "not a line each")
+    local waiting = _G.apFillerWaitingItems()
+    equals(#waiting, 3, "the three copies wait")
+    equals(waiting[1] and waiting[1].reason, "fight", "for the end of the fight, as the Journal says")
+    sim.enemy = nil
+    sim.tick(240)
+end)
+
 test("TrapLink: a trap received long ago no longer counts as a partner on the link", function()
     _G.apTrapLink.enabled = true
     apTrapLinkReceive("Other", "Ice Trap")

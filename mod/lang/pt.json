@@ -582,6 +582,13 @@
     "hangar.layout.out_of_seed": "A configuração {letter} não está nesta seed: as conquistas não a abrem para o Archipelago.",
     "hangar.layout.not_received": "A configuração {letter} está bloqueada: precisa do item dela no Archipelago. As conquistas não a abrem.",
     "hangar.layout.not_received.item": "A configuração {letter} está bloqueada: precisa do item {item}. As conquistas não a abrem.",
-    "hangar.layout.needs_type_a": "A configuração {letter} é sua, mas a chave da nave (a configuração A) tem de chegar primeiro."
+    "hangar.layout.needs_type_a": "A configuração {letter} é sua, mas a chave da nave (a configuração A) tem de chegar primeiro.",
+    "dash.waiting.fight": "depois do combate",
+    "dash.tip.short.waiting": "à espera, {reason}",
+    "dash.tip.short.aboard": "a bordo",
+    "dash.tip.short.store": "nas lojas",
+    "dash.tip.member": "{item}: {state}",
+    "shop.unlocked.list": "Agora à venda nas lojas: {items}",
+    "shop.unlocked.list.aboard": "Uma cópia já está a bordo: {items}."
   }
 }

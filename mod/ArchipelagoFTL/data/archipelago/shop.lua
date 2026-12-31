@@ -362,9 +362,9 @@ function apApplyShopItem(descriptor)
     if _G.apShopConfig.deliver and descriptor.noDelivery and not descriptor.isReplay and copyState[name] == nil then
         copyState[name] = "none"
     end
-    if _G.apNotifyStatus and not descriptor.isReplay then
-        _G.apNotifyStatus(apT(aboard and "shop.unlocked.aboard" or "shop.unlocked",
-                              { item = label }))
+    if _G.apNotifyUnlocked and not descriptor.isReplay then
+        -- A bundle opens several at once: they make one line, not one each.
+        _G.apNotifyUnlocked(label, aboard)
     end
     return true
 end

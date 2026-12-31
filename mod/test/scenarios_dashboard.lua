@@ -752,8 +752,9 @@ test("journal: what waits to come aboard is listed on top with why, the tab coun
         "and how far it is from the run start menu")
     tip = pointAtText("Weapon Bundle 11")
     said = tipText(tip)
-    check(said:find(laser, 1, true) ~= nil and said:find(apT("dash.waiting.cargo"), 1, true) ~= nil,
-        "the bundle lists each thing it brought with its state (" .. said .. ")")
+    check(said:find(apT("dash.tip.member", { item = laser, state = apT("dash.tip.short.waiting",
+        { reason = apT("dash.waiting.cargo") }) }), 1, true) ~= nil,
+        "the bundle lists each thing it brought with its state, in a few words (" .. said .. ")")
     sim.cargo = {}
     sim.cargoCap = 999
     sim.slots.weapon = 4

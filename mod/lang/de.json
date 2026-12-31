@@ -582,6 +582,13 @@
     "hangar.layout.out_of_seed": "Variante {letter} ist nicht in diesem Seed: Erfolge schalten sie für Archipelago nicht frei.",
     "hangar.layout.not_received": "Variante {letter} ist gesperrt: Du brauchst ihren Gegenstand aus Archipelago. Erfolge schalten sie nicht frei.",
     "hangar.layout.not_received.item": "Variante {letter} ist gesperrt: Du brauchst den Gegenstand {item}. Erfolge schalten sie nicht frei.",
-    "hangar.layout.needs_type_a": "Variante {letter} gehört dir, aber zuerst muss der Schlüssel des Schiffs (seine Variante A) kommen."
+    "hangar.layout.needs_type_a": "Variante {letter} gehört dir, aber zuerst muss der Schlüssel des Schiffs (seine Variante A) kommen.",
+    "dash.waiting.fight": "nach dem Kampf",
+    "dash.tip.short.waiting": "wartet, {reason}",
+    "dash.tip.short.aboard": "an Bord",
+    "dash.tip.short.store": "im Laden",
+    "dash.tip.member": "{item}: {state}",
+    "shop.unlocked.list": "Ab jetzt im Laden: {items}",
+    "shop.unlocked.list.aboard": "Ein Exemplar ist an Bord: {items}."
   }
 }

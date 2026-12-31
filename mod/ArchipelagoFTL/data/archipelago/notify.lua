@@ -205,6 +205,36 @@ local function flushWaiting()
     end
 end
 
+local pendingUnlocked = {}
+
+function apNotifyUnlocked(label, aboard)
+    pendingUnlocked[#pendingUnlocked + 1] = { name = tostring(label), aboard = aboard == true }
+end
+
+local function flushUnlocked()
+    if #pendingUnlocked == 0 then
+        return
+    end
+    local line
+    if #pendingUnlocked == 1 then
+        local one = pendingUnlocked[1]
+        line = apT(one.aboard and "shop.unlocked.aboard" or "shop.unlocked", { item = one.name })
+    else
+        local names, aboard = {}, {}
+        for _, entry in ipairs(pendingUnlocked) do
+            names[#names + 1] = entry.name
+            if entry.aboard then aboard[#aboard + 1] = entry.name end
+        end
+        line = apT("shop.unlocked.list", { items = table.concat(names, ", ") })
+        if #aboard > 0 then
+            line = line .. ". " .. apT("shop.unlocked.list.aboard", { items = table.concat(aboard, ", ") })
+        end
+    end
+    print(apT("status.prefix", { message = line }))
+    push(line, "title")
+    pendingUnlocked = {}
+end
+
 local function flushShopHints()
     if #pendingShopHints == 0 then
         return
@@ -264,6 +294,7 @@ local function flushAll()
         end
     end
     pendingChecks = flushQueue(pendingChecks, checkLine, checksKey, "border")
+    flushUnlocked()
     flushWaiting()
     flushShopHints()
 end
@@ -280,6 +311,7 @@ function apNotifyResetForTesting()
     pendingWaiting = {}
     toldWaiting = {}
     pendingShopHints = {}
+    pendingUnlocked = {}
     toasts = {}
 end
 

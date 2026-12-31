@@ -846,6 +846,12 @@ local WAIT_REASONS = { ["weapon slots and cargo full"] = "cargo", ["last cargo s
                        ["no free augment slot"] = "augment" }
 function apFillerWaitingItems()
     local list = {}
+    local fighting = false
+    pcall(function()
+        local enemy = Hyperspace.ships.enemy
+        fighting = Hyperspace.App.world.bStartedGame and enemy ~= nil and enemy._targetable.hostile ~= false
+            and not enemy.bDestroyed
+    end)
     for _, descriptor in ipairs(pending) do
         local family = descriptor.kind
         if family == "shop" and descriptor.bp and _G.apBlueprintFamily then
@@ -854,8 +860,9 @@ function apFillerWaitingItems()
         if (family == "weapon" or family == "drone" or family == "augment") and descriptor.bp then
             local label = descriptor.display or descriptor.bp
             if _G.apBlueprintLabel then label = apBlueprintLabel(descriptor.bp, descriptor.display) end
-            list[#list + 1] = { bp = descriptor.bp, label = label,
-                                reason = WAIT_REASONS[descriptor.waiting] or "jump" }
+            -- Held back by nothing yet but a fight: they come once it is over, at this beacon.
+            local reason = WAIT_REASONS[descriptor.waiting] or (fighting and "fight") or "jump"
+            list[#list + 1] = { bp = descriptor.bp, label = label, reason = reason }
         end
     end
     return list
