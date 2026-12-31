@@ -586,16 +586,16 @@ function ui.menuButton(area, label, disabled, align, font)
 end
 
 -- Whether a row of home screen buttons holds its words whole, 16 pixels apart.
-function ui.menuRowFits(labels, w, font)
+function ui.menuRowFits(labels, w)
     local total = 0
-    for _, label in ipairs(labels) do total = total + ui.width(font or ui.FONT_BUTTON, ui.upper(label)) end
+    for _, label in ipairs(labels) do total = total + ui.width(ui.FONT_BUTTON, ui.upper(label)) end
     return total + 16 * (#labels - 1) <= w
 end
 
 -- A row of home screen buttons across a width: all in the button font, the first
 -- word on the left, the last on the right, the others spread evenly between. Returns the font and one area per
--- word, in order. An optional font replaces the button font.
-function ui.menuRow(labels, x, y, w, h, font)
+-- word, in order.
+function ui.menuRow(labels, x, y, w, h)
     local function lay(font)
         local widths, total = {}, 0
         for index, label in ipairs(labels) do
@@ -605,7 +605,7 @@ function ui.menuRow(labels, x, y, w, h, font)
         return widths, total
     end
     local minGap = 16
-    font = font or ui.FONT_BUTTON
+    local font = ui.FONT_BUTTON
     local widths, total = lay(font)
     -- Still too wide (a long translation): each word gets an equal share and shrinks into it.
     if total + minGap * (#labels - 1) > w then

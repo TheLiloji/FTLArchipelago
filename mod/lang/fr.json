@@ -36,7 +36,7 @@
     "check.victory.unknown_ship": "Victoire ! Mais le vaisseau n'a pas été reconnu : le check n'est pas parti. Voir FTL_HS.log.",
     "connect.auto": "Connexion auto au lancement",
     "connect.button": "Se connecter",
-    "connect.disconnect": "Se déconnecter",
+    "connect.disconnect": "Déconnexion",
     "connect.field.address": "Adresse",
     "connect.field.password": "Mot de passe",
     "connect.field.port": "Port",
