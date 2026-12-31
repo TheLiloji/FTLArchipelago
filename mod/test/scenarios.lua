@@ -7948,6 +7948,40 @@ test("home screen: Advanced Edition off is announced under the goal", function()
     sim.dlc = true
 end)
 
+test("hangar: Advanced Edition off is said over the game's toggle, where it is turned on", function()
+    apContractResetForTesting()
+    apConnectResetForTesting()
+    apInventoryClear()
+    applySeed({ goal = { kind = "victories", count = 3 } })
+    sim.hangarOpen = true
+
+    sim.dlc = true
+    sim.renderMenu()
+    check(not sim.drawnText(apT("hangar.advanced_off")), "nothing while advanced content is on")
+
+    sim.dlc = false
+    sim.renderMenu()
+    check(sim.drawnText(apT("hangar.advanced_off")), "off: the hangar says to turn it on")
+    local area = apHangarAdvancedAreaForTesting()
+    local placed = false
+    for _, draw in ipairs(sim.draws) do
+        if draw.text == apT("hangar.advanced_off") and draw.y >= area.y and draw.y < area.y + area.h then
+            placed = true
+        end
+    end
+    check(placed, "just above the game's Advanced Edition toggle")
+    Hyperspace.Mouse = { position = { x = 580, y = 440 } }
+    sim.renderMenu()
+    check(not sim.drawnText(apT("hangar.advanced_off")), "not over the description FTL shows for a system pointed at")
+    Hyperspace.Mouse = nil
+
+    apContractResetForTesting()
+    sim.renderMenu()
+    check(not sim.drawnText(apT("hangar.advanced_off")), "a normal FTL game without a seed is left alone")
+    sim.dlc = true
+    sim.hangarOpen = false
+end)
+
 test("home screen: nothing is drawn on top of options, stats, credits or saves", function()
     apContractResetForTesting()
     apConnectResetForTesting()

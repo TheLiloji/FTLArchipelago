@@ -585,6 +585,30 @@ test("dashboard: the ship flown comes first, with what is left for it and in thi
     closeDashboard()
 end)
 
+test("dashboard: a ship's checks left count its AP STORE packages too, as the Checks page does", function()
+    sim.startRun(true)
+    applySeed({ items = {}, loc = {
+        ["PLAYER_SHIP_CIRCLE:sector:2"] = "Engi Cruiser A: Reach sector 2",
+        ["PLAYER_SHIP_HARD:sector:2"] = "Kestrel Cruiser A: Reach sector 2",
+        ["PLAYER_SHIP_HARD:sector:3"] = "Kestrel Cruiser A: Reach sector 3",
+        ["PLAYER_SHIP_HARD_2:sector:2"] = "Kestrel Cruiser B: Reach sector 2",
+        ["shop:1"] = "Archipelago Shop 1", ["shop:2"] = "Archipelago Shop 2", ["shop:3"] = "Archipelago Shop 3",
+        ["shop:4"] = "Archipelago Shop 4",
+    } })
+    _G.apShopConfig.owners = { "PLAYER_SHIP_HARD", "PLAYER_SHIP_CIRCLE" }
+    _G.apShopConfig.sectors = 2
+    _G.apInventory.ships = { "PLAYER_SHIP_HARD", "PLAYER_SHIP_HARD_2", "PLAYER_SHIP_CIRCLE" }
+    openDashboard("ships")
+    check(sim.drawnText(apT("dash.ships.remaining", { n = 5 })), "the Kestrel: three sectors and its two packages")
+    check(sim.drawnText(apT("dash.ships.remaining", { n = 3 })), "the Engi: one sector and its two packages")
+    apSendCheck("shop:1", "test")
+    sim.renderGui()
+    check(sim.drawnText(apT("dash.ships.remaining", { n = 4 })) or sim.drawnText(apT("dash.ships.remaining", { n = 2 })),
+        "a package bought leaves its ship's count")
+    _G.apShopConfig.owners, _G.apShopConfig.sectors = nil, nil
+    closeDashboard()
+end)
+
 test("dashboard: the journal keeps the items received, newest first, and the hints", function()
     sim.startRun(true)
     dashboardSeed()
@@ -1403,6 +1427,30 @@ test("dashboard button: Trapper444's whole button when the game's box is redrawn
     check(#imagesNamed("ap_button.png") > 0, "the old picture stands in")
     sim.missingImages = nil
     apHudButtonResetForTesting()
+end)
+
+test("dashboard button: hidden and dead under the game's windows (pause menu, event, map), like FTL's own top buttons", function()
+    sim.startRun(true)
+    local area = apHudButtonArea()
+    local function shown()
+        sim.images = {}
+        sim.renderGui()
+        return #imagesNamed("ap_button_icon.png") > 0
+    end
+    check(shown(), "drawn in a plain run")
+    for name, open in pairs({
+        ["pause menu"] = function(on) sim.pauseOpen = on end,
+        event = function(on) sim.choiceBoxShown = on end,
+        map = function(on) sim.starMap.bOpen = on end,
+    }) do
+        open(true)
+        check(not shown(), "not drawn under the " .. name)
+        sim.click(area.x + 5, area.y + 5)
+        check(not apDashboardOpen(), "a click under the " .. name .. " does not open the dashboard")
+        if apDashboardOpen() then apToggleHud() end
+        open(false)
+    end
+    check(shown(), "back once the windows are closed")
 end)
 
 test("dashboard button: not drawn outside a run", function()
