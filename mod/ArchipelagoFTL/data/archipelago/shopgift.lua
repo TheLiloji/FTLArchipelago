@@ -366,9 +366,10 @@ local function savedSlot(rank)
     return value > 0 and value or nil
 end
 
-local function saveSlots()
+-- A saved slot whose package isn't in the list yet (Continue offline, or before the server's scout) is kept as it is.
+local function saveSlots(unknown)
     for rank, blueprintName in ipairs(GIFT_BLUEPRINTS) do
-        local slot = giftSlot(assignment[blueprintName]) or 0
+        local slot = giftSlot(assignment[blueprintName]) or unknown[rank] or 0
         pcall(function() Hyperspace.playerVariables["ap_gift_box_" .. rank] = slot end)
     end
 end
@@ -390,11 +391,15 @@ function apApplyShopGifts()
 
     local placed = {}
     local restored = {}
+    local unknown = {}
     for rank, blueprintName in ipairs(GIFT_BLUEPRINTS) do
         local slot = savedSlot(rank)
         if slot ~= nil then
             restored[blueprintName] = true
             local gift = giftAtSlot(slot)
+            if gift == nil then
+                unknown[rank] = slot
+            end
             local key = giftKey(gift)
             if gift ~= nil and not placed[key] and not alreadyGone(key) and soldHere(gift) then
                 assignment[blueprintName] = gift
@@ -444,7 +449,7 @@ function apApplyShopGifts()
             applied = applied + 1
         end
     end
-    saveSlots()
+    saveSlots(unknown)
 
     for index, blueprintName in ipairs(DEAL_BLUEPRINTS) do
         local desc = dealDesc(blueprintName)

@@ -3785,6 +3785,38 @@ test("after Save and Quit then Continue, the package left on the shelf keeps its
     restore_send()
 end)
 
+test("a Continue played offline first doesn't wipe the boxes saved with the run", function()
+    local two = {
+        { slot = "Navigator", item = "A", location = "shop:49", cost = 45 },
+        { slot = "Berserker", item = "B", location = "shop:50", cost = 45 },
+    }
+    sim.startRun(true)
+    apShopGiftsConfigure(two)
+    local sent = {}
+    local restore_send = stub("apSendCheck", function(location) sent[#sent + 1] = location return true end)
+    sim.buy("AP_GIFT_1")
+    sim.tick(60)
+    sim.player._weapons = {}
+
+    -- FTL restarts and the player clicks CONTINUE before connecting: no package list yet.
+    apShopGiftsForgetSeed()
+    apShopGiftsConfigure({})
+    sim.startRun(false)
+    sim.tick(2)
+    -- Save and Quit, connect, Continue again.
+    local restore_sent = stub("apCheckAlreadySent", function(key) return key == "shop:49" end)
+    apShopGiftsConfigure(two)
+    sim.startRun(false)
+    sim.tick(2)
+    equals(sim.rarityFor("AP_GIFT_2", 0).shortTitle.data, "Berserker",
+        "the second box still holds the second package")
+    sim.buy("AP_GIFT_2")
+    sim.tick(60)
+    equals(sent[2], "shop:50", "and buying it sends its check")
+    restore_sent()
+    restore_send()
+end)
+
 test("when there's nothing left to offer, the slot refunds", function()
     sim.startRun(true)
     apShopGiftsConfigure({ { slot = "Navigator", item = "A", location = "solo:1", cost = 45 } })
@@ -8070,6 +8102,10 @@ test("home screen: CONTINUE refuses a run saved by the other build of the mod (M
     apDrawToasts()
     local toasts = apToastsForTesting()
     check(toasts[#toasts].shown == true, "the refusal is drawn under the form, even below the usual limit")
+    local count = #toasts
+    apNotifyUrgent(apT("menu.continue.other_mv") .. " " .. apT("menu.continue.other_vanilla"))
+    equals(#apToastsForTesting(), count, "clicking again doesn't stack the same message")
+    apNotifyWithdraw(apT("menu.continue.other_mv") .. " " .. apT("menu.continue.other_vanilla"))
     _G.apHomeStackBottom = stack
     restore = stub("apNotifyUrgent", function(text) said[#said + 1] = text end)
     local before = #said
