@@ -864,9 +864,14 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
     end
     local ok, open = pcall(function() return Hyperspace.App.gui.choiceBoxOpen end)
     if ok and not open then
-        apTry(TAG, readBluePick)
+        -- After a real jump the event's box is made during the arrival, and FTL only shows it some frames later:
+        -- not shown yet is not closed.
+        if blueBox.shown then
+            apTry(TAG, readBluePick)
+        end
         return
     end
+    blueBox.shown = true
     -- A key press is only good for the frame it happened in: the box it picked from is read in that same frame.
     blueBox.key = nil
     blueBox.hover = hoveredChoice() or blueBox.hover
@@ -883,10 +888,21 @@ script.on_internal_event(Defines.InternalEvents.ON_TICK, function()
     end
 end)
 
+-- The choice a number key picks. The key code follows the keyboard layout: on AZERTY the top row, without Shift,
+-- gives the codes of the ampersand, é, the double quote, the apostrophe, (, -, è, _ and ç, and FTL picks a choice
+-- with those too.
+local AZERTY_CHOICE = { [38] = 0, [233] = 1, [34] = 2, [39] = 3, [40] = 4, [45] = 5, [232] = 6, [95] = 7, [231] = 8 }
+local function choiceOfKey(n)
+    if n == nil then return nil end
+    n = math.floor(n)
+    if n >= 49 and n <= 57 then return n - 49 end
+    return AZERTY_CHOICE[n]
+end
+
 script.on_internal_event(Defines.InternalEvents.ON_KEY_DOWN, function(key)
-    local n = tonumber(key)
-    if blueBox ~= nil and n ~= nil and n >= 49 and n <= 57 then
-        blueBox.key = math.floor(n) - 49
+    local choice = choiceOfKey(tonumber(key))
+    if blueBox ~= nil and choice ~= nil then
+        blueBox.key = choice
     end
 end)
 

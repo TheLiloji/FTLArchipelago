@@ -1317,7 +1317,13 @@ end
 
 -- Picks a choice (0-based, like FTL), then shows the next box or closes.
 -- FTL leaves selectedChoice at -1 when the next box is made: a click is seen through the hovered choice.
+-- A box is on screen for at least a frame before the player can pick from it.
+local function frameOnScreen()
+    if sim.choiceBoxShown then sim.tick(1) end
+end
+
 function sim.pickChoice(index, nextEvent, nextTypes)
+    frameOnScreen()
     sim.choiceBox.potentialChoice = index
     if nextEvent ~= nil then
         sim.showChoices(nextEvent, nextTypes or { 0 })
@@ -1327,9 +1333,11 @@ function sim.pickChoice(index, nextEvent, nextTypes)
 end
 
 -- A number key picks a choice with nothing hovered.
-function sim.pickChoiceByKey(index, nextEvent, nextTypes)
+-- keyCode: the code the keyboard layout gives (an AZERTY "3" is 34), 49 + index by default.
+function sim.pickChoiceByKey(index, nextEvent, nextTypes, keyCode)
+    frameOnScreen()
     sim.choiceBox.potentialChoice = -1
-    sim.keyDown(49 + index)
+    sim.keyDown(keyCode or (49 + index))
     if nextEvent ~= nil then
         sim.showChoices(nextEvent, nextTypes or { 0 })
     else
