@@ -122,6 +122,12 @@ A known Hyperspace problem with a profile that was created but never played. Del
 
 Steam Cloud is still on, or the mods were applied without Hyperspace.
 
+## My run is gone after FTL was closed by force
+
+FTL deletes its run save when you click Continue, and writes it again at your next jump or at Save and Quit. If the
+game is killed before that (crash, Task Manager, power cut, even during Save and Quit), the run is lost. This is how
+FTL works, the mod cannot change it, and your checks and items already sent stay on the server.
+
 ## Does the mod touch my normal FTL save?
 
 No. The mod plays on its own profile, the `hs_ap_*` files in the save folder (`hs_ap_prof.sav`,

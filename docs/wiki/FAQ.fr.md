@@ -125,6 +125,13 @@ du dossier de sauvegarde (après en avoir fait une copie) et recommence.
 
 Steam Cloud est encore actif, ou les mods ont été appliqués sans Hyperspace.
 
+## Ma run a disparu après une fermeture forcée de FTL
+
+FTL efface la sauvegarde de la run quand vous cliquez sur Continuer, puis la réécrit au saut suivant ou à
+Sauvegarder et quitter. Si le jeu est tué avant (plantage, gestionnaire des tâches, coupure de courant, même pendant
+Sauvegarder et quitter), la run est perdue. C'est le fonctionnement de FTL, le mod n'y peut rien, et les checks et
+objets déjà envoyés restent sur le serveur.
+
 ## Le mod touche-t-il à ma sauvegarde FTL normale ?
 
 Non. Le mod joue sur son propre profil, les fichiers `hs_ap_*` du dossier de sauvegarde (`hs_ap_prof.sav`,

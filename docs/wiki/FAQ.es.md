@@ -123,6 +123,13 @@ Un problema conocido de Hyperspace con un perfil creado pero nunca jugado. Borra
 
 Steam Cloud sigue activado, o los mods se aplicaron sin Hyperspace.
 
+## Mi partida desapareció después de cerrar FTL a la fuerza
+
+FTL borra el guardado de la partida cuando haces clic en Continuar y lo vuelve a escribir en el siguiente salto o al
+Guardar y salir. Si el juego se cierra a la fuerza antes (cuelgue, administrador de tareas, corte de luz, incluso
+durante Guardar y salir), la partida se pierde. Así funciona FTL, el mod no puede cambiarlo, y los checks y objetos ya
+enviados siguen en el servidor.
+
 ## ¿El mod toca mi partida normal de FTL?
 
 No. El mod juega en su propio perfil, los archivos `hs_ap_*` de la carpeta de guardado (`hs_ap_prof.sav`,

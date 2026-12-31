@@ -122,6 +122,13 @@ Un problema noto di Hyperspace con un profilo creato ma mai giocato. Cancella `a
 
 Steam Cloud è ancora attivo, o le mod sono state applicate senza Hyperspace.
 
+## La mia partita è sparita dopo una chiusura forzata di FTL
+
+FTL cancella il salvataggio della partita quando clicchi su Continua e lo riscrive al salto successivo o con Salva ed
+esci. Se il gioco viene chiuso a forza prima (crash, Gestione attività, blackout, anche durante Salva ed esci), la
+partita è persa. È il funzionamento di FTL, la mod non può cambiarlo, e i check e gli oggetti già inviati restano sul
+server.
+
 ## La mod tocca il mio salvataggio normale di FTL?
 
 No. La mod gioca sul proprio profilo, i file `hs_ap_*` della cartella dei salvataggi (`hs_ap_prof.sav`,

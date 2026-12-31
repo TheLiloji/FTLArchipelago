@@ -128,6 +128,13 @@ alle `hs_*_prof.sav` aus dem Speicherordner (nachdem du eine Kopie gemacht hast)
 
 Steam Cloud ist noch an, oder die Mods wurden ohne Hyperspace angewendet.
 
+## Mein Durchgang ist weg, nachdem FTL gewaltsam beendet wurde
+
+FTL löscht den Spielstand des Durchgangs, wenn du auf Fortsetzen klickst, und schreibt ihn beim nächsten Sprung oder
+bei Speichern und Beenden neu. Wird das Spiel vorher beendet (Absturz, Task-Manager, Stromausfall, auch während
+Speichern und Beenden), ist der Durchgang verloren. So funktioniert FTL, die Mod kann daran nichts ändern, und bereits
+gesendete Checks und Gegenstände bleiben auf dem Server.
+
 ## Fasst die Mod meinen normalen FTL-Spielstand an?
 
 Nein. Die Mod spielt auf ihrem eigenen Profil, den `hs_ap_*`-Dateien im Speicherordner (`hs_ap_prof.sav`,
