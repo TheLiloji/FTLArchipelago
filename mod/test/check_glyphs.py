@@ -114,6 +114,19 @@ def main() -> int:
                 f"missing from FTL's fonts, it will not show at all, the sentence will have a hole"
             )
 
+    # A font the mod ships itself (the Multiverse build's fonts/) replaces the game's: it must hold every letter
+    # the mod writes, apart from the few ui.lua writes plain (PLAIN) because no font has them.
+    ui = (ROOT / "ArchipelagoFTL" / "data" / "archipelago" / "ui.lua").read_text(encoding="utf-8")
+    plain_block = re.search(r"local PLAIN = \{(.*?)\n\}", ui, re.S)
+    plain = set(re.findall(r'\["(.)"\]', plain_block.group(1))) if plain_block else set()
+    shipped = sorted((ROOT / "ArchipelagoFTL" / "fonts").glob("*.font"))
+    for font in shipped:
+        table = glyphs(font)
+        used = {c for _, _, text in displayed_strings() for c in text if ord(c) > 0x7F}
+        for character in sorted(used - plain):
+            if ord(character) not in table:
+                problems.append(f"fonts/{font.name} lacks \"{character}\" (U+{ord(character):04X}) that the mod writes")
+
     if problems:
         print("check_glyphs: issues", file=sys.stderr)
         for problem in problems:
