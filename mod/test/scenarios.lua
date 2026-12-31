@@ -8953,6 +8953,74 @@ test("home screen: in every language, no word of the panel is cut, connected or 
     apLangSet("en", "test")
 end)
 
+test("home screen under Multiverse: the seed's line goes on to a second line, SAVES stays beside DISCONNECT", function()
+    local game = _G.apGameName
+    _G.apGameName = "FTL Multiverse"
+    for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(code, "test")
+        onTheHomeScreen()
+        _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = { shields = 2, engines = 1 },
+                           shopAvailability = {} }
+        applySeed({ goal = { kind = "victories", count = 5 } })
+        apLangSet(code, "test")
+        local restoreSaves = stub("apSavesSupported", function() return true end)
+        sim.renderMenu()
+        local cut, levels = nil, false
+        local wanted = apT("hud.summary.start_levels", { levels = 3 })
+        for _, draw in ipairs(sim.draws) do
+            if draw.text and draw.text:find("...", 1, true) and draw.x < 410 then cut = draw.text end
+            if draw.text and draw.text:find(wanted, 1, true) then levels = true end
+        end
+        check(cut == nil, code .. ": nothing of the seed's line is cut" .. (cut and (" (" .. cut .. ")") or ""))
+        check(levels, code .. ": the start levels are written whole")
+        restoreSaves()
+        apContractResetForTesting()
+    end
+    apLangSet("en", "test")
+
+    -- A line longer than the window, as French in Multiverse's wider font: whole pieces, over two lines.
+    onTheHomeScreen()
+    _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+    applySeed({ goal = { kind = "victories", count = 5 } })
+    local pieces = { "12 vaisseaux reçus", "16/16 systèmes débloqués", "+12 niveaux au départ" }
+    local restoreParts = stub("apSeedSummaryParts", function() return pieces end)
+    sim.renderMenu()
+    restoreParts()
+    local whole, cutLine = 0, nil
+    for _, draw in ipairs(sim.draws) do
+        if draw.text and draw.x < 410 then
+            for _, piece in ipairs(pieces) do
+                if draw.text:find(piece, 1, true) then whole = whole + 1 end
+            end
+            if draw.text:find("...", 1, true) then cutLine = draw.text end
+        end
+    end
+    check(cutLine == nil, "a long seed line is not cut" .. (cutLine and (" (" .. cutLine .. ")") or ""))
+    equals(whole, #pieces, "every piece written whole, the last ones on the next line")
+    apContractResetForTesting()
+
+    -- Multiverse's button font is wider than the simulator's: words too wide in it take the smaller button font,
+    -- still on one line, before going one under the other.
+    onTheHomeScreen()
+    _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+    applySeed({ goal = { kind = "victories", count = 5 } })
+    local restoreSaves = stub("apSavesSupported", function() return true end)
+    local fits = apUi.menuRowFits
+    apUi.menuRowFits = function(labels, w, font)
+        if font == nil and #labels > 1 then return false end
+        return fits(labels, w, font)
+    end
+    local leave, saves = apConnectAreaForTesting("leave"), apConnectAreaForTesting("savesStatus")
+    local font = apConnectAreaForTesting("statusFont")
+    apUi.menuRowFits = fits
+    restoreSaves()
+    equals(saves.y, leave.y, "SAVES on the line of DISCONNECT, not alone under it")
+    check(saves.x > leave.x + leave.w, "beside it, on its right")
+    equals(font, apUi.FONT_BUTTON_SMALL, "in the smaller button font")
+    apContractResetForTesting()
+    _G.apGameName = game
+end)
+
 test("home screen: a click on the logo folds the window away, a second one brings it back", function()
     onTheHomeScreen()
     sim.renderMenu()
