@@ -1478,6 +1478,57 @@ test("blue choice checks: a blue choice picked sends the next check, one per bea
     check(apCheckAlreadySent("blue:4"), "hover gone once the box closed: the last one hovered")
 end)
 
+test("blue choice checks: a box made during a jump's arrival, shown some frames later, still counts", function()
+    blueSeed()
+    sim.startRun(true)
+    sim.jumpArrive()
+    -- Seen on Windows (STOREEVENT_REFUELING at the 3rd beacon): FTL makes the box, then shows it after the arrival.
+    sim.showChoices("STOREEVENT_REFUELING", { 0, 0, 2, 0, 0 })
+    sim.choiceBoxShown = false
+    sim.tick(15)
+    sim.choiceBoxShown = true
+    sim.tick(30)
+    sim.pickChoiceByKey(2)
+    sim.tick(1)
+    check(apCheckAlreadySent("blue:1"), "the blue choice picked once the box shows: counted")
+
+    sim.jumpArrive()
+    sim.showChoices("SOME_EVENT", { 0, 2 })
+    sim.choiceBoxShown = false
+    sim.tick(15)
+    sim.choiceBoxShown = true
+    sim.tick(5)
+    sim.pickChoiceByKey(0)
+    sim.tick(1)
+    check(not apCheckAlreadySent("blue:2"), "a plain choice picked from it still counts nothing")
+end)
+
+test("blue choice checks: an AZERTY number key picks the blue one too, at a box that just closes", function()
+    blueSeed()
+    sim.startRun(true)
+    sim.jumpArrive()
+    -- Seen on Windows: the 3rd choice of a store event, the key 3 of an AZERTY keyboard (code 34, the "), mouse away.
+    sim.showChoices("STOREEVENT_REFUELING", { 0, 0, 2 })
+    sim.tick(30)
+    sim.pickChoiceByKey(2, nil, nil, 34)
+    sim.tick(1)
+    check(apCheckAlreadySent("blue:1"), "the AZERTY key 3 (a double quote) is the 3rd choice")
+
+    sim.jumpArrive()
+    sim.showChoices("SOME_EVENT", { 2, 0 })
+    sim.tick(1)
+    sim.pickChoiceByKey(1, nil, nil, 233)
+    sim.tick(1)
+    check(not apCheckAlreadySent("blue:2"), "an AZERTY key that picks a plain choice counts nothing")
+
+    sim.jumpArrive()
+    sim.showChoices("SOME_EVENT", { 0, 2 })
+    sim.tick(1)
+    sim.pickChoiceByKey(1, "SOME_EVENT_NEXT", nil, 233)
+    check(apCheckAlreadySent("blue:2"), "the é key is the 2nd choice, read before the next box")
+    sim.pickChoice(0)
+end)
+
 test("blue choice checks: never at the beacon a run starts at", function()
     blueSeed()
     sim.startRun(true)
