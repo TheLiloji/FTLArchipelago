@@ -30,6 +30,17 @@ local function describe(name)
     return nil
 end
 
+-- A weapon, drone or augment by the game's own name, in the player's language; the seed's display name (English)
+-- or the blueprint's id when the game doesn't know it.
+function apBlueprintLabel(name, display)
+    local desc = describe(tostring(name))
+    local ok, title = pcall(function() return desc.title:GetText() end)
+    if ok and type(title) == "string" and title ~= "" and title ~= name then
+        return title
+    end
+    return display or tostring(name)
+end
+
 -- FTL puts every rarity back on baseRarity each time it generates a map, then applies the sector's own list: a
 -- value must be in both, and apApplyShopRules runs again once the map is there.
 local function setRarity(desc, rarity)
@@ -306,11 +317,8 @@ function apApplyShopItem(descriptor)
 
     applyAvailability(name, received)
 
-    local now = describe(name)
     -- The game's own name speaks the player's language; the seed's display name is English.
-    local okTitle, title = pcall(function() return now.title:GetText() end)
-    local label = (okTitle and type(title) == "string" and title ~= "" and title ~= name) and title
-        or descriptor.display or name
+    local label = apBlueprintLabel(name, descriptor.display)
     shopLog(string.format("%s: %d copy(ies) received, rarity %d -> %d%s",
         name, received, originalRarity[name] or -1,
         now and math.floor(now.rarity) or -1,
