@@ -1043,6 +1043,37 @@ test("hangar: a Type B left out of the seed and a Type C not received say so whe
     shipDone()
 end)
 
+test("ships: the hangar's B and C marks are never cut, in every language", function()
+    shipConnect({ "Mantis Cruiser Key" })
+    sim.hangarOpen = true
+    sim.shipList.open = false
+    sim.hangarShip = "PLAYER_SHIP_MANTIS"
+    -- The fake measures half a letter less than FTL's small fonts: about 7 pixels a letter, as Alfred's German
+    -- hangar showed ("C: NICHT ERHALT..." cut at 222 pixels).
+    local measure = Graphics.freetype.easy_measureWidth
+    Graphics.freetype.easy_measureWidth = function(size, text) return #tostring(text) * 7 end
+    for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(code, "test")
+        local notes = apHangarLayoutNotes("PLAYER_SHIP_MANTIS")
+        sim.draws = {}
+        sim.renderMenu()
+        for _, mark in ipairs(notes and notes.marks or { "?" }) do
+            local whole = false
+            for _, draw in ipairs(sim.draws) do
+                local value = tostring(draw.text or "")
+                -- A text too wide is cut before it is drawn: the whole mark is there only if it fits.
+                if value:find(mark, 1, true) then whole = true end
+            end
+            check(whole, code .. ": " .. mark .. " is drawn whole")
+        end
+    end
+    Graphics.freetype.easy_measureWidth = measure
+    apLangSet("en", "test")
+    sim.hangarOpen = false
+    sim.hangarShip = nil
+    shipDone()
+end)
+
 test("ships: a Type C received before its ship's key says it needs the Type A first", function()
     shipConnect({ "Layout C - Mantis Cruiser" })
     check(apLayoutWaitsForKey("PLAYER_SHIP_MANTIS_3"), "the layout waits for its key")

@@ -364,7 +364,7 @@ function apHangarLayoutNotes(shown)
     if #marks == 0 then
         return nil
     end
-    return { mark = table.concat(marks, "   "), tips = tips }
+    return { mark = table.concat(marks, "   "), marks = marks, tips = tips }
 end
 
 local function drawLayoutNotes()
@@ -380,9 +380,21 @@ local function drawLayoutNotes()
         return
     end
     local n = LAYOUT_NOTE
-    apUi.rect(n.x, n.y, n.w, n.h, "window", 0.97)
     local font = apUi.fittingFont({ 10, 9, 8 }, n.w - 12, notes.mark)
-    apUi.textCenter(font, n.x + n.w / 2, n.y + 5, n.w - 8, "warn", notes.mark)
+    if apUi.width(font, notes.mark) <= n.w - 12 or #notes.marks < 2 then
+        apUi.rect(n.x, n.y, n.w, n.h, "window", 0.97)
+        apUi.textCenter(font, n.x + n.w / 2, n.y + 5, n.w - 8, "warn", notes.mark)
+    else
+        -- Too long on one line (German, Spanish): one layout per line, the box grown upwards, off the icons.
+        local lineH = 13
+        local h = n.h + lineH * (#notes.marks - 1)
+        local top = n.y + n.h - h
+        apUi.rect(n.x, top, n.w, h, "window", 0.97)
+        for index, mark in ipairs(notes.marks) do
+            local each = apUi.fittingFont({ 10, 9, 8 }, n.w - 12, mark)
+            apUi.textCenter(each, n.x + n.w / 2, top + 4 + (index - 1) * lineH, n.w - 8, "warn", mark)
+        end
+    end
     local mx, my = apMousePosition(-1, -1)
     if not (apUi.inside(n, mx, my) or apUi.inside(LAYOUT_AREA, mx, my)) then
         return

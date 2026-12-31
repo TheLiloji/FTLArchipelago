@@ -273,8 +273,12 @@ end
 -- A burst (the end of a fight, a reconnection) names what came in one line, the first few by name: a bare count
 -- told nothing, and the Journal of the TAB lists the rest.
 local LIST_NAMES = 5
+-- Items that come in the same moment (a fight won, a reconnect) make one line from two on: three lines at once would
+-- push each other out.
+local ITEMS_ALONE = 1
+
 local function flushItems(queue)
-    if #queue <= GROUP_ABOVE then
+    if #queue <= ITEMS_ALONE then
         return flushQueue(queue, itemLine, nil, "good")
     end
     local names = {}
