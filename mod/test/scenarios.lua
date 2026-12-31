@@ -1937,6 +1937,7 @@ test("a copy put aboard is not given twice after CONTINUE when the ship had the 
     sim.jumpArrive()
     sim.tick(240)
     equals(#sim.equipped.weapon, 2, "no second copy: the saved run already holds both")
+    equals(apShopItemState("BEAM_2").copy, "aboard", "and the Journal says the copy is aboard, not waiting")
 
     -- A crash this time: the run comes back as FTL saved it, with the start weapon only. The copy is owed again.
     sim.startRun(true)
