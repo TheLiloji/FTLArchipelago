@@ -7073,8 +7073,8 @@ test("the requested difficulty is written under the goal, in small text", functi
 
     local big, small = nil, nil
     for _, draw in ipairs(sim.draws) do
-        if draw.text:find("5", 1, true) and draw.size >= 18 then big = draw end
-        if draw.text:find(apT("difficulty.hard"), 1, true) and draw.size < 18 then small = draw end
+        if draw.text:find("5", 1, true) and draw.size >= 12 then big = draw end
+        if draw.text:find(apT("difficulty.hard"), 1, true) and draw.size < 12 then small = draw end
     end
     check(big ~= nil, "the goal stays big")
     check(small ~= nil, "and the difficulty is written small")
@@ -7089,6 +7089,23 @@ test("the requested difficulty is written under the goal, in small text", functi
     check(free, "with no requirement, the line says so instead of disappearing")
 end)
 
+test("under Multiverse the goal's small print uses font 10, as Multiverse redraws font 9 much smaller", function()
+    _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
+    local game = _G.apGameName
+    local function sizeOfDifficulty()
+        applySeed({ goal = { kind = "victories", count = 5, difficulty = "hard" } })
+        sim.renderMenu()
+        for _, draw in ipairs(sim.draws) do
+            if draw.text:find(apT("difficulty.hard"), 1, true) then return draw.size end
+        end
+    end
+    _G.apGameName = "FTL: Faster Than Light"
+    equals(sizeOfDifficulty(), 9, "the base game's font 9 reads well")
+    _G.apGameName = "FTL Multiverse"
+    equals(sizeOfDifficulty(), 10, "Multiverse's font 9 is tiny: font 10 instead")
+    _G.apGameName = game
+end)
+
 test("the main menu shows the goal and progress at the top", function()
     _G.apInventory = { ships = {}, systemCaps = {}, startingUpgrades = {}, shopAvailability = {} }
     applySeed({ goal = { kind = "victories", count = 5 } })
@@ -7099,12 +7116,12 @@ test("the main menu shows the goal and progress at the top", function()
 
     local line = nil
     for _, draw in ipairs(sim.draws) do
-        if draw.text:find("5", 1, true) and draw.size >= 18 then line = draw end
+        if draw.text:find("5", 1, true) and draw.size >= 12 then line = draw end
     end
     -- The left column: the connection panel's width, from 12 to 408, its middle at 210.
     check(line ~= nil and math.abs(line.x + (line.maxWidth or 0) / 2 - 210) <= 2, "it's centred in the left column")
     check(line and line.x < 640, "on the Archipelago side of the screen, under its logo")
-    check(line and line.size >= 18, "and written large")
+    check(line and line.size == 12, "written as the window's heading, the game's heading size, not bigger")
 
     local frame = nil
     for _, image in ipairs(sim.images) do

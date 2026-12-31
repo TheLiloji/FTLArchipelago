@@ -404,15 +404,26 @@ local function messageLines(width)
     return lines
 end
 
+-- The small print of the status window. Multiverse redraws font 9 much smaller than the base game's (letters about
+-- 4 px wide instead of 6): there, font 10, the size of the base game's font 9, keeps it readable.
+local function smallFont()
+    if _G.apGameName == "FTL Multiverse" then
+        return 10, 16
+    end
+    return 9, 15
+end
+
 -- The seed's state and its goal, in the window that replaces the form once connected: each line with its font,
 -- its tone and the height it takes. Kind "meter" draws a gauge.
 local function statusRows(w)
     local rows = {}
+    local small, smallH = smallFont()
     local goal = _G.apGoalText and apGoalText() or nil
     if goal ~= nil then
         rows[#rows + 1] = { kind = "gap", h = 10 }
         local headline = goal.reached and goal.headline or goal.statement
-        local font = ui.fittingFont({ 18, 12, 10 }, w, headline)
+        -- The window's heading, in the game's heading size: font 18 filled the panel with a short English goal.
+        local font = ui.fittingFont({ 12, 10 }, w, headline)
         rows[#rows + 1] = { text = headline, font = font, tone = goal.reached and "good" or "game_light",
                             h = font == 18 and 28 or 22 }
         rows[#rows + 1] = { kind = "meter", label = apT("home.goal.victories"), done = goal.done, total = goal.total,
@@ -422,30 +433,30 @@ local function statusRows(w)
                                 total = goal.archives.total, h = 18 }
         end
         for _, line in ipairs(goal.lines) do
-            for _, piece in ipairs(ui.lines(9, line.text, w, 2)) do
-                rows[#rows + 1] = { text = piece, font = 9, tone = line.tone, h = 15 }
+            for _, piece in ipairs(ui.lines(small, line.text, w, 2)) do
+                rows[#rows + 1] = { text = piece, font = small, tone = line.tone, h = smallH }
             end
         end
         if goal.archives ~= nil and goal.archives.done < goal.archives.total then
-            for _, piece in ipairs(ui.lines(9, apT("home.goal.archives.what"), w, 2)) do
-                rows[#rows + 1] = { text = piece, font = 9, tone = "dim", h = 15 }
+            for _, piece in ipairs(ui.lines(small, apT("home.goal.archives.what"), w, 2)) do
+                rows[#rows + 1] = { text = piece, font = small, tone = "dim", h = smallH }
             end
         end
     end
     if _G.apAdvancedEditionOff and apAdvancedEditionOff() then
-        for _, piece in ipairs(ui.lines(9, apT("hud.advanced_off"), w, 2)) do
-            rows[#rows + 1] = { text = piece, font = 9, tone = "warn", h = 15 }
+        for _, piece in ipairs(ui.lines(small, apT("hud.advanced_off"), w, 2)) do
+            rows[#rows + 1] = { text = piece, font = small, tone = "warn", h = smallH }
         end
     end
     local mismatch = _G.apVersionMismatchText and apVersionMismatchText() or nil
     if mismatch ~= nil then
-        for _, piece in ipairs(ui.lines(9, mismatch, w, 4)) do
-            rows[#rows + 1] = { text = piece, font = 9, tone = "warn", h = 15 }
+        for _, piece in ipairs(ui.lines(small, mismatch, w, 4)) do
+            rows[#rows + 1] = { text = piece, font = small, tone = "warn", h = smallH }
         end
     end
     if _G.apSeedSummaryLine then
         rows[#rows + 1] = { kind = "gap", h = 6 }
-        rows[#rows + 1] = { text = apSeedSummaryLine(), font = 9, tone = "dim", h = 15 }
+        rows[#rows + 1] = { text = apSeedSummaryLine(), font = small, tone = "dim", h = smallH }
     end
     return rows
 end
@@ -703,11 +714,12 @@ local function drawStatus()
         if row.kind == "meter" then
             local count = apT("dash.fraction", { done = row.done, total = row.total })
             -- Every gauge ends at the same place, whatever its count.
-            local countW = math.max(ui.width(9, count), ui.width(9, apT("dash.fraction", { done = 88, total = 88 })))
+            local small = smallFont()
+            local countW = math.max(ui.width(small, count), ui.width(small, apT("dash.fraction", { done = 88, total = 88 })))
             local labelW = math.min(130, math.floor(w * 0.4))
-            ui.text(9, x, y + 1, labelW, "dim", row.label)
+            ui.text(small, x, y + 1, labelW, "dim", row.label)
             local full = row.total > 0 and row.done >= row.total
-            ui.textRight(9, x + w, y + 1, countW, full and "good" or "text", count)
+            ui.textRight(small, x + w, y + 1, countW, full and "good" or "text", count)
             local barX, barW = x + labelW + 8, w - labelW - countW - 18
             -- Few to get: one pip each, like the game's power bars; many: a gauge.
             if row.total > 0 and row.total <= 12 then
