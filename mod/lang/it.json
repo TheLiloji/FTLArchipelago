@@ -563,6 +563,8 @@
     "check.offline_held": "Offline: i check di questa run aspettano che ti riconnetta al suo seed.",
     "dash.ships.type.passes_short": "{letter}: {n}/2",
     "dash.goal.version": "Seed dell'apworld {seed}, mod {mod}: usa la stessa versione",
-    "hangar.advanced_off": "Attivali: questa seed ne ha bisogno"
+    "hangar.advanced_off": "Attivali: questo seed ne ha bisogno",
+    "menu.continue.other_mv": "La partita salvata viene dalla mod Multiverse: FTL andrebbe in crash caricandola qui. Inizia una nuova partita, o riprendila con Multiverse.",
+    "menu.continue.other_vanilla": "La partita salvata viene dalla mod senza Multiverse: FTL andrebbe in crash caricandola qui. Inizia una nuova partita, o riprendila con quella mod."
   }
 }

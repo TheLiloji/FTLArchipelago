@@ -562,6 +562,8 @@
     "check.offline_held": "Hors ligne : les checks de cette run attendent que vous vous reconnectiez à sa seed.",
     "dash.ships.type.passes_short": "{letter} : {n}/2",
     "dash.goal.version": "Seed de l'apworld {seed}, mod {mod} : prenez la même version",
-    "hangar.advanced_off": "Activez-le : cette seed en a besoin"
+    "hangar.advanced_off": "Activez-le : cette seed en a besoin",
+    "menu.continue.other_mv": "Votre partie sauvegardée vient du mod Multiverse : FTL planterait en la chargeant ici. Lancez une nouvelle partie, ou reprenez-la avec Multiverse.",
+    "menu.continue.other_vanilla": "Votre partie sauvegardée vient du mod sans Multiverse : FTL planterait en la chargeant ici. Lancez une nouvelle partie, ou reprenez-la avec ce mod."
   }
 }
