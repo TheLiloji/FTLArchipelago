@@ -242,9 +242,9 @@ test("dashboard: with sector locks, each ship card counts the Sector Passes of i
     applySeed({ options = { sector_locks = 1 }, loc = { ["PLAYER_SHIP_HARD:sector:2"] = "Kestrel Cruiser A: Reach sector 2" } })
     openDashboard("ships")
     check(sim.drawnText(apT("dash.ships.passes")), "the card says what the numbers are")
-    check(sim.drawnText(apT("dash.ships.type.passes", { letter = "A", n = 1 }))
-        and sim.drawnText(apT("dash.ships.type.passes", { letter = "B", n = 2 }))
-        and sim.drawnText(apT("dash.ships.type.passes", { letter = "C", n = 0 })),
+    check(sim.drawnText(apT("dash.ships.type.passes_short", { letter = "A", n = 1 }))
+        and sim.drawnText(apT("dash.ships.type.passes_short", { letter = "B", n = 2 }))
+        and sim.drawnText(apT("dash.ships.type.passes_short", { letter = "C", n = 0 })),
         "the Kestrel's card: A 1/2, B capped at 2/2, C none")
     closeDashboard()
     _G.apInventory.passes = nil
@@ -969,6 +969,7 @@ test("dashboard: the ships page only lists the seed's layouts", function()
     check(sim.drawnText(apT("dash.ships.header", { done = 1, total = 3 })), "three layouts in the seed")
     check(not sim.drawnText(apShipLabel("PLAYER_SHIP_MANTIS")), "a ship left out is not listed")
     check(sim.drawnText(apT("dash.ships.type", { letter = "C" })), "the Rock C is")
+    check(sim.drawnText(apT("dash.ships.out_of_seed", { letter = "B" })), "the Rock B left out says so, it does not just vanish")
     closeDashboard()
 end)
 

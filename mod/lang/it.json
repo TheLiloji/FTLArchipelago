@@ -268,7 +268,6 @@
     "item.failed": "{name} non è stato consegnato. Vedi FTL_HS.log.",
     "item.received": "Ricevuto: {item}",
     "item.received.from": "Ricevuto: {item}, da {sender}",
-    "item.received.many": "{n} oggetti ricevuti. TAB mostra cosa è cambiato.",
     "item.received.server": "Ricevuto: {item}, dal server",
     "item.unknown": "{name}: oggetto sconosciuto al mod.",
     "item.not_in_seed": "{name} non fa parte di questo seed: niente da ricevere. Gli oggetti dati con !getitem devono essere nel tuo seed.",
@@ -509,7 +508,6 @@
     "item.wait_first_jump": "{n} oggetto/i arriveranno quando finisce l'inizio della partita.",
     "button.dashboard": "Pannello di Archipelago (TAB)",
     "dash.ships.passes": "Sector Pass",
-    "dash.ships.type.passes": "Tipo {letter}: {n}/2",
     "dash.close": "CHIUDI",
     "deathlink.sent_to": "DeathLink inviato a {who}.",
     "deathlink.crew_link.old_server": "Il crew link richiede un server Archipelago 0.6.8 o più recente: nessuna morte inviata.",
@@ -576,6 +574,14 @@
     "dash.tip.none": "Ricevuto fuori da una partita: nessuna copia a bordo.",
     "dash.tip.no_copy": "Questo seed non dà copie: compralo in un negozio.",
     "dash.tip.menu.yes": "Disponibile nel menu di inizio partita.",
-    "dash.tip.menu.count": "Menu di inizio: {have}/{n} copie."
+    "dash.tip.menu.count": "Menu di inizio: {have}/{n} copie.",
+    "item.received.list": "Ricevuto: {items}",
+    "item.received.list.more": "Ricevuto: {items} e altri {n}. Vedi il Diario (TAB).",
+    "dash.ships.out_of_seed": "{letter}: fuori seed",
+    "hangar.layout.mark": "{letter}: {state}",
+    "hangar.layout.out_of_seed": "La configurazione {letter} non è in questo seed: gli obiettivi non la sbloccano per Archipelago.",
+    "hangar.layout.not_received": "La configurazione {letter} è bloccata: ti serve il suo oggetto da Archipelago. Gli obiettivi non la sbloccano.",
+    "hangar.layout.not_received.item": "La configurazione {letter} è bloccata: ti serve l'oggetto {item}. Gli obiettivi non la sbloccano.",
+    "hangar.layout.needs_type_a": "La configurazione {letter} è tua, ma prima deve arrivare la chiave della nave (la sua configurazione A)."
   }
 }

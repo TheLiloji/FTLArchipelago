@@ -324,6 +324,77 @@ local function drawOutOfSeed(help)
     end
 end
 
+-- FTL writes over the layout's trophies how its achievements open it ("Layout B: finish 2"). With Archipelago a
+-- layout left out of the seed, or one whose item has not come, does not open that way: said in that place, and
+-- in full when the mouse is over the layout buttons or that line.
+local LAYOUT_NOTE = { x = 14, y = 369, w = 222, h = 22 }
+local LAYOUT_AREA = { x = 10, y = 212, w = 250, h = 84 }
+local LAYOUT_TIP = { out_of_seed = "hangar.layout.out_of_seed", not_received = "hangar.layout.not_received",
+                     needs_type_a = "hangar.layout.needs_type_a" }
+
+local function layoutItemName(layout)
+    for name, descriptor in pairs(((_G.apContractState or {}).itemDescriptors) or {}) do
+        if type(descriptor) == "table" and descriptor.bp == layout
+            and (descriptor.k == "ship" or descriptor.k == "layout") then
+            return name
+        end
+    end
+    return nil
+end
+
+-- The marks and the full sentences for the Type B and C of the ship in the hangar, or nil when FTL's own line
+-- tells the truth.
+function apHangarLayoutNotes(shown)
+    if type(shown) ~= "string" or shown == "" then
+        return nil
+    end
+    local base = shown:gsub("_[23]$", "")
+    local marks, tips = {}, {}
+    for variant = 1, layoutCount(base) - 1 do
+        local layout = fullName(base, variant)
+        local refusal = apHangarRefusal(layout)
+        if refusal ~= nil and LAYOUT_TIP[refusal] then
+            local letter = string.char(65 + variant)
+            marks[#marks + 1] = apT("hangar.layout.mark", { letter = letter, state = apT(REFUSAL_MARK[refusal]) })
+            local item = refusal == "not_received" and layoutItemName(layout) or nil
+            tips[#tips + 1] = item and apT("hangar.layout.not_received.item", { letter = letter, item = item })
+                or apT(LAYOUT_TIP[refusal], { letter = letter })
+        end
+    end
+    if #marks == 0 then
+        return nil
+    end
+    return { mark = table.concat(marks, "   "), tips = tips }
+end
+
+local function drawLayoutNotes()
+    local ok, open = pcall(function()
+        return Hyperspace.App.menu.shipBuilder.bOpen == true
+            and not Hyperspace.CustomShipSelect.GetInstance():IsOpen()
+    end)
+    if not (ok and open) or not _G.apNetHangarShip then
+        return
+    end
+    local notes = apHangarLayoutNotes(apNetHangarShip())
+    if notes == nil then
+        return
+    end
+    local n = LAYOUT_NOTE
+    apUi.rect(n.x, n.y, n.w, n.h, "window", 0.97)
+    local font = apUi.fittingFont({ 10, 9, 8 }, n.w - 12, notes.mark)
+    apUi.textCenter(font, n.x + n.w / 2, n.y + 5, n.w - 8, "warn", notes.mark)
+    local mx, my = apMousePosition(-1, -1)
+    if not (apUi.inside(n, mx, my) or apUi.inside(LAYOUT_AREA, mx, my)) then
+        return
+    end
+    local text = table.concat(notes.tips, "\n")
+    local w = 400
+    local h = 16 + apUi.lineCount(10, w - 24, text) * math.max(14, apUi.lineHeight(10, 14))
+    local x, y = LAYOUT_AREA.x + LAYOUT_AREA.w + 8, LAYOUT_AREA.y
+    apUi.window(x, y, w, h, "warn")
+    apUi.wrapped(10, x + 12, y + 8, w - 24, "text", text)
+end
+
 -- A new FTL profile has Advanced Edition content off, and the hangar is where it is turned on: say it right over
 -- the game's toggle, not only on the home screen the player has already left.
 local ADVANCED_BOX = { x = 962, y = 340, w = 272, h = 50 }
@@ -386,6 +457,7 @@ script.on_render_event(Defines.RenderEvents.MAIN_MENU, function() end, function(
     end
     pcall(drawOutOfSeed, not ok or help)
     pcall(drawAdvancedOff)
+    pcall(drawLayoutNotes)
     local drawn, err = pcall(drawKestrelLock)
     if not drawn then
         unlockLog("hangar lock not drawn: " .. tostring(err))

@@ -1035,7 +1035,8 @@ test("notify: a burst of items gets summarized instead of overflowing the screen
     sim.clearLog()
     for i = 1, 12 do apNotifyItem("Item " .. i, "Nina", false) end
     apNotifyFlushForTesting()
-    check(shownKey("item.received.many", { n = 12 }), "the player reads that they received twelve")
+    check(shownKey("item.received.list.more", { n = 7 }), "the player reads the first five by name and that seven more came")
+    check(sim.shown("Item 1, Item 2, Item 3, Item 4, Item 5"), "by name")
     check(#sim.screen <= 2, "in one line, not twelve where six would be pushed off screen")
 
     sim.clearLog()

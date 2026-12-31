@@ -9625,6 +9625,29 @@ test("arriving in a fight, weapons come aboard once it is over, at the same beac
     equals(#sim.equipped.weapon, 1, "right after it, without waiting for another jump")
 end)
 
+test("items held during a fight come in one line naming them once it is over", function()
+    sim.startRun(true)
+    sim.tick(10)
+    apNotifyResetForTesting()
+    sim.enemy = sim.makeShip(1)
+    sim.jumpArrive()
+    sim.tick(10)
+    local names = { "Drone Parts", "Hull Repair", "30 Scrap", "Fuel", "Missiles", "10 Scrap" }
+    local res = { "drone_parts", "hull", "scrap", "fuel", "missiles", "scrap" }
+    for index, name in ipairs(names) do
+        apQueueItem({ kind = "filler", res = res[index], n = 1, display = name, sender = "Nina" })
+    end
+    sim.tick(240)
+    sim.clearLog()
+    sim.enemy = nil
+    sim.tick(240)
+    check(sim.shown(apT("item.received.list.more", { items = "Drone Parts, Hull Repair, 30 Scrap, Fuel, Missiles",
+                                                   n = 1 })), "one line names what came")
+    local lines = 0
+    for _, line in ipairs(sim.screen) do if line:find("Drone Parts", 1, true) then lines = lines + 1 end end
+    equals(lines, 1, "and only one")
+end)
+
 test("TrapLink: a trap received long ago no longer counts as a partner on the link", function()
     _G.apTrapLink.enabled = true
     apTrapLinkReceive("Other", "Ice Trap")
