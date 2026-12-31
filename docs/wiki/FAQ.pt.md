@@ -123,6 +123,13 @@ Um problema conhecido do Hyperspace com um perfil criado mas nunca jogado. Apaga
 
 O Steam Cloud ainda está ligado, ou os mods foram aplicados sem o Hyperspace.
 
+## A minha partida desapareceu depois de fechar o FTL à força
+
+O FTL apaga a gravação da partida quando clicas em Continuar e volta a escrevê-la no salto seguinte ou em Gravar e
+sair. Se o jogo for fechado à força antes disso (falha, Gestor de tarefas, corte de energia, mesmo durante Gravar e
+sair), a partida perde-se. É assim que o FTL funciona, o mod não o pode mudar, e os checks e itens já enviados ficam
+no servidor.
+
 ## O mod mexe na minha gravação normal do FTL?
 
 Não. O mod joga no seu próprio perfil, os ficheiros `hs_ap_*` da pasta de gravações (`hs_ap_prof.sav`,
