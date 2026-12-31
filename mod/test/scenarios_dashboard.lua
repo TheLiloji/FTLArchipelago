@@ -697,6 +697,22 @@ test("dashboard: a bundle in the journal lists what it brought", function()
     closeDashboard()
 end)
 
+test("dashboard: a bundle's contents read with the game's names, as the message that announced them", function()
+    sim.startRun(true)
+    sim.resetBlueprints()
+    sim.rarityFor("COMBAT_1", 2).title = sim.textString("Drone de combat I")
+    applySeed({ items = { ["Drone Bundle 2"] = { k = "bundle", bps = { "COMBAT_1", "DEFENSE_1" },
+                                                 names = { "Combat Drone I", "Defense Drone I" }, c = "u" } } })
+    _G.apReceivedHistory = {}
+    apReceiveItem("Drone Bundle 2", "Axel")
+    openDashboard("journal")
+    check(sim.drawnText("Drone de combat I"), "the game's name, in the game's language")
+    check(not sim.drawnText("Combat Drone I"), "not the seed's English name")
+    check(sim.drawnText("Defense Drone I"), "a name the game doesn't give keeps the seed's")
+    closeDashboard()
+    sim.resetBlueprints()
+end)
+
 test("dashboard: a delivered item goes into the journal, a replayed one does not", function()
     sim.startRun(true)
     applySeed({ items = { ["50 Scrap"] = { k = "filler", res = "scrap", n = 50 } } })
@@ -743,19 +759,30 @@ test("dashboard: the journal colours each item by its Archipelago class, guessed
     closeDashboard()
 end)
 
-test("journal: the colour legend never runs over the title, in every language", function()
+test("journal: the colour legend shows in every language, never over the title nor over the list", function()
     sim.startRun(true)
+    applySeed({ items = { ["Kestrel Key"] = { k = "layout", c = "p" } } })
+    _G.apReceivedHistory = {}
+    apReceiveItem("Kestrel Key", "Axel")
     for _, lang in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
         apLangSet(lang, "test")
         openDashboard("journal")
         local title = apUi.upper(apT("dash.journal.items"))
-        local titleEnd, legendX = nil, nil
+        local titleDraw, legend, first = nil, nil, nil
         for _, draw in ipairs(sim.draws) do
-            if draw.text == title and titleEnd == nil then titleEnd = draw.x + apUi.width(draw.size, draw.text) end
-            if draw.text == apT("dash.class.p") and legendX == nil then legendX = draw.x end
+            if draw.text == title and titleDraw == nil then titleDraw = draw end
+            if draw.text == apT("dash.class.p") and legend == nil then legend = draw end
+            local row = draw.text == "Kestrel Key" or draw.text == apUi.upper(apT("dash.journal.live"))
+            if row and (first == nil or draw.y < first.y) then first = draw end
         end
-        check(titleEnd ~= nil, lang .. ": the title is drawn")
-        check(legendX == nil or legendX > titleEnd + 8, lang .. ": the legend starts past the title, or is left out")
+        check(titleDraw ~= nil, lang .. ": the title is drawn")
+        check(legend ~= nil, lang .. ": the legend is drawn")
+        if titleDraw and legend then
+            local titleEnd = titleDraw.x + apUi.width(titleDraw.size, titleDraw.text)
+            check(legend.x > titleEnd + 8 or legend.y > titleDraw.y + 12,
+                lang .. ": past the title on its line, or on a line of its own under it")
+        end
+        check(first ~= nil and legend ~= nil and first.y >= legend.y + 14, lang .. ": the list starts under it")
         closeDashboard()
     end
     apLangSet("en", "test")

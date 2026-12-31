@@ -914,7 +914,7 @@ local function classTone(entry)
     return CLASS_TONE[entry.class] or "text"
 end
 
--- What the colours mean, right of the journal's title when it fits.
+-- What the colours mean, right of the journal's title when it fits; false when it does not.
 local function drawClassLegend(right, y, room)
     local words, total = {}, 0
     for _, pair in ipairs({ { "p", "dash.class.p" }, { "u", "dash.class.u" }, { "t", "dash.class.t" },
@@ -924,7 +924,7 @@ local function drawClassLegend(right, y, room)
         total = total + words[#words].w + (#words > 1 and 10 or 0)
     end
     if total + 12 > room then
-        return
+        return false
     end
     -- On a dark strip, so the grey of filler reads on the brown label as it does in the list.
     rect(right - total - 6, y + 1, total + 12, 14, "window", 0.8)
@@ -933,6 +933,7 @@ local function drawClassLegend(right, y, room)
         textRight(9, right, y, entry.w, CLASS_TONE[entry.code], entry.word)
         right = right - entry.w - 10
     end
+    return true
 end
 
 local function drawRecentCard(x, y, w, h)
@@ -2184,9 +2185,13 @@ local function drawJournal(x, y, w, h)
     local px, py, pw, ph = pane(x0, y, colW, h, "dash.journal.items")
     local tab = lastTitleTab
     local titleEnd = tab and (tab.x + tab.w + (tab.cut or 0)) or (px + 48 + width(12, apT("dash.journal.items")))
-    drawClassLegend(px + pw - 16, py - 1, px + pw - 16 - titleEnd - 8)
     x, y = px, py + 12
     local listH = ph - 42
+    -- Long words (German, Italian, Portuguese) leave no room beside the title: the legend gets its own line on top.
+    if not drawClassLegend(px + pw - 16, py - 1, px + pw - 16 - titleEnd - 8)
+        and drawClassLegend(px + pw - 16, y + 18, pw - 32) then
+        y, listH = y + 18, listH - 18
+    end
     local history = _G.apReceivedHistory or {}
     if #history == 0 then
         ui.wrapped(10, x + 16, y + 20, pw - 32, "dim", apT("dash.recent.none"))
@@ -2223,8 +2228,12 @@ local function drawJournal(x, y, w, h)
             rows[#rows + 1] = entry
             local descriptor = not entry.heading and descriptors[entry.item] or nil
             if descriptor and descriptor.k == "bundle" then
-                for _, name in ipairs(descriptor.names or descriptor.bps or {}) do
-                    rows[#rows + 1] = { member = tostring(name) }
+                -- Each by the game's own name, as the message that announced it: the seed's names are English.
+                local names = descriptor.names or {}
+                for position, blueprint in ipairs(descriptor.bps or names) do
+                    local display = names[position] or blueprint
+                    rows[#rows + 1] = { member = _G.apBlueprintLabel and descriptor.bps
+                        and apBlueprintLabel(blueprint, display) or tostring(display) }
                 end
             end
         end
