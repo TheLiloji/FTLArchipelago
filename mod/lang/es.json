@@ -579,7 +579,6 @@
     "dash.tip.menu.count": "Menú de inicio: {have}/{n} copias.",
     "item.received.list": "Recibido: {items}",
     "item.received.list.more": "Recibido: {items} y {n} más. Mira el Diario (TAB).",
-    "dash.ships.out_of_seed": "{letter}: no en la seed",
     "hangar.layout.mark": "{letter}: {state}",
     "hangar.layout.out_of_seed": "El diseño {letter} no está en esta seed: los logros no lo abren para Archipelago.",
     "hangar.layout.not_received": "El diseño {letter} está bloqueado: necesitas su objeto de Archipelago. Los logros no lo abren.",

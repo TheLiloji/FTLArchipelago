@@ -970,7 +970,12 @@ test("dashboard: the ships page only lists the seed's layouts", function()
     check(sim.drawnText(apT("dash.ships.header", { done = 1, total = 3 })), "three layouts in the seed")
     check(not sim.drawnText(apShipLabel("PLAYER_SHIP_MANTIS")), "a ship left out is not listed")
     check(sim.drawnText(apT("dash.ships.type", { letter = "C" })), "the Rock C is")
-    check(sim.drawnText(apT("dash.ships.out_of_seed", { letter = "B" })), "the Rock B left out says so, it does not just vanish")
+    local said = false
+    for _, draw in ipairs(sim.draws) do
+        local value = tostring(draw.text or "")
+        if #value >= 3 and apT("hangar.out_of_seed"):find(value, 1, true) == 1 then said = true end
+    end
+    check(said and sim.drawnText("B"), "the Rock B left out says so over its picture, it does not just vanish")
     closeDashboard()
 end)
 

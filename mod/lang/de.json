@@ -579,7 +579,6 @@
     "dash.tip.menu.count": "Startmenü des Laufs: {have}/{n} Exemplare.",
     "item.received.list": "Erhalten: {items}",
     "item.received.list.more": "Erhalten: {items} und {n} weitere. Siehe Journal (TAB).",
-    "dash.ships.out_of_seed": "{letter}: nicht im Seed",
     "hangar.layout.mark": "{letter}: {state}",
     "hangar.layout.out_of_seed": "Variante {letter} ist nicht in diesem Seed: Erfolge schalten sie für Archipelago nicht frei.",
     "hangar.layout.not_received": "Variante {letter} ist gesperrt: Du brauchst ihren Gegenstand aus Archipelago. Erfolge schalten sie nicht frei.",

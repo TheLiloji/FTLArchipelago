@@ -579,7 +579,6 @@
     "dash.tip.menu.count": "Menu di inizio: {have}/{n} copie.",
     "item.received.list": "Ricevuto: {items}",
     "item.received.list.more": "Ricevuto: {items} e altri {n}. Vedi il Diario (TAB).",
-    "dash.ships.out_of_seed": "{letter}: fuori seed",
     "hangar.layout.mark": "{letter}: {state}",
     "hangar.layout.out_of_seed": "La configurazione {letter} non è in questo seed: gli obiettivi non la sbloccano per Archipelago.",
     "hangar.layout.not_received": "La configurazione {letter} è bloccata: ti serve il suo oggetto da Archipelago. Gli obiettivi non la sbloccano.",

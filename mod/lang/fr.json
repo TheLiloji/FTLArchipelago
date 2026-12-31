@@ -578,7 +578,6 @@
     "dash.tip.menu.count": "Menu de début de run : {have}/{n} exemplaires.",
     "item.received.list": "Reçu : {items}",
     "item.received.list.more": "Reçu : {items} et {n} de plus. Voir le Journal (TAB).",
-    "dash.ships.out_of_seed": "{letter} : hors seed",
     "hangar.layout.mark": "{letter} : {state}",
     "hangar.layout.out_of_seed": "Agencement {letter} : pas dans cette seed, les succès ne l'ouvrent pas pour Archipelago.",
     "hangar.layout.not_received": "Agencement {letter} verrouillé : il faut recevoir son objet d'Archipelago. Les succès ne l'ouvrent pas.",
