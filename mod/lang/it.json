@@ -564,7 +564,7 @@
     "dash.ships.type.passes_short": "{letter}: {n}/2",
     "dash.goal.version": "Seed dell'apworld {seed}, mod {mod}: usa la stessa versione",
     "hangar.advanced_off": "Attivali: questo seed ne ha bisogno",
-    "menu.continue.other_mv": "La partita salvata viene dalla mod Multiverse: FTL andrebbe in crash caricandola qui. Inizia una nuova partita, o riprendila con Multiverse.",
-    "menu.continue.other_vanilla": "La partita salvata viene dalla mod senza Multiverse: FTL andrebbe in crash caricandola qui. Inizia una nuova partita, o riprendila con quella mod."
+    "menu.continue.other_mv": "Partita salvata con Multiverse: qui manderebbe FTL in crash. Inizia una nuova partita o riprendila con Multiverse.",
+    "menu.continue.other_vanilla": "Partita salvata senza Multiverse: qui manderebbe FTL in crash. Inizia una nuova partita o riprendila con quella mod."
   }
 }

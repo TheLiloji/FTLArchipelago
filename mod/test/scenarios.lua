@@ -8044,7 +8044,7 @@ test("home screen: CONTINUE refuses a run saved by the other build of the mod (M
     sim.menuOpen = true
     Hyperspace.App.menu.bOpen = true
     local said = {}
-    local restore = stub("apNotifyStatus", function(text) said[#said + 1] = text end)
+    local restore = stub("apNotifyUrgent", function(text) said[#said + 1] = text end)
     local mouse = Hyperspace.Mouse
     local function clickContinue()
         Hyperspace.Mouse = { position = { x = 1090, y = 305 } }
@@ -8060,6 +8060,18 @@ test("home screen: CONTINUE refuses a run saved by the other build of the mod (M
     Hyperspace.metaVariables.ap_run_edition = 3 - mine
     equals(clickContinue(), Defines.Chain.PREEMPT, "the other build's run: CONTINUE is refused")
     equals(said[1], apT(mine == 2 and "menu.continue.other_vanilla" or "menu.continue.other_mv"), "and says why")
+    -- Under the connection form (bottom at y 478) a long message has little room above the home's usual limit:
+    -- the refusal shows all the same.
+    restore()
+    local stack = _G.apHomeStackBottom
+    _G.apHomeStackBottom = 520
+    apNotifyUrgent(apT("menu.continue.other_mv") .. " " .. apT("menu.continue.other_vanilla"))
+    apNotifyPlaceMenu()
+    apDrawToasts()
+    local toasts = apToastsForTesting()
+    check(toasts[#toasts].shown == true, "the refusal is drawn under the form, even below the usual limit")
+    _G.apHomeStackBottom = stack
+    restore = stub("apNotifyUrgent", function(text) said[#said + 1] = text end)
     local before = #said
     Hyperspace.Mouse = { position = { x = 1090, y = 360 } }
     sim.click(1090, 360)
