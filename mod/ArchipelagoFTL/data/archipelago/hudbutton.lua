@@ -41,6 +41,22 @@ local function inRun()
     return ok and yes
 end
 
+-- FTL dims its own top bar buttons under its windows (pause menu, event, map, ship and store screens, end screen):
+-- the button is drawn after the whole interface, so it would stay lit on top of them and open the TAB from there.
+local function underGameWindow()
+    local open = false
+    local function seen(read)
+        local ok, yes = pcall(read)
+        if ok and yes == true then open = true end
+    end
+    seen(function() local gui = Hyperspace.App.gui return gui.menu_pause or gui.event_pause or gui.choiceBoxOpen end)
+    seen(function() return Hyperspace.App.world.starMap.bOpen end)
+    seen(function() return Hyperspace.App.gui.shipScreens.bOpen end)
+    seen(function() return Hyperspace.App.gui.storeScreens.bOpen end)
+    seen(function() return Hyperspace.App.gui.gameOverScreen.bOpen end)
+    return open
+end
+
 local function inside(x, y)
     return x >= AREA.x and x < AREA.x + AREA.w and y >= AREA.y and y < AREA.y + AREA.h
 end
@@ -54,7 +70,7 @@ function apHudButtonResetForTesting()
 end
 
 local function draw()
-    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) then
+    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) or underGameWindow() then
         hovering = false
         return
     end
@@ -84,7 +100,7 @@ script.on_render_event(Defines.RenderEvents.GUI_CONTAINER, function() end, funct
 end)
 
 script.on_internal_event(Defines.InternalEvents.ON_MOUSE_L_BUTTON_DOWN, function(x, y)
-    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) then
+    if not inRun() or (_G.apDashboardOpen and apDashboardOpen()) or underGameWindow() then
         return Defines.Chain.CONTINUE
     end
     x, y = apMousePosition(x, y)
