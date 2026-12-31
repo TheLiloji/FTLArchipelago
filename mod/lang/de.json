@@ -566,7 +566,7 @@
     "dash.ships.type.passes_short": "{letter}: {n}/2",
     "dash.goal.version": "Seed von apworld {seed}, Mod {mod}: nimm dieselbe Version",
     "hangar.advanced_off": "Einschalten: dieser Seed braucht sie",
-    "menu.continue.other_mv": "Dein gespeicherter Lauf stammt aus der Multiverse-Mod: FTL würde beim Laden hier abstürzen. Starte ein neues Spiel oder spiele ihn mit Multiverse weiter.",
-    "menu.continue.other_vanilla": "Dein gespeicherter Lauf stammt aus der Mod ohne Multiverse: FTL würde beim Laden hier abstürzen. Starte ein neues Spiel oder spiele ihn mit dieser Mod weiter."
+    "menu.continue.other_mv": "Lauf aus der Multiverse-Mod gespeichert: er würde FTL hier abstürzen lassen. Starte neu oder spiele ihn mit Multiverse.",
+    "menu.continue.other_vanilla": "Lauf aus der Mod ohne Multiverse gespeichert: er würde FTL hier abstürzen lassen. Starte neu oder spiele ihn mit dieser Mod."
   }
 }

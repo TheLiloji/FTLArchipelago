@@ -18,7 +18,7 @@ local TOAST = {
 local AREA = {
     run = { x = 12, bottom = 588 },
     -- The home screen's notifications stop above 548: Multiverse draws its band of planets from 555 down.
-    menu = { x = 22, top = 156, bottom = 548 },
+    menu = { x = 22, top = 156, bottom = 548, urgentBottom = 696 },
 }
 
 local toasts = {}
@@ -38,12 +38,13 @@ local function configureDisplay()
 end
 
 -- A kept message (the goal) is not pushed out by the burst of items that often follows it.
-local function push(text, tone, kept)
+local function push(text, tone, kept, urgent)
     text = tostring(text)
     -- A long message stays long enough to be read: about fifteen characters a second, plus two to find it.
     local reading = 2 + #text / TOAST.readingSpeed
     toasts[#toasts + 1] = { text = text, tone = tone or "text", age = 0,
-                            life = math.max(kept and TOAST.keptLife or TOAST.life, reading), kept = kept }
+                            life = math.max(kept and TOAST.keptLife or TOAST.life, reading), kept = kept,
+                            urgent = urgent }
     while #toasts > TOAST.max do
         local oldest = 1
         for index, toast in ipairs(toasts) do
@@ -105,7 +106,9 @@ function apDrawToasts()
         local left = toast.life - toast.age
         local alpha = left < TOAST.fade and math.max(0, left / TOAST.fade) or 1
         local top = area == "menu" and y or (y - h)
-        if area == "menu" and top + h > AREA.menu.bottom then break end
+        -- An urgent one (CONTINUE refused) may run over Multiverse's band: unseen, the click would look dead.
+        local bottom = toast.urgent and AREA.menu.urgentBottom or AREA.menu.bottom
+        if area == "menu" and top + h > bottom then break end
         local x = AREA[area].x
         -- A plain dark strip with a thin coloured mark: several at once must stay quiet, no rim around them.
         ui.rect(x, top, w, h, "window", (area == "menu" and 0.7 or 0.92) * alpha)
@@ -251,6 +254,12 @@ end
 function apNotifyKept(message)
     print(apT("status.prefix", { message = message }))
     push(message, "good", true)
+end
+
+-- The answer to a click on the home screen that does nothing else, such as CONTINUE refused: shown even low down.
+function apNotifyUrgent(message)
+    print(apT("status.prefix", { message = message }))
+    push(message, "warn", true, true)
 end
 
 -- A warning the player must not miss, such as a run that does not count: kept like the goal.

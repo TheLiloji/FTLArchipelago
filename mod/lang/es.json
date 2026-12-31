@@ -566,7 +566,7 @@
     "dash.ships.type.passes_short": "{letter}: {n}/2",
     "dash.goal.version": "Seed de la apworld {seed}, mod {mod}: usa la misma versión",
     "hangar.advanced_off": "Actívalo: esta seed lo necesita",
-    "menu.continue.other_mv": "Tu partida guardada viene del mod Multiverse: FTL se cerraría con un error al cargarla aquí. Empieza una partida nueva o continúala con Multiverse.",
-    "menu.continue.other_vanilla": "Tu partida guardada viene del mod sin Multiverse: FTL se cerraría con un error al cargarla aquí. Empieza una partida nueva o continúala con ese mod."
+    "menu.continue.other_mv": "Partida guardada con Multiverse: aquí cerraría FTL con un error. Empieza una nueva o continúala con Multiverse.",
+    "menu.continue.other_vanilla": "Partida guardada sin Multiverse: aquí cerraría FTL con un error. Empieza una nueva o continúala con ese mod."
   }
 }

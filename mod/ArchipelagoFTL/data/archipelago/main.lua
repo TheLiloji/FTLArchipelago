@@ -177,8 +177,8 @@ local function refuseOtherBuildContinue(x, y)
     if x < 780 or x > 1240 or y < CONTINUE_ROW[1] or y > CONTINUE_ROW[2] then return false end
     if not homeShown() or apMenuSubScreen() or not apSavedRunOtherBuild() then return false end
     log("[AP] CONTINUE refused: the saved run comes from the other build of the mod")
-    if _G.apNotifyStatus then
-        apNotifyStatus(apT(edition() == 2 and "menu.continue.other_vanilla" or "menu.continue.other_mv"))
+    if _G.apNotifyUrgent then
+        apNotifyUrgent(apT(edition() == 2 and "menu.continue.other_vanilla" or "menu.continue.other_mv"))
     end
     return true
 end
