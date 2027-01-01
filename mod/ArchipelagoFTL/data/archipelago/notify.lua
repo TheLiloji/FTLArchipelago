@@ -141,6 +141,7 @@ end
 local GROUP_ABOVE = 3
 local pendingChecks = {}
 local pendingItems = {}
+local pendingAboard = {}
 
 local function itemLine(item)
     if item.fromServer then
@@ -160,6 +161,12 @@ local itemQuiet, itemWaited = 0, 0
 function apNotifyItem(itemName, sender, fromServer)
     pendingItems[#pendingItems + 1] = { name = tostring(itemName), sender = sender,
                                         fromServer = fromServer }
+    itemQuiet = 0
+end
+
+-- The copy of an item received earlier, put aboard now: copies that come aboard together make one line too.
+function apNotifyAboard(label)
+    pendingAboard[#pendingAboard + 1] = tostring(label)
     itemQuiet = 0
 end
 
@@ -298,12 +305,27 @@ local function flushItems(queue)
     return {}
 end
 
+local function flushAboard()
+    if #pendingAboard == 0 then
+        return
+    end
+    local names = {}
+    for index = 1, math.min(LIST_NAMES, #pendingAboard) do names[#names + 1] = pendingAboard[index] end
+    local listed = table.concat(names, ", ")
+    if #pendingAboard > LIST_NAMES then
+        listed = listed .. " (+" .. (#pendingAboard - LIST_NAMES) .. ")"
+    end
+    pendingAboard = {}
+    apNotifyStatus(apT("item.aboard", { item = listed }))
+end
+
 local function flushAll(settle)
     local queued = _G.apFillerFreshCount and apFillerFreshCount() or 0
-    if settle and #pendingItems > 0 and (itemQuiet < ITEM_SETTLE or queued > 0) and itemWaited < ITEM_WAIT_MAX then
+    if settle and #pendingItems + #pendingAboard > 0 and (itemQuiet < ITEM_SETTLE or queued > 0) and itemWaited < ITEM_WAIT_MAX then
         itemQuiet, itemWaited = itemQuiet + 1, itemWaited + 1
     else
         pendingItems = flushItems(pendingItems)
+        flushAboard()
         itemQuiet, itemWaited = 0, 0
     end
     -- A burst made while the server is away must not say "sent".
@@ -328,6 +350,7 @@ end
 function apNotifyResetForTesting()
     pendingChecks = {}
     pendingItems = {}
+    pendingAboard = {}
     itemQuiet, itemWaited = 0, 0
     pendingWaiting = {}
     toldWaiting = {}
