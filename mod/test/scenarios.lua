@@ -2240,8 +2240,37 @@ test("items: sent one after the other a few frames apart, they still make one li
     equals(toasts[1] and toasts[1].text, apT("item.received.list", { items = "Drone Parts, Hull Repair, 20 Scrap" }), "naming them")
     -- One that keeps coming does not hold the line back for ever.
     apNotifyResetForTesting()
-    for i = 1, 25 do apNotifyItem("Scrap " .. i, nil, true) sim.tick(10) end
-    check(#apToastsForTesting() >= 1, "a long stream still shows, a line at most every three seconds")
+    for i = 1, 40 do apNotifyItem("Scrap " .. i, nil, true) sim.tick(10) end
+    check(#apToastsForTesting() >= 1, "a long stream still shows, a line at most every five seconds")
+    apNotifyResetForTesting()
+end)
+
+test("items: a burst handed out over two delivery rounds still makes one line", function()
+    apFillerResetForTesting()
+    sim.startRun(true)
+    sim.tick(10)
+    apNotifyResetForTesting()
+    apQueueItem({ kind = "filler", res = "drone_parts", n = 1, display = "Drone Parts", fromServer = true })
+    apQueueItem({ kind = "filler", res = "hull", n = 1, display = "Hull Repair", fromServer = true })
+    local ticks = 0
+    while apFillerFreshCount() > 0 and ticks < 130 do sim.tick(1) ticks = ticks + 1 end
+    equals(apFillerFreshCount(), 0, "the first two are handed out")
+    sim.tick(5)
+    apQueueItem({ kind = "filler", res = "scrap", n = 20, display = "20 Scrap", fromServer = true })
+    sim.tick(240)
+    local toasts = apToastsForTesting()
+    equals(#toasts, 1, "one line for the three")
+    equals(toasts[1] and toasts[1].text, apT("item.received.list", { items = "Drone Parts, Hull Repair, 20 Scrap" }), "naming them")
+    -- One that waits in the queue (no run to put it in) does not hold back the next line.
+    apFillerResetForTesting()
+    sim.started = false
+    apQueueItem({ kind = "filler", res = "hull", n = 1, display = "Hull Repair", fromServer = true })
+    sim.tick(130)
+    apNotifyResetForTesting()
+    apNotifyItem("Progressive Weapon Control", "Nina")
+    sim.tick(70)
+    equals(#apToastsForTesting(), 1, "a queued item that cannot come yet does not delay the line")
+    apFillerResetForTesting()
     apNotifyResetForTesting()
 end)
 
