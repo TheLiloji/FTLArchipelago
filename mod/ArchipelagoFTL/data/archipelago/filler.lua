@@ -435,6 +435,16 @@ function apQueueItem(descriptor)
     return true
 end
 
+-- Queued since the last delivery round (every 120 ticks): the toasts wait for it, so a burst split over two rounds
+-- still makes one line.
+function apFillerFreshCount()
+    local fresh = 0
+    for _, descriptor in ipairs(pending) do
+        if not descriptor.tried then fresh = fresh + 1 end
+    end
+    return fresh
+end
+
 -- A ship key still in the queue is received but not in the inventory yet.
 function apFillerShipsWaiting()
     for _, descriptor in ipairs(pending) do
@@ -899,6 +909,7 @@ function apDeliverPending()
     if #pending == 0 then
         return
     end
+    for _, descriptor in ipairs(pending) do descriptor.tried = true end
     tellWaitJump()
     local counts = runCounts()
     local inRun = safeToDeliver() and counts

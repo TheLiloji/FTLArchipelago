@@ -152,8 +152,9 @@ local function itemLine(item)
 end
 
 -- Items sent one after the other (!getitem, a fight won) come a few frames apart: they wait for a short quiet moment
--- so they make one line (about a second at the game's 57 ticks a second), never longer than ITEM_WAIT_MAX.
-local ITEM_SETTLE, ITEM_WAIT_MAX = 60, 180
+-- so they make one line (about a second at the game's 57 ticks a second), never longer than ITEM_WAIT_MAX. Items
+-- still in the queue, not handed out yet, are waited for too: delivery runs only every 120 ticks.
+local ITEM_SETTLE, ITEM_WAIT_MAX = 60, 300
 local itemQuiet, itemWaited = 0, 0
 
 function apNotifyItem(itemName, sender, fromServer)
@@ -298,7 +299,8 @@ local function flushItems(queue)
 end
 
 local function flushAll(settle)
-    if settle and #pendingItems > 0 and itemQuiet < ITEM_SETTLE and itemWaited < ITEM_WAIT_MAX then
+    local queued = _G.apFillerFreshCount and apFillerFreshCount() or 0
+    if settle and #pendingItems > 0 and (itemQuiet < ITEM_SETTLE or queued > 0) and itemWaited < ITEM_WAIT_MAX then
         itemQuiet, itemWaited = itemQuiet + 1, itemWaited + 1
     else
         pendingItems = flushItems(pendingItems)
