@@ -151,9 +151,15 @@ local function itemLine(item)
     return apT("item.received", { item = item.name })
 end
 
+-- Items sent one after the other (!getitem, a fight won) come a few frames apart: they wait for a short quiet moment
+-- so they make one line, never longer than ITEM_WAIT_MAX.
+local ITEM_SETTLE, ITEM_WAIT_MAX = 30, 120
+local itemQuiet, itemWaited = 0, 0
+
 function apNotifyItem(itemName, sender, fromServer)
     pendingItems[#pendingItems + 1] = { name = tostring(itemName), sender = sender,
                                         fromServer = fromServer }
+    itemQuiet = 0
 end
 
 -- found: what the check sends, when the server told us ({ item, slot, mine }).
@@ -291,8 +297,13 @@ local function flushItems(queue)
     return {}
 end
 
-local function flushAll()
-    pendingItems = flushItems(pendingItems)
+local function flushAll(settle)
+    if settle and #pendingItems > 0 and itemQuiet < ITEM_SETTLE and itemWaited < ITEM_WAIT_MAX then
+        itemQuiet, itemWaited = itemQuiet + 1, itemWaited + 1
+    else
+        pendingItems = flushItems(pendingItems)
+        itemQuiet, itemWaited = 0, 0
+    end
     -- A burst made while the server is away must not say "sent".
     local checksKey = "check.sent.many"
     for _, entry in ipairs(pendingChecks) do
@@ -306,7 +317,7 @@ local function flushAll()
     flushShopHints()
 end
 
-script.on_internal_event(Defines.InternalEvents.ON_TICK, flushAll)
+script.on_internal_event(Defines.InternalEvents.ON_TICK, function() flushAll(true) end)
 
 function apNotifyFlushForTesting()
     flushAll()
@@ -315,6 +326,7 @@ end
 function apNotifyResetForTesting()
     pendingChecks = {}
     pendingItems = {}
+    itemQuiet, itemWaited = 0, 0
     pendingWaiting = {}
     toldWaiting = {}
     pendingShopHints = {}

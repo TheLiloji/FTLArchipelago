@@ -2331,11 +2331,13 @@ local function drawJournal(x, y, w, h)
                 local over = hovered({ x = rx, y = ry, w = rw, h = 18 })
                 if entry.waiting then
                     local reason = apT(WAIT_TEXT[entry.reason] or WAIT_TEXT.jump)
-                    local reasonW = math.min(width(9, reason), math.floor(rw * 0.45))
+                    local name = entry.count > 1 and (entry.label .. " x" .. entry.count) or entry.label
+                    -- The reason takes what the name leaves, not a fixed share: "aucun emplacement d'augmentation".
+                    local room = math.max(math.floor(rw * 0.45), rw - 18 - width(10, name) - 12)
+                    local reasonW = math.min(width(9, reason), room)
                     rect(rx + 6, ry + 6, 5, 5, "warn")
                     textRight(9, rx + rw, ry + 2, reasonW, "dim", reason)
-                    text(10, rx + 18, ry, rw - 18 - reasonW - 8, over and "game_yellow" or "text",
-                        entry.count > 1 and (entry.label .. " x" .. entry.count) or entry.label)
+                    text(10, rx + 18, ry, rw - 18 - reasonW - 8, over and "game_yellow" or "text", name)
                     if over then tip = itemTipLines(entry.bp, entry.label, waiting) end
                     return
                 end
