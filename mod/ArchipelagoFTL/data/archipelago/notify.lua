@@ -152,8 +152,8 @@ local function itemLine(item)
 end
 
 -- Items sent one after the other (!getitem, a fight won) come a few frames apart: they wait for a short quiet moment
--- so they make one line, never longer than ITEM_WAIT_MAX.
-local ITEM_SETTLE, ITEM_WAIT_MAX = 30, 120
+-- so they make one line (about a second at the game's 57 ticks a second), never longer than ITEM_WAIT_MAX.
+local ITEM_SETTLE, ITEM_WAIT_MAX = 60, 180
 local itemQuiet, itemWaited = 0, 0
 
 function apNotifyItem(itemName, sender, fromServer)

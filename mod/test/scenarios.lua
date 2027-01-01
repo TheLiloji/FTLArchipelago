@@ -2230,18 +2230,18 @@ end)
 test("items: sent one after the other a few frames apart, they still make one line", function()
     apNotifyResetForTesting()
     apNotifyItem("Drone Parts", nil, true)
-    sim.tick(12)
+    sim.tick(40)
     apNotifyItem("Hull Repair", nil, true)
-    sim.tick(12)
+    sim.tick(40)
     apNotifyItem("20 Scrap", nil, true)
-    sim.tick(60)
+    sim.tick(90)
     local toasts = apToastsForTesting()
     equals(#toasts, 1, "one line for the three")
     equals(toasts[1] and toasts[1].text, apT("item.received.list", { items = "Drone Parts, Hull Repair, 20 Scrap" }), "naming them")
     -- One that keeps coming does not hold the line back for ever.
     apNotifyResetForTesting()
-    for i = 1, 20 do apNotifyItem("Scrap " .. i, nil, true) sim.tick(10) end
-    check(#apToastsForTesting() >= 1, "a long stream still shows, a line at most every two seconds")
+    for i = 1, 25 do apNotifyItem("Scrap " .. i, nil, true) sim.tick(10) end
+    check(#apToastsForTesting() >= 1, "a long stream still shows, a line at most every three seconds")
     apNotifyResetForTesting()
 end)
 
