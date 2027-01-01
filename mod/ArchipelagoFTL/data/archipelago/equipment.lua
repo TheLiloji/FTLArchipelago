@@ -260,9 +260,9 @@ function apDeliverEquipment(descriptor)
     if not descriptor.chosen and _G.apShopCopyAboard then
         apShopCopyAboard(name)
     end
-    if queued.aboardNotice and _G.apNotifyStatus then
+    if queued.aboardNotice and _G.apNotifyAboard then
         -- The copy of an item received earlier, put aboard now: said plainly, it is not a new item.
-        _G.apNotifyStatus(apT("item.aboard", { item = label }))
+        _G.apNotifyAboard(label)
     elseif _G.apNotifyItem and not descriptor.silent then
         _G.apNotifyItem(label, descriptor.sender)
     end

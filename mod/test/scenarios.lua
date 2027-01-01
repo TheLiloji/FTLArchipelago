@@ -2181,8 +2181,14 @@ test("waiting items: one line the first time they are held back, nothing more at
     sim.jumpArrive()
     sim.tick(240)
     equals(#_G.apFillerWaitingItems(), 0, "with room, all come aboard")
-    check(sim.shown(apT("item.aboard", { item = apBlueprintLabel("LASER_BURST_3", "Burst Laser Mark III") })),
-        "a copy that comes aboard late says so plainly")
+    local together = apT("item.aboard", { item = table.concat({ apBlueprintLabel("LASER_BURST_3", "Burst Laser Mark III"),
+        apBlueprintLabel("MISSILES_2", "Artemis Missiles"), apBlueprintLabel("DEFENSE_1", "Defense Drone Mark I") }, ", ") })
+    check(sim.shown(together), "copies that come aboard late say so plainly, the three in one line")
+    local aboardLines = 0
+    for _, line in ipairs(sim.screen) do
+        if line:find(apT("item.aboard", { item = "" }), 1, true) then aboardLines = aboardLines + 1 end
+    end
+    equals(aboardLines, 1, "one line, not one for each")
     check(not shownKey("item.received", { item = "Burst Laser Mark III" }), "not as if it were a new item")
 end)
 
