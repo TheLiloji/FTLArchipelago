@@ -826,6 +826,29 @@ test("journal: after SAVE + QUIT and CONTINUE, a copy aboard still says so and t
     sim.cargoCap = 999
 end)
 
+test("journal: the reason an item waits is never cut when its name leaves room, in every language", function()
+    sim.startRun(true)
+    local restore = stub("apFillerWaitingItems", function()
+        return { { bp = "BACKUP_DNA", label = "Backup DNA", reason = "augment" },
+                 { bp = "BEAM_2", label = "Halberd", reason = "store" },
+                 { bp = "BEAM_1", label = "Pike", reason = "cargo" } }
+    end)
+    -- About 7 pixels a letter, like FTL's small font: the fake's 4 would hide the cut.
+    local measure = Graphics.freetype.easy_measureWidth
+    Graphics.freetype.easy_measureWidth = function(size, text) return #tostring(text) * 7 end
+    for _, code in ipairs({ "en", "fr", "de", "es", "it", "pt" }) do
+        apLangSet(code, "test")
+        openDashboard("journal")
+        for _, key in ipairs({ "dash.waiting.augment", "dash.waiting.store", "dash.waiting.cargo" }) do
+            check(sim.drawnText(apT(key)), code .. ": " .. apT(key) .. " drawn whole")
+        end
+        closeDashboard()
+    end
+    Graphics.freetype.easy_measureWidth = measure
+    apLangSet("en", "test")
+    restore()
+end)
+
 test("journal: with no copy handed out by the seed, the hover says so and that it is sold in stores", function()
     _G.apInventory = { ships = {}, shopAvailability = {} }
     sim.startRun(true)
